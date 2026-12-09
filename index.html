@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Scout</title>
+<meta name="claude:search" content="Internship Scout is a search tool for open Summer 2027 tech internships. You add your resume, location, class year and work authorization, then browse live roles filtered near you, each with a hiring site check, a match score and an optional Claude read on your fit and odds. It also keeps a private application tracker and a scam check for recruiter messages, like a job board crossed with an application organizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain and useful, like a good newspaper's classifieds desk for students.
+   IDEA: a scout's field sheet: your profile is the lens, every listing gets checked against it.
+   PICTURE: the live list itself, each row carrying a match meter and a hiring site check.
+   COLOUR and TYPE: white ground, ink #10131a, prussian #0b4f8a for trust, carmine #c1121f for warnings; Literata.
+   LAYOUT: profile column on the left (sticky on wide screens), results on the right; stacks below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5b6170,#9aa1b2);
+--line:light-dark(#e3e5ea,#262b35);--soft:light-dark(#f4f6f9,#171b22);--blue:light-dark(#0b4f8a,#7fb3ea);--red:light-dark(#c1121f,#ff7a83);
+--green:light-dark(#1d6b3a,#7fd39c);--amber:light-dark(#8a5a00,#f0c35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top h1{font-size:22px;margin:0;line-height:1.1}
+.top h1 span{color:var(--blue)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.meta{color:var(--mute);font-size:14px;margin-inline-start:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.side{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--soft)}
+@media(min-width:901px){.side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:32px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+.side summary{display:none;font-weight:700;font-size:18px;cursor:pointer;min-height:44px;align-items:center}
+.side summary span{font-weight:400;font-size:14px;color:var(--mute);margin-inline-start:8px}
+.side summary+h3{margin-top:0}
+@media(max-width:900px){.side summary{display:flex}.side[open] summary{margin-bottom:10px}}
+input[type=file]{font-size:15px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-inline-end:10px;cursor:pointer}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=search],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{min-height:110px;resize:vertical;font-size:15px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;min-height:36px}
+.chip input{margin:0}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:6px 12px;min-height:36px;font-size:14px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.skills{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.skills span{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.bar input[type=search]{flex:1 1 220px}.bar select{width:auto}.bar .chip{white-space:nowrap}
+.count{color:var(--mute);font-size:15px}
+.card{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px 18px}
+.card .co{font-weight:700;font-size:18px}
+.card .role{font-size:17px}
+.card .loc{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.tag.ok{color:var(--green)}.tag.warn{color:var(--amber)}.tag.bad{color:var(--red)}.tag.info{color:var(--blue)}
+.score{text-align:right}
+.score b{font-size:28px;line-height:1;display:block}
+.score small{font-size:13px;color:var(--mute)}
+.meter{height:6px;border-radius:3px;background:var(--line);margin:6px 0 2px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.acts a{display:inline-flex;align-items:center;min-height:36px;font-size:14px;padding:0 4px}
+.ask{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
+.ask .out{margin-top:10px}
+.ask ul{margin:4px 0 8px;padding-inline-start:20px}
+.verdict{font-size:20px;font-weight:700}
+.empty{padding:40px 0;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:96px}
+.stats b{display:block;font-size:24px}
+.flags li{margin:4px 0}
+.hide{display:none!important}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.score{text-align:left}h2{font-size:26px}.meta{width:100%;margin:0}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<claude-header class="top">
+  <h1>Internship <span>Scout</span></h1>
+  <nav aria-label="Sections">
+    <a href="#find" data-v="find">Find roles</a>
+    <a href="#tracker" data-v="tracker">My applications</a>
+    <a href="#scam" data-v="scam">Scam check</a>
+  </nav>
+  <div class="meta" id="meta">Loading open roles…</div>
+</claude-header>
+
+<main class="wrap">
+<section id="v-find" class="grid">
+  <details class="side" id="prof" open>
+    <summary>Your profile <span id="profSum"></span></summary>
+    <h3>Your resume</h3>
+    <input type="file" id="file" accept=".pdf,.txt,.md" aria-label="Upload resume (PDF or text)">
+    <label for="resume">Or paste it here</label>
+    <textarea id="resume" placeholder="Paste your resume text"></textarea>
+    <div class="skills" id="skills"></div>
+    <p class="note">Your resume stays in this browser and your private storage on this page. It goes to Claude only when you press Ask Claude.</p>
+
+    <h3>Where</h3>
+    <label for="loc">City or metro</label>
+    <input type="text" id="loc" list="metros" placeholder="Anywhere in the US">
+    <datalist id="metros"></datalist>
+    <label for="radius">How far</label>
+    <select id="radius"><option value="metro">City and suburbs</option><option value="state">Anywhere in the state</option></select>
+    <label class="chip" style="margin-top:10px"><input type="checkbox" id="remote" checked> Include remote roles</label>
+
+    <h3>You, next summer</h3>
+    <label for="standing">Class standing</label>
+    <select id="standing">
+      <option value="fr">Rising sophomore</option><option value="so" selected>Rising junior</option><option value="jr">Rising senior</option>
+      <option value="sr">Graduating senior</option><option value="ms">Master's student</option><option value="phd">PhD student</option></select>
+    <label for="auth">Work authorization</label>
+    <select id="auth"><option value="cit">US citizen</option><option value="pr">Green card holder</option><option value="visa">Student visa or will need sponsorship</option></select>
+    <p class="note">The role list rarely says who sponsors visas, so check each posting. Claude uses this when it rates your fit.</p>
+
+    <h3>Role types</h3>
+    <div class="checks" id="cats"></div>
+  </details>
+
+  <div>
+    <h2 id="headline">Open Summer 2027 internships</h2>
+    <p class="note" id="sub">Every role links to the company's own posting. Add your resume for a match score.</p>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
+      <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="co">Company A to Z</option></select>
+      <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
+    </div>
+    <div class="count" id="count"></div>
+    <div id="list"></div>
+    <button class="btn ghost hide" id="more" style="margin-top:14px">Show more</button>
+  </div>
+</section>
+
+<section id="v-tracker" class="hide">
+  <h2>My applications</h2>
+  <p class="note" id="tnote">Roles you save show up here. Update the status as you go.</p>
+  <div class="stats" id="stats"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Notes</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p class="empty hide" id="tempty">Nothing saved yet. Press Save on any role in Find roles.</p>
+</section>
+
+<section id="v-scam" class="hide" style="max-width:760px">
+  <h2>Is this recruiter message real?</h2>
+  <p class="note">Paste an email, text or offer letter. Fake internship offers are common: they ask for money, bank details or chat app interviews.</p>
+  <label for="msg">Message</label>
+  <textarea id="msg" style="min-height:180px" placeholder="Paste the message you received"></textarea>
+  <div class="bar"><button class="btn" id="scan">Check for red flags</button><button class="btn ghost hide" id="scamAI">Ask Claude for a second opinion</button></div>
+  <div id="scanOut"></div>
+  <h3>Rules that always hold</h3>
+  <ul class="flags">
+    <li>Real employers never ask you to pay for training, equipment or a background check.</li>
+    <li>Interviews happen by video or phone with a named person, not only over Telegram, WhatsApp or Signal text.</li>
+    <li>Recruiters write from the company's own domain. Check the role exists on the company's careers page.</li>
+    <li>Never send your SSN or bank details before you have a signed written offer.</li>
+    <li>A check that arrives before you start, with a request to send part of it back, is a scam.</li>
+  </ul>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS = {swe:'Software', data:'Data and AI', pm:'Product', quant:'Quant', hw:'Hardware'};
+const METROS = [
+ ['Atlanta, GA','GA',['atlanta','alpharetta','marietta','duluth','norcross','sandy springs','peachtree','kennesaw','roswell','dunwoody','smyrna','johns creek','lawrenceville','decatur','cumming','buford','suwanee','college park']],
+ ['New York, NY','NY',['nyc','new york','brooklyn','jersey city','hoboken','manhattan']],
+ ['SF Bay Area, CA','CA',['sf','san francisco','mountain view','palo alto','sunnyvale','san jose','menlo park','santa clara','redwood city','oakland','cupertino','san mateo','fremont','berkeley','foster city','milpitas']],
+ ['Seattle, WA','WA',['seattle','redmond','bellevue','kirkland','bothell']],
+ ['Boston, MA','MA',['boston','cambridge','waltham','somerville','burlington','lexington','woburn']],
+ ['Chicago, IL','IL',['chicago','evanston','schaumburg','naperville','oak brook','deerfield']],
+ ['Austin, TX','TX',['austin','round rock']],
+ ['Dallas, TX','TX',['dallas','plano','irving','frisco','richardson','fort worth','addison']],
+ ['Houston, TX','TX',['houston','the woodlands','sugar land']],
+ ['Washington, DC','DC',['washington','arlington','mclean','reston','tysons','bethesda','herndon','alexandria','chantilly','dc']],
+ ['Los Angeles, CA','CA',['la','los angeles','santa monica','irvine','el segundo','pasadena','culver city','torrance']],
+ ['San Diego, CA','CA',['san diego','carlsbad']],
+ ['Denver, CO','CO',['denver','boulder','westminster','centennial','broomfield']],
+ ['Raleigh and Durham, NC','NC',['raleigh','durham','cary','chapel hill','morrisville','research triangle']],
+ ['Charlotte, NC','NC',['charlotte']],
+ ['Philadelphia, PA','PA',['philadelphia','king of prussia','malvern']],
+ ['Pittsburgh, PA','PA',['pittsburgh']],
+ ['Minneapolis, MN','MN',['minneapolis','st. paul','saint paul','eden prairie','bloomington']],
+ ['Detroit, MI','MI',['detroit','dearborn','ann arbor','troy','auburn hills']],
+ ['Phoenix, AZ','AZ',['phoenix','tempe','scottsdale','chandler']]];
+const ATS = {myworkdayjobs:'Workday',greenhouse:'Greenhouse',lever:'Lever',ashbyhq:'Ashby',icims:'iCIMS',oraclecloud:'Oracle',smartrecruiters:'SmartRecruiters',ultipro:'UKG',jibeapply:'iCIMS',avature:'Avature',eightfold:'Eightfold',rippling:'Rippling',workable:'Workable',bamboohr:'BambooHR',applytojob:'JazzHR',paylocity:'Paylocity',successfactors:'SuccessFactors',taleo:'Taleo',jobvite:'Jobvite',brassring:'BrassRing',dayforcehcm:'Dayforce',adp:'ADP',phenompeople:'Phenom',recruitee:'Recruitee',breezy:'Breezy',teamtailor:'Teamtailor',pinpointhq:'Pinpoint'};
+const SKILLS = {
+ swe:['java','python','javascript','typescript','react','node','express','c++','c#','.net','go','rust','sql','git','api','rest','docker','kubernetes','aws','azure','google cloud','gcp','linux','html','css','django','flask','fastapi','spring','android','ios','swift','kotlin','testing','supabase','postgres'],
+ data:['python','sql','pandas','numpy','scikit','machine learning','deep learning','pytorch','tensorflow','statistics','tableau','power bi','spark','llm','nlp','random forest','regression','data analysis','r ','matplotlib','jupyter','claude','openai','gemini','computer vision'],
+ pm:['product','roadmap','user research','figma','agile','scrum','market research','stakeholder','analytics','a/b','strategy','jira','launched','customers'],
+ quant:['probability','statistics','stochastic','linear algebra','calculus','c++','python','trading','finance','options','backtest','walk-forward','risk','econometrics','mathematics','math'],
+ hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware']};
+const TITLE_WORDS = ['ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
+
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}};
+
+/* ---------- storage: private db when signed in, this browser otherwise ---------- */
+const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const appId = url => 'app-' + [...url].reduce((h,c)=>(h*31 + c.charCodeAt(0))>>>0, 7).toString(36);
+async function saveDoc(id, val){
+  if (id === 'profile') ls.set('scout-profile', val); else ls.set('scout-saved', S.saved);
+  if (!S.db) return;
+  try { const ref = S.db.collection('data/users/' + S.uid).doc(id); val ? await ref.set(val) : await ref.delete(); }
+  catch { $('#tnote').textContent = 'Could not reach your private storage. Changes are kept in this browser for now.'; }
+}
+let profTimer;
+function saveProfile(){ clearTimeout(profTimer); profTimer = setTimeout(()=>saveDoc('profile', {...S.profile, kind:'profile'}), 1200); }
+
+/* ---------- profile UI ---------- */
+$('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('');
+$('#cats').innerHTML = Object.entries(CATS).map(([k,v]) => `<label class="chip"><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+function paintProfile(){
+  const p = S.profile;
+  $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
+  $('#remote').checked = p.remote !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
+  for (const c of document.querySelectorAll('#cats input')) c.checked = (p.cats || []).includes(c.value);
+  paintSkills(); paintSum();
+}
+function readProfile(){
+  const p = S.profile;
+  p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked;
+  p.standing = $('#standing').value; p.auth = $('#auth').value; p.cats = [...document.querySelectorAll('#cats input:checked')].map(c => c.value);
+  paintSkills(); S.shown = 40; render(); saveProfile(); paintSum();
+}
+for (const el of ['#loc','#radius','#remote','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
+$('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
+const resumeLow = () => ' ' + (S.profile.resume || '').toLowerCase().replace(/\s+/g,' ') + ' ';
+function found(){ const r = resumeLow(); const out = new Set(); for (const list of Object.values(SKILLS)) for (const k of list) if (r.includes(k.length < 3 ? ' '+k+' ' : k)) out.add(k.trim()); return [...out]; }
+function paintSum(){ const p = S.profile; $('#profSum').textContent = [p.loc || 'Anywhere', $('#standing').selectedOptions[0]?.text, p.resume.trim() ? 'resume added' : 'no resume yet'].join(' · '); }
+function paintSkills(){
+  const f = S.profile.resume.trim() ? found() : [];
+  $('#skills').innerHTML = f.length ? f.slice(0,24).map(k => `<span>${esc(k)}</span>`).join('') : '';
+}
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#skills').innerHTML = '<span>Reading your file…</span>';
+  try {
+    let text = '';
+    if (/\.pdf$/i.test(f.name)) {
+      const lib = window.pdfjsLib; if (!lib) throw new Error('PDF reader not loaded');
+      const pdf = await lib.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
+      for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); text += c.items.map(t => t.str).join(' ') + '\n'; }
+    } else text = await f.text();
+    $('#resume').value = text.trim(); readProfile();
+  } catch { $('#skills').innerHTML = '<span>Could not read that file. Paste the text instead.</span>'; }
+});
+
+/* ---------- matching ---------- */
+const metro = () => { const v = (S.profile.loc || '').toLowerCase(); return METROS.find(m => m[0].toLowerCase() === v) || null; };
+function placeOk(locs, strict){
+  const raw = (S.profile.loc || '').trim(); const remote = locs.some(l => /remote/i.test(l));
+  if (!raw) return true;
+  if (remote && S.profile.remote && !strict) return true;
+  const m = metro(); const low = locs.map(l => l.toLowerCase());
+  if (S.profile.radius === 'state') {
+    const st = m ? m[1] : (raw.match(/,\s*([A-Za-z]{2})$/) || [])[1];
+    if (st) return low.some(l => l.endsWith(', ' + st.toLowerCase()) || (m && m[2].some(t => l === t)));
+  }
+  if (m) return low.some(l => m[2].some(t => l === t || (l.startsWith(t + ',') && (l.endsWith(', ' + m[1].toLowerCase()) || l.includes(m[1].toLowerCase())))));
+  const city = raw.split(',')[0].toLowerCase(); return low.some(l => l.includes(city));
+}
+function eligibility(r){
+  const [, role, , , flags] = r; const p = S.profile; const why = [];
+  const grad = p.standing === 'ms' || p.standing === 'phd';
+  if ((flags.includes('g') || /\b(phd|master'?s|mba|graduate intern)\b/i.test(role)) && !grad) why.push('Needs a graduate degree program');
+  if (/\bphd\b/i.test(role) && p.standing === 'ms') why.push('PhD students only');
+  if (flags.includes('c') && p.auth !== 'cit') why.push('US citizens only');
+  if (flags.includes('n') && p.auth === 'visa') why.push('No visa sponsorship');
+  return why;
+}
+function legit(r){
+  const host = r[6]; const key = Object.keys(ATS).find(k => host.includes(k));
+  const tokens = r[0].toLowerCase().replace(/[^a-z0-9 ]/g,'').split(' ').filter(t => t.length > 2 && !['inc','the','and','llc','group','corp','company','technologies','systems'].includes(t));
+  const sub = host.split('.')[0]; const own = tokens.some(t => host.includes(t) || sub.includes(t.slice(0,5)));
+  if (key && own) return ['ok', `Company's own ${ATS[key]} job board`];
+  if (key) return ['info', `Posted on ${ATS[key]}`];
+  if (own) return ['ok', "Company's own careers site"];
+  return ['warn', 'Unfamiliar site: confirm on the company website'];
+}
+function score(r){
+  const [, role, , cat] = r; const res = resumeLow();
+  if (!S.profile.resume.trim()) return null;
+  const list = SKILLS[cat] || []; const hits = list.filter(k => res.includes(k.length < 3 ? ' '+k+' ' : k)).length;
+  const cs = Math.min(1, hits / Math.max(6, list.length * 0.3));
+  const tw = TITLE_WORDS.filter(w => role.toLowerCase().includes(w));
+  const ts = tw.length ? tw.filter(w => res.includes(w)).length / tw.length : 0.5;
+  return Math.round(35 + cs * 45 + ts * 20);
+}
+const label = s => s >= 80 ? 'Strong match' : s >= 65 ? 'Good match' : s >= 50 ? 'Possible' : 'Stretch';
+const ageDays = a => { const m = /^(\d+)(d|mo)$/.exec(a || ''); return m ? (+m[1]) * (m[2] === 'mo' ? 30 : 1) : 999; };
+const ageText = a => { const d = ageDays(a); return d === 0 ? 'posted today' : d < 30 ? `posted ${d} day${d > 1 ? 's' : ''} ago` : d < 999 ? `posted about ${Math.round(d/30)} month${d >= 45 ? 's' : ''} ago` : ''; };
+
+/* ---------- results ---------- */
+function filtered(){
+  const q = $('#q').value.trim().toLowerCase(); const cats = S.profile.cats || []; const onlyElig = $('#elig').checked;
+  let out = S.rows.filter(r => cats.includes(r[3]) && placeOk(r[2]) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
+  out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0}));
+  if (onlyElig) out = out.filter(x => !x.why.length);
+  const sort = $('#sort').value;
+  out.sort((a,b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
+    ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]));
+  return out;
+}
+function card({r, why, s}, i){
+  const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
+  const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat]}</span>`];
+  if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
+  for (const w of why) tags.push(`<span class="tag bad">${esc(w)}</span>`);
+  const where = locs.slice(0,3).join(' · ') + (locs.length > 3 ? ` and ${locs.length - 3} more` : '');
+  const sc = why.length ? `<b>0</b><small>Not eligible</small>` : s == null ? `<small>Add your resume for a score</small>` :
+    `<b>${s}</b><div class="meter"><i style="width:${s}%"></i></div><small>${label(s)}</small>`;
+  const a = S.asks[id];
+  return `<article class="card" data-i="${i}" data-id="${id}">
+    <div><div class="co">${esc(co)}</div><div class="role">${esc(role)}</div>
+    <div class="loc">${esc(where)}${ageText(r[7]) ? ' · ' + ageText(r[7]) : ''}</div><div class="tags">${tags.join('')}</div></div>
+    <div class="score">${sc}</div>
+    <div class="acts"><a href="${esc(url)}" target="_blank" rel="noopener">Open posting ↗</a>
+      <button class="btn small ghost" data-act="save">${S.saved[id] ? 'Saved ✓' : 'Save'}</button>
+      ${S.sample ? `<button class="btn small" data-act="ask">${a ? 'Hide Claude' : 'Ask Claude about my fit'}</button>` : ''}</div>
+    ${a ? askPanel(id, a) : ''}</article>`;
+}
+function askPanel(id, a){
+  let out = '';
+  if (a.busy) out = '<p class="note">Claude is reading your resume against this role…</p>';
+  else if (a.err) out = `<p class="note">${esc(a.err)}</p>`;
+  else if (a.res) { const x = a.res;
+    out = `<div class="verdict">${esc(x.fit)} fit · ${esc(x.odds)} odds</div><p>${esc(x.summary)}</p>
+      <b>Working for you</b><ul>${(x.strengths||[]).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <b>Gaps to cover</b><ul>${(x.gaps||[]).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <b>Before you apply</b><p>${esc(x.tip)}</p><p class="note">Odds are Claude's rough judgment from your resume and this listing, not hiring data.</p>`; }
+  return `<div class="ask"><label for="jd-${id}">Paste the job description for a sharper read (optional)</label>
+    <textarea id="jd-${id}" data-jd>${esc(a.jd || '')}</textarea>
+    <div class="bar"><button class="btn small" data-act="run">${a.res ? 'Ask again' : 'Ask Claude'}</button></div><div class="out">${out}</div></div>`;
+}
+let CUR = [];
+function render(){
+  if (!S.rows.length) return;
+  CUR = filtered(); const p = S.profile; const m = (p.loc || '').trim();
+  $('#headline').textContent = m ? `Open internships near ${m}` : 'Open Summer 2027 internships';
+  $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}`;
+  $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
+    '<p class="empty">No open roles match. Try the whole state, more role types, or turn off "Only roles I qualify for".</p>';
+  $('#more').classList.toggle('hide', CUR.length <= S.shown);
+}
+for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
+$('#more').addEventListener('click', () => { S.shown += 40; render(); });
+$('#list').addEventListener('input', e => { if (e.target.matches('[data-jd]')) { const id = e.target.closest('.card').dataset.id; S.asks[id].jd = e.target.value; } });
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const el = b.closest('.card'); const x = CUR[+el.dataset.i]; const id = el.dataset.id; const act = b.dataset.act;
+  if (act === 'save') {
+    if (S.saved[id]) { delete S.saved[id]; saveDoc(id, null); }
+    else { const [co, role, locs, cat, , url] = x.r; S.saved[id] = {kind:'app', co, role, loc: locs[0] || '', cat, url, status:'Saved', applied:'', notes:'', added: Date.now()}; saveDoc(id, S.saved[id]); }
+    render(); paintTracker(); return;
+  }
+  if (act === 'ask') { S.asks[id] ? delete S.asks[id] : (S.asks[id] = {}); render(); return; }
+  if (act === 'run') runAsk(x, id);
+});
+async function runAsk(x, id){
+  const a = S.asks[id]; if (a.busy) return;
+  if (!S.profile.resume.trim()) { a.err = 'Add your resume on the left first.'; render(); return; }
+  a.busy = true; a.err = ''; render();
+  const [co, role, locs, cat, flags, url] = x.r; const st = $('#standing').selectedOptions[0].text; const au = $('#auth').selectedOptions[0].text;
+  const prompt = `You help a student judge one internship application. Be honest and specific; do not inflate.
+Candidate: ${st} next summer; work authorization: ${au}.
+Resume:
+"""${S.profile.resume.slice(0, 7000)}"""
+Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : ''}Posting: ${url}
+Job description: ${a.jd ? '"""' + a.jd.slice(0, 7000) + '"""' : 'not provided; judge from the title, company and category, and say so in the summary.'}
+Reply with JSON only: {"fit":"Strong|Good|Weak","odds":"Good|Fair|Long shot","summary":"one or two sentences","strengths":["up to 3 short points tied to resume lines"],"gaps":["up to 3 short points"],"tip":"one concrete thing to do before applying"}. Odds weigh class standing, the company's applicant pool and how closely the resume matches.`;
+  try { a.res = await S.sample.json(prompt); }
+  catch (err) { a.err = err && err.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : err && err.code === 'not_granted' ? 'Claude is not available on this page for you.' : 'Claude could not answer this time.'; }
+  a.busy = false; render();
+}
+
+/* ---------- tracker ---------- */
+const STATUS = ['Saved','Applied','Assessment','Interview','Offer','Rejected','Withdrawn'];
+function paintTracker(){
+  const list = Object.entries(S.saved).sort((a,b) => (b[1].added||0) - (a[1].added||0));
+  $('#tempty').classList.toggle('hide', list.length > 0);
+  const counts = STATUS.map(s => [s, list.filter(([,v]) => v.status === s).length]).filter(([s,n]) => n || ['Saved','Applied','Interview','Offer'].includes(s));
+  $('#stats').innerHTML = counts.map(([s,n]) => `<div><b>${n}</b>${s}</div>`).join('');
+  $('#tbody').innerHTML = list.map(([id,v]) => `<tr data-id="${id}">
+    <td><b>${esc(v.co)}</b></td><td><a href="${/^https:\/\//.test(v.url) ? esc(v.url) : '#'}" target="_blank" rel="noopener">${esc(v.role)}</a><br><small>${esc(v.loc)}</small></td>
+    <td><select data-f="status" aria-label="Status">${STATUS.map(s => `<option${s === v.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+    <td><input type="text" data-f="applied" value="${esc(v.applied)}" placeholder="Date" aria-label="Date applied" style="min-width:110px"></td>
+    <td><input type="text" data-f="notes" value="${esc(v.notes)}" placeholder="Notes" aria-label="Notes"></td>
+    <td><button class="btn small ghost" data-del>Remove</button></td></tr>`).join('');
+}
+$('#tbody').addEventListener('change', e => {
+  const f = e.target.dataset.f; if (!f) return; const id = e.target.closest('tr').dataset.id; const v = {...S.saved[id], [f]: e.target.value};
+  if (f === 'status' && e.target.value === 'Applied' && !v.applied) { const d = new Date(); v.applied = `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`; }
+  S.saved[id] = v; saveDoc(id, v); paintTracker();
+});
+$('#tbody').addEventListener('click', e => { if (!e.target.matches('[data-del]')) return; const id = e.target.closest('tr').dataset.id; delete S.saved[id]; saveDoc(id, null); paintTracker(); render(); });
+
+/* ---------- scam check ---------- */
+const RED = [
+ [/telegram|whatsapp|signal app|wickr|google hangouts|teams chat only/i, 'Moves the conversation to a chat app'],
+ [/\b(check|cheque)\b.*\b(deposit|cash|buy|purchase)|\bdeposit\b.*\bcheck|(send|mail)\s+you\s+a\s+(check|cheque)/i, 'Mentions sending you a check'],
+ [/equipment|laptop|home office supplies|software purchase|vendor/i, 'Talks about buying equipment or paying a vendor'],
+ [/\bfee\b|pay for (the )?training|registration fee|background check fee|processing fee/i, 'Asks you to pay a fee'],
+ [/gift card|bitcoin|crypto|usdt|zelle|cash ?app|venmo|wire transfer|western union|moneygram/i, 'Mentions gift cards, crypto or money transfer apps'],
+ [/social security|\bssn\b|bank account|routing number|driver'?s license (photo|copy)/i, 'Asks for SSN, bank or ID details early'],
+ [/no interview|without an interview|you have been selected|you'?ve been selected|congratulations.*(hired|selected)/i, 'Offer without a real interview'],
+ [/urgent|immediately|within 24 hours|act fast|limited slots/i, 'Pushes you to hurry'],
+ [/@(gmail|yahoo|outlook|hotmail|proton|aol)\.com/i, 'Recruiter uses a free email address'],
+ [/reship|package forwarding|receive packages|mystery shopper|data entry.*\$\d{2,}/i, 'Package reshipping or too good to be true pay']];
+$('#scan').addEventListener('click', () => {
+  const t = $('#msg').value; if (!t.trim()) { $('#scanOut').innerHTML = '<p class="note">Paste a message first.</p>'; return; }
+  const hits = RED.filter(([re]) => re.test(t)).map(([,m]) => m);
+  $('#scanOut').innerHTML = hits.length
+    ? `<p class="verdict" style="color:var(--red)">${hits.length} red flag${hits.length > 1 ? 's' : ''} found</p><ul class="flags">${hits.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p class="note">Do not send money or personal details. Look the role up on the company's own careers site and contact the company directly.</p>`
+    : '<p class="verdict" style="color:var(--green)">No common red flags found</p><p class="note">That is not proof it is real. Confirm the role on the company\'s careers site and the sender\'s email domain.</p>';
+  $('#scamAI').classList.toggle('hide', !S.sample);
+});
+$('#scamAI').addEventListener('click', async () => {
+  const t = $('#msg').value.slice(0, 8000); const box = document.createElement('div'); box.className = 'ask'; box.textContent = 'Claude is reading the message…';
+  $('#scanOut').append(box);
+  try {
+    const x = await S.sample.json(`A student received this message about an internship or job. Judge whether it is likely a scam. Reply with JSON only: {"verdict":"Likely scam|Suspicious|Looks normal","reasons":["up to 4 short points quoting the message"],"next":["up to 3 short steps the student should take"]}.
+Message:
+"""${t}"""`);
+    box.innerHTML = `<div class="verdict">${esc(x.verdict)}</div><ul>${(x.reasons||[]).map(r => `<li>${esc(r)}</li>`).join('')}</ul><b>What to do</b><ul>${(x.next||[]).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`;
+  } catch { box.textContent = 'Claude could not answer this time.'; }
+});
+
+/* ---------- views ---------- */
+function route(){
+  const v = ['find','tracker','scam'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'find';
+  for (const k of ['find','tracker','scam']) $('#v-' + k).classList.toggle('hide', k !== v);
+  for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.dataset.v === v), a.dataset.v === v && a.setAttribute('aria-current','page');
+  if (v === 'tracker') paintTracker();
+}
+addEventListener('hashchange', route);
+
+/* ---------- start ---------- */
+const lp = ls.get('scout-profile'); if (lp) S.profile = {...S.profile, ...lp};
+S.saved = ls.get('scout-saved') || {};
+paintProfile(); route(); paintTracker();
+const narrow = matchMedia('(max-width:900px)');
+const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
+if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
+narrow.addEventListener('change', fitProf);
+fetch('internships.json').then(r => r.json()).then(d => {
+  S.rows = d.rows; S.updated = d.updated;
+  const [y,mo,da] = d.updated.split('-').map(Number);
+  $('#meta').textContent = `${d.rows.length} open roles · list updated ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+  render();
+}).catch(() => { $('#meta').textContent = 'Could not load the role list.'; $('#list').innerHTML = '<p class="empty">The role list did not load. Reload the page to try again.</p>'; });
+
+(async () => {
+  if (!window.claude || !claude.use) return;
+  claude.use('sample').then(s => { if (s) { S.sample = s; render(); } });
+  const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  if (!db || !user) return;
+  try {
+    const uid = await user.id(); if (!uid) return;
+    const timer = setTimeout(() => {}, 10000);
+    const snap = await db.collection('data/users/' + uid).get(); clearTimeout(timer);
+    S.db = db; S.uid = uid;
+    const remote = {}; let prof = null;
+    for (const d of snap.docs) { const v = d.data(); if (d.id === 'profile') prof = v; else if (v && v.kind === 'app') remote[d.id] = {...v}; }
+    if (prof) { S.profile = {...S.profile, ...prof}; delete S.profile.kind; paintProfile(); }
+    const local = S.saved; S.saved = {...local, ...remote};
+    for (const [id, v] of Object.entries(local)) if (!remote[id]) saveDoc(id, v);
+    if (!prof && S.profile.resume) saveProfile();
+    $('#tnote').textContent = 'Saved privately to your account. Only you can see this list.';
+    render(); paintTracker();
+  } catch {}
+})();
+}
+</script>
+</body>
+</html>
