@@ -12,7 +12,16 @@ Find open Summer 2027 tech internships near you, check that each posting is real
 * **Application tracker.** Save roles and update their status as you go. On GitHub Pages it is saved in your browser.
 * **Scam check.** Paste a recruiter message to see common red flags, like chat app interviews, checks in the mail or fees.
 
-When the page runs as a Claude artifact it adds two extras: an **Ask Claude** read on your fit and odds for any role, and a tracker saved privately to your Claude account.
+* **Apply kit (Claude).** Open it on any role and paste the job description (Greenhouse and Lever postings can be pulled in with one click). Claude then:
+  * estimates your chance of getting an interview, calibrated to how selective that kind of employer is,
+  * lists what helps you, what holds you back, and specific truthful edits to your resume lines for that posting,
+  * writes a cover letter for that company using only facts from your resume, plus answers to any questions the application asks.
+* **Rate my top 15.** One click ranks your best matches by Claude's interview estimate, and you can sort by it.
+
+### How Claude is connected
+
+* On the Claude artifact version, Claude is built in: nothing to set up, and your tracker saves privately to your Claude account.
+* On GitHub Pages, paste your own Anthropic API key under **Claude** in the profile panel. It is stored only in your browser's local storage and sent only to Anthropic (model `claude-opus-5-5`), and usage bills to your Anthropic account. Without a key, everything except the apply kit still works.
 
 Your resume never leaves your browser unless you press Ask Claude.
 

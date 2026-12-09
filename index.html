@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Internship Scout</title>
-<meta name="claude:search" content="Internship Scout is a search tool for open Summer 2027 tech internships. You add your resume, location, class year and work authorization, then browse live roles filtered near you, each with a hiring site check, a match score and an optional Claude read on your fit and odds. It also keeps a private application tracker and a scam check for recruiter messages, like a job board crossed with an application organizer.">
+<meta name="claude:search" content="Internship Scout is a search tool for open Summer 2027 tech internships. You add your resume, location, class year and work authorization, then browse live roles filtered near you, each with a hiring site check and a match score. For any role Claude estimates your interview chances, suggests truthful resume edits for that posting, and writes a cover letter and answers to the application's questions from your resume. It also keeps a private application tracker and a scam check for recruiter messages, like a job board crossed with an application organizer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -132,17 +132,20 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
     <h3>Role types</h3>
     <div class="checks" id="cats"></div>
+
+    <h3>Claude</h3>
+    <div id="aiBox"></div>
   </details>
 
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
-    <p class="note" id="sub">Every role links to the company's own posting. Add your resume for a match score.</p>
+    <p class="note" id="sub">Every role links to the company's own posting. Add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company.</p>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
-      <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="co">Company A to Z</option></select>
+      <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
       <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
     </div>
-    <div class="count" id="count"></div>
+    <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
     <div id="list"></div>
     <button class="btn ghost hide" id="more" style="margin-top:14px">Show more</button>
   </div>
@@ -211,7 +214,7 @@ const SKILLS = {
  hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware']};
 const TITLE_WORDS = ['ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -317,14 +320,73 @@ function filtered(){
   if (onlyElig) out = out.filter(x => !x.why.length);
   const sort = $('#sort').value;
   out.sort((a,b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
+    sort === 'chance' ? ((S.rank[appId(b.r[5])]?.chance ?? -1) - (S.rank[appId(a.r[5])]?.chance ?? -1)) || ((b.s ?? 0) - (a.s ?? 0)) :
     ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]));
   return out;
 }
+/* ---------- Claude: built in on claude.ai, or the visitor's own key elsewhere ---------- */
+const IN_CLAUDE = !!(window.claude && claude.use);
+const AI = {
+  _c: null,
+  key(){ return ls.get('scout-key') || ''; },
+  ready(){ return !!S.sample || (!IN_CLAUDE && !!AI.key()); },
+  async client(){
+    if (!AI._c) {
+      const { default: Anthropic } = await import('https://esm.sh/@anthropic-ai/sdk');
+      AI._c = new Anthropic({ apiKey: AI.key(), dangerouslyAllowBrowser: true });
+    }
+    return AI._c;
+  },
+  async text(prompt, maxTokens = 8000){
+    if (S.sample) { const r = await S.sample(prompt); return r.text || ''; }
+    const c = await AI.client();
+    const res = await c.beta.messages.create({
+      model: 'claude-opus-5-5', max_tokens: maxTokens,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: { effort: 'medium' },
+      messages: [{ role: 'user', content: prompt }]
+    });
+    if (res.stop_reason === 'refusal') throw { code: 'refusal' };
+    return res.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  },
+  async json(prompt, maxTokens){
+    if (S.sample) return S.sample.json(prompt);
+    const t = await AI.text(prompt, maxTokens); const m = t.match(/[\[{][\s\S]*[\]}]/);
+    return JSON.parse(m ? m[0] : t);
+  },
+  why(err){
+    const c = err && (err.code || err.status);
+    if (c === 'rate_limited' || c === 429) return 'Claude is busy. Try again in a minute.';
+    if (c === 'not_granted') return 'Claude is not available on this page for you.';
+    if (c === 401 || c === 403) return 'Anthropic did not accept that API key. Check it under Claude on the left.';
+    if (c === 'refusal') return 'Claude declined this one. Try trimming the pasted text.';
+    return 'Claude could not answer this time.';
+  }
+};
+function paintKey(){
+  const box = $('#aiBox'); if (!box) return;
+  if (S.sample) { box.innerHTML = '<p class="note">Claude is built in on this page. Nothing to set up.</p>'; return; }
+  if (IN_CLAUDE) { box.innerHTML = '<p class="note">Claude is starting up on this page.</p>'; return; }
+  box.innerHTML = AI.key()
+    ? '<p class="note">Using your Anthropic API key, kept only in this browser.</p><button class="btn small ghost" id="keyForget">Remove key</button>'
+    : `<label for="keyIn">Anthropic API key (for cover letters and odds)</label>
+       <input type="text" id="keyIn" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="-webkit-text-security:disc">
+       <div class="bar" style="margin:8px 0 0"><button class="btn small" id="keySave">Save key</button></div>
+       <p class="note">Get one at console.anthropic.com. It stays in this browser and goes only to Anthropic, and usage bills to your account. Or open the Claude version of this page, where nothing is needed.</p>`;
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'keySave') { const v = $('#keyIn').value.trim(); if (/^sk-ant-/.test(v)) { ls.set('scout-key', v); AI._c = null; paintKey(); render(); } else $('#keyIn').focus(); }
+  if (e.target.id === 'keyForget') { localStorage.removeItem('scout-key'); AI._c = null; paintKey(); render(); }
+});
+
+/* ---------- cards ---------- */
 function card({r, why, s}, i){
   const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
   const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat]}</span>`];
   if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
   for (const w of why) tags.push(`<span class="tag bad">${esc(w)}</span>`);
+  const rk = S.rank[id];
+  if (rk) tags.push(`<span class="tag ${rk.chance >= 25 ? 'ok' : rk.chance >= 10 ? 'warn' : 'bad'}" title="${esc(rk.why)}">Claude: about ${rk.chance}% interview chance</span>`);
   const where = locs.slice(0,3).join(' · ') + (locs.length > 3 ? ` and ${locs.length - 3} more` : '');
   const sc = why.length ? `<b>0</b><small>Not eligible</small>` : s == null ? `<small>Add your resume for a score</small>` :
     `<b>${s}</b><div class="meter"><i style="width:${s}%"></i></div><small>${label(s)}</small>`;
@@ -335,21 +397,48 @@ function card({r, why, s}, i){
     <div class="score">${sc}</div>
     <div class="acts"><a href="${esc(url)}" target="_blank" rel="noopener">Open posting ↗</a>
       <button class="btn small ghost" data-act="save">${S.saved[id] ? 'Saved ✓' : 'Save'}</button>
-      ${S.sample ? `<button class="btn small" data-act="ask">${a ? 'Hide Claude' : 'Ask Claude about my fit'}</button>` : ''}</div>
-    ${a ? askPanel(id, a) : ''}</article>`;
+      <button class="btn small" data-act="ask">${a ? 'Close apply kit' : 'Apply kit: odds and cover letter'}</button></div>
+    ${a ? askPanel(id, a, r) : ''}</article>`;
 }
-function askPanel(id, a){
-  let out = '';
-  if (a.busy) out = '<p class="note">Claude is reading your resume against this role…</p>';
-  else if (a.err) out = `<p class="note">${esc(a.err)}</p>`;
-  else if (a.res) { const x = a.res;
-    out = `<div class="verdict">${esc(x.fit)} fit · ${esc(x.odds)} odds</div><p>${esc(x.summary)}</p>
-      <b>Working for you</b><ul>${(x.strengths||[]).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <b>Gaps to cover</b><ul>${(x.gaps||[]).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <b>Before you apply</b><p>${esc(x.tip)}</p><p class="note">Odds are Claude's rough judgment from your resume and this listing, not hiring data.</p>`; }
-  return `<div class="ask"><label for="jd-${id}">Paste the job description for a sharper read (optional)</label>
-    <textarea id="jd-${id}" data-jd>${esc(a.jd || '')}</textarea>
-    <div class="bar"><button class="btn small" data-act="run">${a.res ? 'Ask again' : 'Ask Claude'}</button></div><div class="out">${out}</div></div>`;
+const canFetch = url => !IN_CLAUDE && /boards\.greenhouse\.io|job-boards\.greenhouse\.io|jobs\.lever\.co/.test(url);
+function list(t){ return (t || []).map(x => `<li>${esc(x)}</li>`).join(''); }
+function askPanel(id, a, r){
+  if (!AI.ready()) return `<div class="ask"><p class="note">${IN_CLAUDE ? 'Claude is not available on this page right now.' : 'Add an Anthropic API key under Claude on the left to rate your odds and write cover letters.'}</p></div>`;
+  let odds = '', letter = '';
+  if (a.busy === 'odds') odds = '<p class="note">Claude is weighing your resume against this role…</p>';
+  if (a.busy === 'letter') letter = '<p class="note">Claude is writing a cover letter for this role…</p>';
+  if (a.err) odds = `<p class="note">${esc(a.err)}</p>`;
+  if (a.res && a.busy !== 'odds') { const x = a.res;
+    odds = `<div class="verdict">About ${esc(x.interview_chance)}% chance of an interview · ${esc(x.fit)} fit</div><p>${esc(x.summary)}</p>
+      <b>Working for you</b><ul>${list(x.strengths)}</ul><b>What holds you back</b><ul>${list(x.gaps)}</ul>
+      <b>Optimize your resume for this role</b><ul>${(x.resume_edits||[]).map(e => `<li>${esc(e.change)}<br><small>${esc(e.why)}</small></li>`).join('')}</ul>
+      ${(x.keywords||[]).length ? `<b>Words from the posting your resume can honestly use</b><p>${esc(x.keywords.join(', '))}</p>` : ''}
+      <b>Before you apply</b><p>${esc(x.before_applying)}</p>
+      <p class="note">A rough estimate from your resume, class year and this listing. It is not hiring data.</p>`; }
+  if (a.letter && a.busy !== 'letter') { const L = a.letter;
+    letter = `<label for="cl-${id}">Cover letter for ${esc(r[0])} (edit freely)</label>
+      <textarea id="cl-${id}" data-cl style="min-height:320px">${esc(L.letter)}</textarea>
+      <p class="note">${(L.letter || '').split(/\s+/).filter(Boolean).length} words</p>
+      ${(L.answers||[]).map(q => `<b>${esc(q.q)}</b><p style="white-space:pre-wrap">${esc(q.a)}</p>`).join('')}
+      ${L.check ? `<p class="note">Check before sending: ${esc(L.check)}</p>` : ''}
+      <div class="bar"><button class="btn small ghost" data-act="copy">Copy letter</button><button class="btn small ghost" data-act="keep">Save with my applications</button></div>`; }
+  return `<div class="ask">
+    <label for="jd-${id}">Job description (paste it for a sharper read and a better letter)</label>
+    <textarea id="jd-${id}" data-f="jd">${esc(a.jd || '')}</textarea>
+    ${canFetch(r[5]) && !a.jd ? '<button class="btn small ghost" data-act="fetch">Get the description from the posting</button>' : ''}
+    <label for="qs-${id}">Questions the application asks (optional, one per line)</label>
+    <textarea id="qs-${id}" data-f="qs" style="min-height:70px" placeholder="Why do you want to work here? (150 words)">${esc(a.qs || '')}</textarea>
+    <div class="bar"><button class="btn small" data-act="run">${a.res ? 'Rate again' : 'Rate my chances'}</button>
+      <button class="btn small" data-act="letter">${a.letter ? 'Write a new letter' : 'Write my cover letter'}</button></div>
+    <div class="out">${odds}${letter}</div></div>`;
+}
+function context(x){
+  const [co, role, locs, cat, flags, url] = x.r; const a = S.asks[appId(url)] || {};
+  return `Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.
+Resume:
+"""${S.profile.resume.slice(0, 9000)}"""
+Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : ''}Posting: ${url}
+Job description: ${a.jd ? '"""' + a.jd.slice(0, 12000) + '"""' : 'not provided. Work from the title, company and category, and say so.'}`;
 }
 let CUR = [];
 function render(){
@@ -357,40 +446,107 @@ function render(){
   CUR = filtered(); const p = S.profile; const m = (p.loc || '').trim();
   $('#headline').textContent = m ? `Open internships near ${m}` : 'Open Summer 2027 internships';
   $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}`;
+  $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
     '<p class="empty">No open roles match. Try the whole state, more role types, or turn off "Only roles I qualify for".</p>';
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
 for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
 $('#more').addEventListener('click', () => { S.shown += 40; render(); });
-$('#list').addEventListener('input', e => { if (e.target.matches('[data-jd]')) { const id = e.target.closest('.card').dataset.id; S.asks[id].jd = e.target.value; } });
+$('#list').addEventListener('input', e => {
+  const c = e.target.closest('.card'); if (!c) return; const a = S.asks[c.dataset.id]; if (!a) return;
+  if (e.target.dataset.f) a[e.target.dataset.f] = e.target.value;
+  if (e.target.matches('[data-cl]') && a.letter) a.letter.letter = e.target.value;
+});
 $('#list').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
-  const el = b.closest('.card'); const x = CUR[+el.dataset.i]; const id = el.dataset.id; const act = b.dataset.act;
+  const el = b.closest('.card'); const x = CUR[+el.dataset.i]; const id = el.dataset.id; const act = b.dataset.act; const a = S.asks[id];
   if (act === 'save') {
-    if (S.saved[id]) { delete S.saved[id]; saveDoc(id, null); }
-    else { const [co, role, locs, cat, , url] = x.r; S.saved[id] = {kind:'app', co, role, loc: locs[0] || '', cat, url, status:'Saved', applied:'', notes:'', added: Date.now()}; saveDoc(id, S.saved[id]); }
+    if (S.saved[id]) { delete S.saved[id]; saveDoc(id, null); } else saveRole(x, id);
     render(); paintTracker(); return;
   }
-  if (act === 'ask') { S.asks[id] ? delete S.asks[id] : (S.asks[id] = {}); render(); return; }
-  if (act === 'run') runAsk(x, id);
+  if (act === 'ask') { a ? delete S.asks[id] : (S.asks[id] = {}); render(); return; }
+  if (act === 'run') return runOdds(x, id);
+  if (act === 'letter') return runLetter(x, id);
+  if (act === 'fetch') return fetchJD(x, id);
+  if (act === 'copy') { const t = el.querySelector('[data-cl]'); try { await navigator.clipboard.writeText(t.value); b.textContent = 'Copied ✓'; } catch { t.select(); b.textContent = 'Selected, press Copy'; } return; }
+  if (act === 'keep') { if (!S.saved[id]) saveRole(x, id); S.saved[id] = {...S.saved[id], letter: a.letter.letter}; saveDoc(id, S.saved[id]); b.textContent = 'Saved ✓'; paintTracker(); }
 });
-async function runAsk(x, id){
+function saveRole(x, id){ const [co, role, locs, cat, , url] = x.r; S.saved[id] = {kind:'app', co, role, loc: locs[0] || '', cat, url, status:'Saved', applied:'', notes:'', letter:'', added: Date.now()}; saveDoc(id, S.saved[id]); }
+async function fetchJD(x, id){
+  const a = S.asks[id]; const url = x.r[5]; let api = '';
+  let m = url.match(/greenhouse\.io\/(?:embed\/job_app\?for=)?([^/?#]+)\/jobs\/(\d+)/); if (m) api = `https://boards-api.greenhouse.io/v1/boards/${m[1]}/jobs/${m[2]}`;
+  m = url.match(/jobs\.lever\.co\/([^/?#]+)\/([0-9a-f-]{36})/); if (m) api = `https://api.lever.co/v0/postings/${m[1]}/${m[2]}`;
+  try {
+    const d = await (await fetch(api)).json(); const raw = d.content || [d.descriptionPlain, ...(d.lists || []).map(l => l.text + '\n' + l.content), d.additionalPlain].join('\n');
+    const once = new DOMParser().parseFromString(raw, 'text/html').documentElement.textContent;
+    const html = /<[a-z]/i.test(once) ? once : raw;
+    a.jd = new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\n{3,}/g, '\n\n').trim().slice(0, 12000);
+  } catch { a.err = 'Could not read the posting. Open it and paste the description.'; }
+  render();
+}
+async function runOdds(x, id){
   const a = S.asks[id]; if (a.busy) return;
   if (!S.profile.resume.trim()) { a.err = 'Add your resume on the left first.'; render(); return; }
-  a.busy = true; a.err = ''; render();
-  const [co, role, locs, cat, flags, url] = x.r; const st = $('#standing').selectedOptions[0].text; const au = $('#auth').selectedOptions[0].text;
-  const prompt = `You help a student judge one internship application. Be honest and specific; do not inflate.
-Candidate: ${st} next summer; work authorization: ${au}.
-Resume:
-"""${S.profile.resume.slice(0, 7000)}"""
-Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : ''}Posting: ${url}
-Job description: ${a.jd ? '"""' + a.jd.slice(0, 7000) + '"""' : 'not provided; judge from the title, company and category, and say so in the summary.'}
-Reply with JSON only: {"fit":"Strong|Good|Weak","odds":"Good|Fair|Long shot","summary":"one or two sentences","strengths":["up to 3 short points tied to resume lines"],"gaps":["up to 3 short points"],"tip":"one concrete thing to do before applying"}. Odds weigh class standing, the company's applicant pool and how closely the resume matches.`;
-  try { a.res = await S.sample.json(prompt); }
-  catch (err) { a.err = err && err.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : err && err.code === 'not_granted' ? 'Claude is not available on this page for you.' : 'Claude could not answer this time.'; }
+  a.busy = 'odds'; a.err = ''; render();
+  const prompt = `You advise a student on one internship application. Be honest and calibrated. Do not flatter.
+${context(x)}
+
+Estimate the chance this resume gets an interview for this role. Calibrate against reality: large well known tech and finance programs often interview under 3 percent of student applicants; mid size companies and local firms are often 5 to 25 percent for a strong match; weigh class year limits, required skills, location and how closely the resume matches.
+Then show how to optimize: specific, truthful edits to existing resume lines that would raise the odds for this role. Never suggest claiming skills or experience the resume does not show.
+Reply with JSON only:
+{"interview_chance": integer 0 to 100,
+ "fit": "Strong" | "Good" | "Weak",
+ "summary": "two sentences, plain words",
+ "strengths": ["up to 3 points tied to resume lines"],
+ "gaps": ["up to 3 points"],
+ "resume_edits": [{"change": "rewrite or reorder a named resume line, quoting the new wording", "why": "what in the posting it answers"}],
+ "keywords": ["terms from the posting the resume can truthfully include"],
+ "before_applying": "one concrete step"}
+Write with no dashes of any kind as punctuation.`;
+  try { a.res = await AI.json(prompt); if (a.res && Number.isFinite(+a.res.interview_chance)) S.rank[id] = {chance: Math.round(+a.res.interview_chance), why: a.res.summary || ''}; }
+  catch (err) { a.err = AI.why(err); }
   a.busy = false; render();
 }
+async function runLetter(x, id){
+  const a = S.asks[id]; if (a.busy) return;
+  if (!S.profile.resume.trim()) { a.err = 'Add your resume on the left first.'; render(); return; }
+  a.busy = 'letter'; a.err = ''; render();
+  const qs = (a.qs || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const prompt = `Write a cover letter for this student and this role.
+${context(x)}
+${qs.length ? 'The application also asks these questions. Answer each one, keeping to any word limit it states, otherwise under 150 words:\n' + qs.map((q, i) => `${i + 1}. ${q}`).join('\n') : ''}
+
+Rules for the letter:
+Use only facts from the resume. Never invent experience, numbers, coursework or feelings about the company. Mention something specific about the company or team only if it appears in the job description.
+Match what this posting asks for: pick the two resume projects or roles that best answer its stated needs and say plainly what the student built and what it shows.
+250 to 350 words, four short paragraphs, first person, plain and direct like a capable student wrote it. Start with "Dear Hiring Team," and end with "Sincerely," and the name from the resume.
+No dashes of any kind as punctuation. Avoid these words and phrases: passionate, excited, thrilled, eager, leverage, delve, fast paced, dynamic, synergy, I believe I would be a great fit, I am writing to express.
+Reply with JSON only:
+{"letter": "the full letter with \\n between paragraphs",
+ "answers": [{"q": "question", "a": "answer"}],
+ "check": "one line on anything the student should confirm before sending"}`;
+  try { a.letter = await AI.json(prompt, 10000); }
+  catch (err) { a.err = AI.why(err); }
+  a.busy = false; render();
+}
+$('#rankBtn').addEventListener('click', async () => {
+  const b = $('#rankBtn'); const top = CUR.filter(x => !x.why.length).slice(0, 15); if (!top.length || b.disabled) return;
+  b.disabled = true; b.textContent = 'Claude is rating your top roles…';
+  const rows = top.map((x, i) => `${i + 1}. ${x.r[1]} at ${x.r[0]} (${x.r[2].slice(0, 2).join('; ')}; ${CATS[x.r[3]]})`).join('\n');
+  try {
+    const out = await AI.json(`Rate this student's chance of getting an interview for each internship below. Be calibrated: large well known programs often interview under 3 percent of student applicants; smaller and local employers are often 5 to 25 percent for a strong match.
+Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.
+Resume:
+"""${S.profile.resume.slice(0, 9000)}"""
+Roles:
+${rows}
+Reply with JSON only: [{"n": role number, "chance": integer 0 to 100, "why": "under 20 words, no dashes"}]`, 4000);
+    for (const o of (Array.isArray(out) ? out : out.roles || [])) { const x = top[(+o.n) - 1]; if (x && Number.isFinite(+o.chance)) S.rank[appId(x.r[5])] = {chance: Math.round(+o.chance), why: o.why || ''}; }
+    $('#sort').value = 'chance'; b.textContent = 'Rated ✓ Rate again';
+  } catch (err) { b.textContent = AI.why(err); }
+  b.disabled = false; render();
+});
 
 /* ---------- tracker ---------- */
 const STATUS = ['Saved','Applied','Assessment','Interview','Offer','Rejected','Withdrawn'];
@@ -404,14 +560,14 @@ function paintTracker(){
     <td><select data-f="status" aria-label="Status">${STATUS.map(s => `<option${s === v.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
     <td><input type="text" data-f="applied" value="${esc(v.applied)}" placeholder="Date" aria-label="Date applied" style="min-width:110px"></td>
     <td><input type="text" data-f="notes" value="${esc(v.notes)}" placeholder="Notes" aria-label="Notes"></td>
-    <td><button class="btn small ghost" data-del>Remove</button></td></tr>`).join('');
+    <td>${v.letter ? '<button class="btn small ghost" data-copyl>Copy letter</button> ' : ''}<button class="btn small ghost" data-del>Remove</button></td></tr>`).join('');
 }
 $('#tbody').addEventListener('change', e => {
   const f = e.target.dataset.f; if (!f) return; const id = e.target.closest('tr').dataset.id; const v = {...S.saved[id], [f]: e.target.value};
   if (f === 'status' && e.target.value === 'Applied' && !v.applied) { const d = new Date(); v.applied = `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`; }
   S.saved[id] = v; saveDoc(id, v); paintTracker();
 });
-$('#tbody').addEventListener('click', e => { if (!e.target.matches('[data-del]')) return; const id = e.target.closest('tr').dataset.id; delete S.saved[id]; saveDoc(id, null); paintTracker(); render(); });
+$('#tbody').addEventListener('click', async e => { if (e.target.matches('[data-copyl]')) { const v = S.saved[e.target.closest('tr').dataset.id]; try { await navigator.clipboard.writeText(v.letter); e.target.textContent = 'Copied ✓'; } catch { e.target.textContent = 'Copy blocked'; } return; } if (!e.target.matches('[data-del]')) return; const id = e.target.closest('tr').dataset.id; delete S.saved[id]; saveDoc(id, null); paintTracker(); render(); });
 
 /* ---------- scam check ---------- */
 const RED = [
@@ -431,13 +587,13 @@ $('#scan').addEventListener('click', () => {
   $('#scanOut').innerHTML = hits.length
     ? `<p class="verdict" style="color:var(--red)">${hits.length} red flag${hits.length > 1 ? 's' : ''} found</p><ul class="flags">${hits.map(h => `<li>${esc(h)}</li>`).join('')}</ul><p class="note">Do not send money or personal details. Look the role up on the company's own careers site and contact the company directly.</p>`
     : '<p class="verdict" style="color:var(--green)">No common red flags found</p><p class="note">That is not proof it is real. Confirm the role on the company\'s careers site and the sender\'s email domain.</p>';
-  $('#scamAI').classList.toggle('hide', !S.sample);
+  $('#scamAI').classList.toggle('hide', !AI.ready());
 });
 $('#scamAI').addEventListener('click', async () => {
   const t = $('#msg').value.slice(0, 8000); const box = document.createElement('div'); box.className = 'ask'; box.textContent = 'Claude is reading the message…';
   $('#scanOut').append(box);
   try {
-    const x = await S.sample.json(`A student received this message about an internship or job. Judge whether it is likely a scam. Reply with JSON only: {"verdict":"Likely scam|Suspicious|Looks normal","reasons":["up to 4 short points quoting the message"],"next":["up to 3 short steps the student should take"]}.
+    const x = await AI.json(`A student received this message about an internship or job. Judge whether it is likely a scam. Reply with JSON only: {"verdict":"Likely scam|Suspicious|Looks normal","reasons":["up to 4 short points quoting the message"],"next":["up to 3 short steps the student should take"]}.
 Message:
 """${t}"""`);
     box.innerHTML = `<div class="verdict">${esc(x.verdict)}</div><ul>${(x.reasons||[]).map(r => `<li>${esc(r)}</li>`).join('')}</ul><b>What to do</b><ul>${(x.next||[]).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`;
@@ -456,7 +612,7 @@ addEventListener('hashchange', route);
 /* ---------- start ---------- */
 const lp = ls.get('scout-profile'); if (lp) S.profile = {...S.profile, ...lp};
 S.saved = ls.get('scout-saved') || {};
-paintProfile(); route(); paintTracker();
+paintProfile(); route(); paintTracker(); paintKey();
 const narrow = matchMedia('(max-width:900px)');
 const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
@@ -470,7 +626,7 @@ fetch('internships.json').then(r => r.json()).then(d => {
 
 (async () => {
   if (!window.claude || !claude.use) return;
-  claude.use('sample').then(s => { if (s) { S.sample = s; render(); } });
+  claude.use('sample').then(s => { if (s) { S.sample = s; paintKey(); render(); } });
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   if (!db || !user) return;
   try {
