@@ -35,7 +35,14 @@ To rebuild the list:
 ./refresh.sh
 ```
 
-It downloads the latest list, runs `build_data.py`, and keeps the old `internships.json` if fewer than 200 roles come through.
+It downloads the latest list, runs `build_data.py`, and keeps the old `internships.json` if fewer than 200 roles come through. Then `check_open.py` asks each job site whether every posting is still open:
+
+* Greenhouse, Lever, Ashby and Workday through their public job APIs
+* every other site by loading the page and looking for a 404 or a clear "no longer accepting applications" message
+
+A role is removed only on a clear closed answer; timeouts and blocked requests keep it. If more than a quarter of roles look closed, the check assumes it is being blocked and removes nothing. What it removed is written to `last_check.json`.
+
+`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed this way every morning.
 
 ## Run it locally
 
@@ -50,4 +57,6 @@ Then open http://localhost:8000.
 * `index.html`: the whole app (HTML, CSS and JavaScript, no build step)
 * `internships.json`: the role list
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
-* `refresh.sh`: downloads and rebuilds the list in one step
+* `check_open.py`: drops postings whose job site says they have closed
+* `last_check.json`: what the latest check found and removed
+* `refresh.sh`: downloads, rebuilds and checks the list in one step

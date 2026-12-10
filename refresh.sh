@@ -1,6 +1,8 @@
 #!/bin/sh
-# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list.
+# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list,
+# then ask each job site whether the posting is still open and drop closed ones.
 # Exits non zero (and leaves the old file in place) if the download or parse looks wrong.
+# With --push, also commits the new data and pushes it so the GitHub Pages site updates.
 set -eu
 DIR="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d)"
@@ -17,5 +19,24 @@ if [ "$COUNT" -lt 200 ]; then
   exit 1
 fi
 
+# The open check only removes roles; if it fails, the unchecked list is still used.
+if ! python3 -I "$DIR/check_open.py" "$TMP/internships.json" "$DIR/last_check.json"; then
+  echo "Open check skipped; using the list without it." >&2
+fi
+
 mv "$TMP/internships.json" "$DIR/internships.json"
-echo "OK $COUNT roles"
+FINAL=$(python3 -I -c "import json,sys; print(len(json.load(open(sys.argv[1]))['rows']))" "$DIR/internships.json")
+echo "OK $FINAL roles"
+
+if [ "${1:-}" = "--push" ]; then
+  cd "$DIR"
+  git add internships.json
+  [ -f last_check.json ] && git add last_check.json
+  if git diff --cached --quiet; then
+    echo "No change to push."
+  else
+    git commit -q -m "Daily data refresh: $FINAL open roles"
+    git push -q
+    echo "Pushed to GitHub."
+  fi
+fi

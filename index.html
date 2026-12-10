@@ -106,12 +106,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section id="v-find" class="grid">
   <details class="side" id="prof" open>
     <summary>Your profile <span id="profSum"></span></summary>
+    <h3>What field are you applying for?</h3>
+    <input type="text" id="field" list="fields" autocomplete="off" placeholder="For example cybersecurity, frontend, data analyst">
+    <datalist id="fields"></datalist>
+    <p class="note">Type any field or job title and the list shows only roles that match. Leave it blank to see everything.</p>
     <h3>Your resume</h3>
     <input type="file" id="file" accept=".pdf,.txt,.md" aria-label="Upload resume (PDF or text)">
     <label for="resume">Or paste it here</label>
     <textarea id="resume" placeholder="Paste your resume text"></textarea>
     <div class="skills" id="skills"></div>
-    <p class="note">Your resume stays in this browser and your private storage on this page. It goes to Claude only when you press Ask Claude.</p>
+    <p class="note">Your resume stays on this device (and in your private Claude storage on the Claude version). It is sent to Claude only when you use the apply kit.</p>
 
     <h3>Where</h3>
     <label for="loc">City or metro</label>
@@ -139,7 +143,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
-    <p class="note" id="sub">Every role links to the company's own posting. Add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company.</p>
+    <p class="note" id="sub">Every role links to the company's own posting. Tell us your field, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company.</p>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
       <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
@@ -214,7 +218,7 @@ const SKILLS = {
  hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware']};
 const TITLE_WORDS = ['ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -233,22 +237,23 @@ $('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('
 $('#cats').innerHTML = Object.entries(CATS).map(([k,v]) => `<label class="chip"><input type="checkbox" value="${k}"> ${v}</label>`).join('');
 function paintProfile(){
   const p = S.profile;
-  $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
+  $('#field').value = p.field || ''; $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
   $('#remote').checked = p.remote !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
   for (const c of document.querySelectorAll('#cats input')) c.checked = (p.cats || []).includes(c.value);
   paintSkills(); paintSum();
 }
 function readProfile(){
   const p = S.profile;
-  p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked;
+  p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked;
   p.standing = $('#standing').value; p.auth = $('#auth').value; p.cats = [...document.querySelectorAll('#cats input:checked')].map(c => c.value);
   paintSkills(); S.shown = 40; render(); saveProfile(); paintSum();
 }
 for (const el of ['#loc','#radius','#remote','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
 $('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
+$('#field').addEventListener('input', () => { clearTimeout(S.ft); S.ft = setTimeout(readProfile, 300); });
 const resumeLow = () => ' ' + (S.profile.resume || '').toLowerCase().replace(/\s+/g,' ') + ' ';
 function found(){ const r = resumeLow(); const out = new Set(); for (const list of Object.values(SKILLS)) for (const k of list) if (r.includes(k.length < 3 ? ' '+k+' ' : k)) out.add(k.trim()); return [...out]; }
-function paintSum(){ const p = S.profile; $('#profSum').textContent = [p.loc || 'Anywhere', $('#standing').selectedOptions[0]?.text, p.resume.trim() ? 'resume added' : 'no resume yet'].join(' · '); }
+function paintSum(){ const p = S.profile; $('#profSum').textContent = [p.field || 'Any field', p.loc || 'Anywhere', $('#standing').selectedOptions[0]?.text, p.resume.trim() ? 'resume added' : 'no resume yet'].join(' · '); }
 function paintSkills(){
   const f = S.profile.resume.trim() ? found() : [];
   $('#skills').innerHTML = f.length ? f.slice(0,24).map(k => `<span>${esc(k)}</span>`).join('') : '';
@@ -312,10 +317,48 @@ const label = s => s >= 80 ? 'Strong match' : s >= 65 ? 'Good match' : s >= 50 ?
 const ageDays = a => { const m = /^(\d+)(d|mo)$/.exec(a || ''); return m ? (+m[1]) * (m[2] === 'mo' ? 30 : 1) : 999; };
 const ageText = a => { const d = ageDays(a); return d === 0 ? 'posted today' : d < 30 ? `posted ${d} day${d > 1 ? 's' : ''} ago` : d < 999 ? `posted about ${Math.round(d/30)} month${d >= 45 ? 's' : ''} ago` : ''; };
 
+/* ---------- field of interest ---------- */
+const FIELDS = {
+  'software engineering': ['software', 'developer', 'swe', 'engineer'],
+  'cybersecurity': ['security', 'cyber', 'infosec', 'soc', 'threat', 'vulnerab', 'penetration', 'red team', 'blue team'],
+  'frontend': ['front end', 'frontend', 'front-end', 'ui', 'web', 'react', 'javascript'],
+  'backend': ['back end', 'backend', 'back-end', 'platform', 'api', 'distributed', 'server'],
+  'full stack': ['full stack', 'fullstack', 'full-stack', 'web', 'software'],
+  'mobile': ['mobile', 'ios', 'android', 'app developer'],
+  'machine learning and AI': ['machine learning', 'ml', 'ai', 'artificial intelligence', 'deep learning', 'computer vision', 'nlp', 'llm', 'genai'],
+  'data science': ['data scien', 'analytics', 'statistic', 'machine learning', 'data'],
+  'data analyst': ['data analy', 'analytics', 'business intelligence', 'bi', 'reporting', 'insights'],
+  'data engineering': ['data engineer', 'etl', 'pipeline', 'data platform', 'big data'],
+  'cloud and devops': ['cloud', 'devops', 'sre', 'site reliability', 'infrastructure', 'platform'],
+  'embedded and firmware': ['embedded', 'firmware', 'microcontroller'],
+  'hardware': ['hardware', 'electrical', 'asic', 'fpga', 'chip', 'silicon', 'circuit', 'semiconductor'],
+  'robotics': ['robot', 'autonomy', 'autonomous', 'controls'],
+  'game development': ['game', 'gaming', 'unity', 'unreal'],
+  'product management': ['product manag', 'product owner', 'program manag', 'apm'],
+  'UX and design': ['ux', 'ui', 'design', 'user experience', 'user research'],
+  'quant and trading': ['quant', 'trading', 'trader', 'algorithmic'],
+  'IT and support': ['it', 'information technology', 'help desk', 'support', 'systems admin', 'network'],
+  'research': ['research', 'scientist'],
+  'business and finance tech': ['fintech', 'finance', 'business analyst', 'actuar', 'risk']
+};
+$('#fields').innerHTML = Object.keys(FIELDS).map(f => `<option value="${esc(f)}">`).join('');
+function fieldMatcher(text){
+  const t = (text || '').trim().toLowerCase(); if (!t) return null;
+  const ks = Object.keys(FIELDS), low = k => k.toLowerCase();
+  const key = ks.find(k => low(k) === t) || ks.find(k => low(k).split(' ').includes(t)) ||
+    (t.length >= 4 ? ks.find(k => low(k).includes(t) || t.includes(low(k))) : undefined);
+  const STOP = ['intern', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'engineer', 'engineering'];
+  let terms = key ? FIELDS[key] : [];
+  if (!key) terms = [t, ...t.split(/[\s,/]+/).filter(w => w.length > 1 && !STOP.includes(w))];
+  const res = [...new Set(terms)].map(w => w.length <= 3 ? new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)') : w);
+  return r => { const title = r[1].toLowerCase(); return res.some(x => typeof x === 'string' ? title.includes(x) : x.test(title)); };
+}
+
 /* ---------- results ---------- */
 function filtered(){
   const q = $('#q').value.trim().toLowerCase(); const cats = S.profile.cats || []; const onlyElig = $('#elig').checked;
-  let out = S.rows.filter(r => cats.includes(r[3]) && placeOk(r[2]) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
+  const fm = fieldMatcher(S.profile.field);
+  let out = S.rows.filter(r => cats.includes(r[3]) && placeOk(r[2]) && (!fm || fm(r)) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
   out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0}));
   if (onlyElig) out = out.filter(x => !x.why.length);
   const sort = $('#sort').value;
@@ -434,7 +477,7 @@ function askPanel(id, a, r){
 }
 function context(x){
   const [co, role, locs, cat, flags, url] = x.r; const a = S.asks[appId(url)] || {};
-  return `Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.
+  return `Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
 Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : ''}Posting: ${url}
@@ -444,11 +487,12 @@ let CUR = [];
 function render(){
   if (!S.rows.length) return;
   CUR = filtered(); const p = S.profile; const m = (p.loc || '').trim();
-  $('#headline').textContent = m ? `Open internships near ${m}` : 'Open Summer 2027 internships';
+  const fl = (p.field || '').trim(); const what = fl ? `${fl.length <= 3 ? fl.toUpperCase() : fl.charAt(0).toUpperCase() + fl.slice(1)} internships` : 'Open internships';
+  $('#headline').textContent = m ? `${what} near ${m}` : fl ? `${what}, Summer 2027` : 'Open Summer 2027 internships';
   $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}`;
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
-    '<p class="empty">No open roles match. Try the whole state, more role types, or turn off "Only roles I qualify for".</p>';
+    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader field, for example software or data, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
 for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
@@ -536,7 +580,7 @@ $('#rankBtn').addEventListener('click', async () => {
   const rows = top.map((x, i) => `${i + 1}. ${x.r[1]} at ${x.r[0]} (${x.r[2].slice(0, 2).join('; ')}; ${CATS[x.r[3]]})`).join('\n');
   try {
     const out = await AI.json(`Rate this student's chance of getting an interview for each internship below. Be calibrated: large well known programs often interview under 3 percent of student applicants; smaller and local employers are often 5 to 25 percent for a strong match.
-Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.
+Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
 Roles:
@@ -620,7 +664,7 @@ narrow.addEventListener('change', fitProf);
 fetch('internships.json').then(r => r.json()).then(d => {
   S.rows = d.rows; S.updated = d.updated;
   const [y,mo,da] = d.updated.split('-').map(Number);
-  $('#meta').textContent = `${d.rows.length} open roles · list updated ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
+  $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
   render();
 }).catch(() => { $('#meta').textContent = 'Could not load the role list.'; $('#list').innerHTML = '<p class="empty">The role list did not load. Reload the page to try again.</p>'; });
 
