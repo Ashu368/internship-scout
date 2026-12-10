@@ -14,7 +14,7 @@
 
 Ask all of them in one message, then wait for the answers.
 
-1. What field are you applying for? (for example software engineering, cybersecurity, data analyst, product management, hardware)
+1. What kind of job do you want? Any major works (for example marketing, finance, accounting, sales, consulting, human resources, mechanical or civil engineering, biology, healthcare, software engineering, cybersecurity, data analyst)
 2. What city or area do you want to work in, and would you also take remote roles?
 3. What year will you be in next summer? (rising sophomore, rising junior, rising senior, graduating senior, master's, PhD)
 4. Are you a US citizen, a green card holder, or will you need visa sponsorship?
@@ -27,7 +27,7 @@ Never guess any of these. Work authorization and class year decide which roles t
 
 Open https://ashu368.github.io/internship-scout/ yourself if you can use a browser. If you cannot, give the person these steps:
 
-1. In **Your profile**, type the field in **What field are you applying for?**
+1. In **Your profile**, type the job in **What kind of job do you want?** or tap one of the job types under the box. The closest matches sort to the top.
 2. Upload the resume PDF or paste its text.
 3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, keep **Include remote roles** on if they want remote, and keep **US only** on to hide roles abroad.
 4. Set **Class standing** and **Work authorization**.
@@ -41,7 +41,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
 7. **Scam check**: paste any recruiter email or text to look for warning signs (payment requests, checks in the mail, chat app interviews).
 
-The list comes from the community SimplifyJobs Summer 2027 list and is refreshed every morning. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
+The list combines two free lists, refreshed every morning: SimplifyJobs (tech roles) and coawp.com (every major: business, finance, marketing, engineering, science, legal and more). About 3,000 open US roles in all. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
 
 ### The apply kit (AI features)
 
@@ -64,9 +64,11 @@ Useful elements on the page (CSS selectors):
 
 | What | Selector |
 |---|---|
-| Field of interest | `#field` |
+| Kind of job | `#field` (or click a `#quick button`) |
 | Resume upload / paste | `#file` / `#resume` |
-| City, distance, remote | `#loc`, `#radius`, `#remote`, `#usonly` |
+| City, distance, remote, US only | `#loc`, `#radius`, `#remote`, `#usonly` |
+| Work style | `#mode` (any, hr = hybrid or remote, h = hybrid, r = remote, o = on site) |
+| Role types | `#cats` checkboxes (all on by default) |
 | Class standing, work authorization | `#standing` (fr, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
 | Search, sort, eligible only | `#q`, `#sort`, `#elig` |
 | Role cards | `.card` (company `.co`, title `.role`, posting link `a`) |
@@ -134,17 +136,18 @@ Files:
 * `index.html`: the whole app (no build step)
 * `internships.json`: the role list the app loads
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
+* `merge_sources.py`: adds the coawp.com list for every major
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
 * `refresh.sh`: runs both; `--push` also commits and pushes the result
 * `.github/workflows/refresh.yml`: the daily GitHub refresh
 
-When SimplifyJobs starts a new year's list (around summer 2027 for Summer 2028), change the download URL in `refresh.sh` to the new repository.
+When a new year's list starts (around summer 2027 for Summer 2028), change both download URLs in `refresh.sh` to the new repositories.
 
 ## 7. Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Very few roles show | Clear the field box or try a broader field (software, data), choose **Anywhere in the state**, tick more role types, or untick **Only roles I qualify for**. |
+| Very few roles show | Clear the job box or try a broader word (finance, marketing, engineering), set **Work style** to Any, choose **Anywhere in the state**, tick more role types, or untick **Only roles I qualify for**. |
 | Resume PDF will not read | Paste the text instead. Scanned PDFs have no text to read. |
 | Apply kit says to add a key | Use the Claude version of the app, add an Anthropic API key, or follow section 4 in chat. |
 | "Anthropic did not accept that API key" | The key is wrong or has no credit; check it at console.anthropic.com. |

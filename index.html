@@ -88,6 +88,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 @media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.score{text-align:left}h2{font-size:26px}.meta{width:100%;margin:0}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s ease}}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.quick button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
+.quick button.on{background:var(--ink,#222);color:var(--bg,#fff);border-color:transparent}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -106,10 +109,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section id="v-find" class="grid">
   <details class="side" id="prof" open>
     <summary>Your profile <span id="profSum"></span></summary>
-    <h3>What field are you applying for?</h3>
-    <input type="text" id="field" list="fields" autocomplete="off" placeholder="For example cybersecurity, frontend, data analyst">
+    <h3>What kind of job do you want?</h3>
+    <input type="text" id="field" list="fields" autocomplete="off" placeholder="For example marketing intern, finance, mechanical engineering">
     <datalist id="fields"></datalist>
-    <p class="note">Type any field or job title and the list shows only roles that match. Leave it blank to see everything.</p>
+    <div class="quick" id="quick"></div>
+    <p class="note">Type any job, field or major, or tap one above. The list shows only roles that match. Leave it blank to see everything.</p>
     <h3>Your resume</h3>
     <input type="file" id="file" accept=".pdf,.txt,.md" aria-label="Upload resume (PDF or text)">
     <label for="resume">Or paste it here</label>
@@ -125,6 +129,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <select id="radius"><option value="metro">City and suburbs</option><option value="state">Anywhere in the state</option></select>
     <label class="chip" style="margin-top:10px"><input type="checkbox" id="remote" checked> Include remote roles</label>
     <label class="chip" style="margin-top:6px"><input type="checkbox" id="usonly" checked> US only (hide roles abroad)</label>
+    <label for="mode">Work style</label>
+    <select id="mode"><option value="any">Any: on site, hybrid or remote</option><option value="hr">Hybrid or remote</option><option value="h">Hybrid only</option><option value="r">Remote only</option><option value="o">On site only</option></select>
+    <p class="note">Many postings don't say. Picking anything but Any shows only roles whose posting says so.</p>
 
     <h3>You, next summer</h3>
     <label for="standing">Class standing</label>
@@ -133,7 +140,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <option value="sr">Graduating senior</option><option value="ms">Master's student</option><option value="phd">PhD student</option></select>
     <label for="auth">Work authorization</label>
     <select id="auth"><option value="cit">US citizen</option><option value="pr">Green card holder</option><option value="visa">Student visa or will need sponsorship</option></select>
-    <p class="note">The role list rarely says who sponsors visas, so check each posting. Claude uses this when it rates your fit.</p>
+    <p class="note">Each morning we read the postings for citizenship, clearance and sponsorship rules and hide the ones you can't apply to. Some postings can't be read, so still check the posting before applying.</p>
 
     <h3>Role types</h3>
     <div class="checks" id="cats"></div>
@@ -144,7 +151,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
-    <p class="note" id="sub">Every role links to the company's own posting. Tell us your field, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you.</p>
+    <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a> and <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a>.</p>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
       <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
@@ -188,7 +195,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS = {swe:'Software', data:'Data and AI', pm:'Product', quant:'Quant', hw:'Hardware'};
+const CATS = {swe:'Software', data:'Data and AI', it:'IT and security', pm:'Product and design', hw:'Hardware and chips', eng:'Engineering (mechanical, civil, electrical)',
+  fin:'Finance and accounting', quant:'Quant and trading', biz:'Business, operations and consulting', mkt:'Marketing and communications', sales:'Sales',
+  hr:'People and HR', sci:'Science and health', law:'Legal', other:'Other'};
+const OLD_CATS = ['swe','data','pm','quant','hw'];
 const METROS = [
  ['Atlanta, GA','GA',['atlanta','alpharetta','marietta','duluth','norcross','sandy springs','peachtree','kennesaw','roswell','dunwoody','smyrna','johns creek','lawrenceville','decatur','cumming','buford','suwanee','college park']],
  ['New York, NY','NY',['nyc','new york','brooklyn','jersey city','hoboken','manhattan']],
@@ -216,10 +226,20 @@ const SKILLS = {
  data:['python','sql','pandas','numpy','scikit','machine learning','deep learning','pytorch','tensorflow','statistics','tableau','power bi','spark','llm','nlp','random forest','regression','data analysis','r ','matplotlib','jupyter','claude','openai','gemini','computer vision'],
  pm:['product','roadmap','user research','figma','agile','scrum','market research','stakeholder','analytics','a/b','strategy','jira','launched','customers'],
  quant:['probability','statistics','stochastic','linear algebra','calculus','c++','python','trading','finance','options','backtest','walk-forward','risk','econometrics','mathematics','math'],
- hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware']};
-const TITLE_WORDS = ['ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
+ hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware'],
+ it:['networking','linux','windows','active directory','help desk','security','comptia','firewall','python','cloud','aws','azure','troubleshooting','splunk','wireshark','siem','cisco'],
+ eng:['cad','solidworks','autocad','matlab','ansys','revit','fea','gd&t','manufacturing','civil 3d','excel','lean','six sigma','3d printing','prototyping','thermodynamics','structural','fluid','circuit','plc','creo','inventor'],
+ fin:['excel','financial modeling','valuation','dcf','accounting','bloomberg','financial analysis','investment','equity research','cfa','gaap','budget','forecasting','powerpoint','vba','quickbooks','audit','tax','capital iq','pitchbook'],
+ biz:['excel','powerpoint','project management','operations','process improvement','data analysis','strategy','stakeholder','supply chain','lean','six sigma','sql','tableau','consulting','market research','presentation','logistics'],
+ mkt:['marketing','social media','content','seo','google analytics','canva','adobe','copywriting','brand','campaign','hubspot','email marketing','market research','communications','instagram','tiktok','photoshop','writing','public relations'],
+ sales:['sales','crm','salesforce','customer','negotiation','cold call','lead generation','account','presentation','hubspot','retail','business development','quota'],
+ hr:['recruiting','human resources','onboarding','workday','payroll','employee relations','talent','sourcing','linkedin','excel','training','benefits'],
+ sci:['lab','pcr','cell culture','microscopy','chemistry','biology','research','data analysis','python','spss','clinical','gel electrophoresis','hplc','statistics','western blot','assay'],
+ law:['legal research','legal writing','westlaw','lexisnexis','compliance','contracts','policy','litigation','regulatory'],
+ other:['excel','communication','leadership','writing','customer service','teamwork','presentation']};
+const TITLE_WORDS = ['marketing','finance','financial','accounting','audit','tax','sales','operations','supply chain','mechanical','civil','electrical','chemical','consulting','brand','investment','human resources','recruiting','legal','clinical','lab','ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit'}, db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -235,23 +255,32 @@ function saveProfile(){ clearTimeout(profTimer); profTimer = setTimeout(()=>save
 
 /* ---------- profile UI ---------- */
 $('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('');
-$('#cats').innerHTML = Object.entries(CATS).map(([k,v]) => `<label class="chip"><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+function paintCats(){
+  const n = {}; for (const r of S.rows) if (r[2].some(isUS) || S.profile.usonly === false) n[r[3]] = (n[r[3]] || 0) + 1;
+  $('#cats').innerHTML = Object.entries(CATS).filter(([k]) => !S.rows.length || n[k]).map(([k,v]) =>
+    `<label class="chip"><input type="checkbox" value="${k}" ${(S.profile.off || []).includes(k) ? '' : 'checked'}> ${v}${n[k] ? ` <small>(${n[k]})</small>` : ''}</label>`).join('');
+}
+// older saved profiles kept a list of role types that were on; keep their choices and turn the new types on
+function upgradeProfile(p){ if (!p.off) p.off = Array.isArray(p.cats) ? OLD_CATS.filter(c => !p.cats.includes(c)) : []; delete p.cats; if (!p.mode) p.mode = 'any'; return p; }
 function paintProfile(){
   const p = S.profile;
   $('#field').value = p.field || ''; $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
   $('#remote').checked = p.remote !== false; $('#usonly').checked = p.usonly !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
-  for (const c of document.querySelectorAll('#cats input')) c.checked = (p.cats || []).includes(c.value);
+  upgradeProfile(p); $('#mode').value = p.mode || 'any'; paintCats(); paintQuick();
   paintSkills(); paintSum();
 }
 function readProfile(){
   const p = S.profile;
   p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked; p.usonly = $('#usonly').checked;
-  p.standing = $('#standing').value; p.auth = $('#auth').value; p.cats = [...document.querySelectorAll('#cats input:checked')].map(c => c.value);
-  paintSkills(); S.shown = 40; render(); saveProfile(); paintSum();
+  p.standing = $('#standing').value; p.auth = $('#auth').value; p.off = [...document.querySelectorAll('#cats input:not(:checked)')].map(c => c.value); p.mode = $('#mode').value;
+  paintSkills(); paintCats(); S.shown = 40; render(); saveProfile(); paintSum();
 }
-for (const el of ['#loc','#radius','#remote','#usonly','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
+for (const el of ['#loc','#radius','#remote','#usonly','#mode','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
 $('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
-$('#field').addEventListener('input', () => { clearTimeout(S.ft); S.ft = setTimeout(readProfile, 300); });
+$('#field').addEventListener('input', () => { clearTimeout(S.ft); S.ft = setTimeout(() => { readProfile(); paintQuick(); }, 300); });
+const QUICK = ['software engineering','data analyst','cybersecurity','finance','accounting','marketing','sales','consulting','business operations','supply chain and logistics','human resources','mechanical engineering','civil engineering','electrical engineering','biology and life sciences','healthcare','UX and design','legal'];
+function paintQuick(){ const f = (S.profile.field || '').toLowerCase(); $('#quick').innerHTML = QUICK.map(q => `<button type="button" class="${f === q.toLowerCase() ? 'on' : ''}" data-q="${esc(q)}">${esc(q)}</button>`).join(''); }
+$('#quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const same = $('#field').value.toLowerCase() === b.dataset.q.toLowerCase(); $('#field').value = same ? '' : b.dataset.q; readProfile(); paintQuick(); });
 const resumeLow = () => ' ' + (S.profile.resume || '').toLowerCase().replace(/\s+/g,' ') + ' ';
 function found(){ const r = resumeLow(); const out = new Set(); for (const list of Object.values(SKILLS)) for (const k of list) if (r.includes(k.length < 3 ? ' '+k+' ' : k)) out.add(k.trim()); return [...out]; }
 function paintSum(){ const p = S.profile; $('#profSum').textContent = [p.field || 'Any field', p.loc || 'Anywhere', $('#standing').selectedOptions[0]?.text, p.resume.trim() ? 'resume added' : 'no resume yet'].join(' · '); }
@@ -335,49 +364,98 @@ const ageText = a => { const d = ageDays(a); return d === 0 ? 'posted today' : d
 
 /* ---------- field of interest ---------- */
 const FIELDS = {
-  'software engineering': ['software', 'developer', 'swe', 'engineer'],
-  'cybersecurity': ['security', 'cyber', 'infosec', 'soc', 'threat', 'vulnerab', 'penetration', 'red team', 'blue team'],
-  'frontend': ['front end', 'frontend', 'front-end', 'ui', 'web', 'react', 'javascript'],
-  'backend': ['back end', 'backend', 'back-end', 'platform', 'api', 'distributed', 'server'],
-  'full stack': ['full stack', 'fullstack', 'full-stack', 'web', 'software'],
-  'mobile': ['mobile', 'ios', 'android', 'app developer'],
-  'machine learning and AI': ['machine learning', 'ml', 'ai', 'artificial intelligence', 'deep learning', 'computer vision', 'nlp', 'llm', 'genai'],
-  'data science': ['data scien', 'analytics', 'statistic', 'machine learning', 'data'],
-  'data analyst': ['data analy', 'analytics', 'business intelligence', 'bi', 'reporting', 'insights'],
-  'data engineering': ['data engineer', 'etl', 'pipeline', 'data platform', 'big data'],
-  'cloud and devops': ['cloud', 'devops', 'sre', 'site reliability', 'infrastructure', 'platform'],
-  'embedded and firmware': ['embedded', 'firmware', 'microcontroller'],
-  'hardware': ['hardware', 'electrical', 'asic', 'fpga', 'chip', 'silicon', 'circuit', 'semiconductor'],
-  'robotics': ['robot', 'autonomy', 'autonomous', 'controls'],
-  'game development': ['game', 'gaming', 'unity', 'unreal'],
-  'product management': ['product manag', 'product owner', 'program manag', 'apm'],
-  'UX and design': ['ux', 'ui', 'design', 'user experience', 'user research'],
-  'quant and trading': ['quant', 'trading', 'trader', 'algorithmic'],
-  'IT and support': ['it', 'information technology', 'help desk', 'support', 'systems admin', 'network'],
-  'research': ['research', 'scientist'],
-  'business and finance tech': ['fintech', 'finance', 'business analyst', 'actuar', 'risk']
+  'software engineering': [['software', 'developer', 'swe', 'engineer'], ['swe']],
+  'cybersecurity': [['security', 'cyber', 'infosec', 'soc', 'threat', 'vulnerab', 'penetration', 'red team', 'blue team']],
+  'frontend': [['front end', 'frontend', 'front-end', 'ui', 'web', 'react', 'javascript']],
+  'backend': [['back end', 'backend', 'back-end', 'platform', 'api', 'distributed', 'server']],
+  'full stack': [['full stack', 'fullstack', 'full-stack', 'web', 'software']],
+  'mobile': [['mobile', 'ios', 'android', 'app developer']],
+  'machine learning and AI': [['machine learning', 'ml', 'ai', 'artificial intelligence', 'deep learning', 'computer vision', 'nlp', 'llm', 'genai']],
+  'data science': [['data scien', 'analytics', 'statistic', 'machine learning', 'data'], [], ['data_science', 'statistics']],
+  'data analyst': [['data analy', 'analytics', 'business intelligence', 'bi', 'reporting', 'insights', 'analyst']],
+  'data engineering': [['data engineer', 'etl', 'pipeline', 'data platform', 'big data']],
+  'cloud and devops': [['cloud', 'devops', 'sre', 'site reliability', 'infrastructure', 'platform']],
+  'IT and support': [['it', 'information technology', 'help desk', 'support', 'systems admin', 'network'], ['it']],
+  'embedded and firmware': [['embedded', 'firmware', 'microcontroller']],
+  'hardware': [['hardware', 'asic', 'fpga', 'chip', 'silicon', 'circuit', 'semiconductor'], ['hw']],
+  'robotics': [['robot', 'autonomy', 'autonomous', 'controls', 'mechatronics']],
+  'game development': [['game', 'gaming', 'unity', 'unreal']],
+  'product management': [['product manag', 'product owner', 'program manag', 'apm', 'project manag']],
+  'UX and design': [['ux', 'ui', 'design', 'user experience', 'user research', 'graphic', 'visual', 'creative'], [], ['design']],
+  'quant and trading': [['quant', 'trading', 'trader', 'algorithmic'], ['quant']],
+  'research': [['research', 'scientist']],
+  'finance': [['financ', 'investment', 'banking', 'capital markets', 'equity', 'credit', 'treasury', 'wealth', 'asset management', 'fp&a', 'valuation', 'fund'], ['fin', 'quant'], ['finance', 'economics']],
+  'investment banking': [['investment bank', 'banking', 'capital markets', 'm&a', 'mergers', 'leveraged finance']],
+  'accounting': [['accounting', 'accountant', 'audit', 'tax', 'assurance', 'controller', 'payable', 'receivable'], [], ['accounting']],
+  'actuarial and insurance': [['actuar', 'insurance', 'underwrit', 'claims', 'reinsurance'], [], ['actuarial_science']],
+  'consulting': [['consult', 'strategy', 'advisory']],
+  'business operations': [['operations', 'business analyst', 'strategy', 'project', 'program', 'process', 'business'], ['biz'], ['business']],
+  'supply chain and logistics': [['supply chain', 'logistics', 'procurement', 'purchasing', 'sourcing', 'inventory', 'demand planning', 'distribution', 'warehouse']],
+  'marketing': [['marketing', 'brand', 'social media', 'content market', 'content creat', 'digital market', 'communications', 'public relations', 'seo', 'advertising', 'growth market', 'marketeer', 'events'], ['mkt'], ['marketing']],
+  'communications and PR': [['communications', 'public relations', 'media', 'journalism', 'content', 'writer', 'editorial', 'pr'], [], ['communications']],
+  'sales': [['sales', 'business development', 'account executive', 'account manag', 'partnerships', 'customer success'], ['sales']],
+  'human resources': [['human resources', 'hr', 'people', 'talent', 'recruit', 'benefits', 'payroll'], ['hr'], ['human_resources']],
+  'mechanical engineering': [['mechanical', 'manufacturing', 'thermal', 'hvac'], [], ['mechanical_engineering']],
+  'civil engineering': [['civil', 'structural', 'construction', 'transportation', 'geotechnical', 'water', 'land development'], [], ['civil_engineering']],
+  'electrical engineering': [['electrical', 'power', 'controls', 'electronics', 'substation'], ['hw'], ['electrical_engineering']],
+  'chemical engineering': [['chemical', 'process engineer', 'process engineering']],
+  'aerospace': [['aerospace', 'aircraft', 'propulsion', 'flight', 'space', 'avionics']],
+  'industrial engineering': [['industrial', 'manufacturing', 'quality', 'lean', 'continuous improvement']],
+  'biology and life sciences': [['biolog', 'lab', 'clinical', 'pharma', 'biotech', 'molecular', 'cell', 'genetic'], [], ['biology']],
+  'healthcare': [['health', 'clinical', 'medical', 'patient', 'hospital', 'nurs', 'pharmac'], ['sci'], ['health_sciences']],
+  'chemistry': [['chemist', 'chemistry', 'analytical', 'formulation'], [], ['chemistry']],
+  'environmental and sustainability': [['environment', 'sustainab', 'energy', 'climate', 'esg', 'renewable']],
+  'legal': [['legal', 'law', 'paralegal', 'compliance', 'contracts'], ['law'], ['law']],
+  'economics and policy': [['econom', 'policy', 'public affairs', 'government'], [], ['economics']],
+  'education': [['education', 'teach', 'tutor', 'curriculum'], [], ['education']],
+  'real estate': [['real estate', 'property', 'leasing']]
 };
 $('#fields').innerHTML = Object.keys(FIELDS).map(f => `<option value="${esc(f)}">`).join('');
+const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare', premed:'healthcare', medicine:'healthcare', pharmacy:'healthcare', 'public health':'healthcare',
+  cs:'software engineering', 'computer science':'software engineering', programming:'software engineering', coding:'software engineering', developer:'software engineering',
+  econ:'economics and policy', economics:'economics and policy', business:'business operations', management:'business operations', operations:'business operations',
+  mis:'IT and support', 'information systems':'IT and support', it:'IT and support', pr:'communications and PR', journalism:'communications and PR', communications:'communications and PR',
+  'graphic design':'UX and design', design:'UX and design', ux:'UX and design', ui:'UX and design', 'ui/ux':'UX and design', hr:'human resources', recruiting:'human resources',
+  ib:'investment banking', banking:'investment banking', audit:'accounting', tax:'accounting', law:'legal', 'pre law':'legal', bio:'biology and life sciences', biology:'biology and life sciences',
+  chem:'chemistry', ml:'machine learning and AI', ai:'machine learning and AI', 'artificial intelligence':'machine learning and AI', logistics:'supply chain and logistics',
+  'supply chain':'supply chain and logistics', ee:'electrical engineering', me:'mechanical engineering', civil:'civil engineering', mechanical:'mechanical engineering', electrical:'electrical engineering'};
 function fieldMatcher(text){
   const t = (text || '').trim().toLowerCase(); if (!t) return null;
   const ks = Object.keys(FIELDS), low = k => k.toLowerCase();
-  const key = ks.find(k => low(k) === t) || ks.find(k => low(k).split(' ').includes(t)) ||
-    (t.length >= 4 ? ks.find(k => low(k).includes(t) || t.includes(low(k))) : undefined);
-  const STOP = ['intern', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'engineer', 'engineering'];
-  let terms = key ? FIELDS[key] : [];
-  if (!key) terms = [t, ...t.split(/[\s,/]+/).filter(w => w.length > 1 && !STOP.includes(w))];
+  const STOP = ['intern', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'co-op', 'coop', 'student', 'position', 'major', 'in', 'of'];
+  const core = t.split(/[\s,/]+/).filter(w => w && !STOP.includes(w)).join(' ') || t;
+  const key = (ALIAS[core] && FIELDS[ALIAS[core]] ? ALIAS[core] : undefined) || ks.find(k => low(k) === core) || ks.find(k => low(k).split(' ').includes(core)) ||
+    (core.length >= 4 ? ks.find(k => low(k).startsWith(core) || core.includes(low(k)) || low(k).includes(core)) : undefined);
+  let terms, cats = [], majors = [];
+  if (key) [terms, cats = [], majors = []] = FIELDS[key];
+  else {
+    const words = core.split(' ').filter(w => w.length > 1 && w !== 'engineering' && w !== 'engineer');
+    terms = [core, ...words];
+    majors = words.map(w => w.replace(/s$/, ''));
+  }
   const res = [...new Set(terms)].map(w => w.length <= 3 ? new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)') : w);
-  return r => { const title = r[1].toLowerCase(); return res.some(x => typeof x === 'string' ? title.includes(x) : x.test(title)); };
+  const lead = res[0];
+  // 0 = no match; higher = closer (the main word in the title beats a related word, which beats only the role type or major)
+  return r => {
+    const title = r[1].toLowerCase();
+    const hit = x => typeof x === 'string' ? title.includes(x) : x.test(title);
+    if (hit(lead)) return 3;
+    if (res.some(hit)) return 2;
+    if (cats.includes(r[3])) return 1;
+    const maj = r[8] && r[8].maj;
+    return maj && majors.length && maj.some(m => majors.some(x => key ? m === x : m.includes(x))) ? 1 : 0;
+  };
 }
 
 /* ---------- results ---------- */
 function filtered(){
-  const q = $('#q').value.trim().toLowerCase(); const cats = S.profile.cats || []; const onlyElig = $('#elig').checked;
-  const fm = fieldMatcher(S.profile.field);
-  let out = S.rows.filter(r => cats.includes(r[3]) && placeOk(r[2]) && (!fm || fm(r)) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
+  const q = $('#q').value.trim().toLowerCase(); const off = S.profile.off || []; const onlyElig = $('#elig').checked;
+  const fm = fieldMatcher(S.profile.field); const mode = S.profile.mode || 'any';
+  const modeOk = r => { const m = r[8] && r[8].m; return mode === 'any' || (mode === 'hr' ? m === 'h' || m === 'r' : m === mode); };
+  let out = S.rows.filter(r => !off.includes(r[3]) && modeOk(r) && placeOk(r[2]) && (!fm || fm(r)) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
   const abroad = S.profile.usonly !== false ? out.filter(r => !r[2].some(isUS)).length : 0;
   if (S.profile.usonly !== false) out = out.filter(r => r[2].some(isUS));
-  out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0}));
+  out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0, fit: fm ? fm(r) : 0}));
   const hid = {cit: 0, visa: 0, year: 0, grad: 0, abroad};
   for (const x of out) for (const w of x.why) {
     if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
@@ -387,7 +465,7 @@ function filtered(){
   const sort = $('#sort').value;
   out.sort((a,b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'chance' ? ((S.rank[appId(b.r[5])]?.chance ?? -1) - (S.rank[appId(a.r[5])]?.chance ?? -1)) || ((b.s ?? 0) - (a.s ?? 0)) :
-    ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]));
+    (b.fit - a.fit) || ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]));
   return out;
 }
 /* ---------- Claude: built in on claude.ai, or the visitor's own key elsewhere ---------- */
@@ -448,7 +526,8 @@ document.addEventListener('click', e => {
 /* ---------- cards ---------- */
 function card({r, why, s}, i){
   const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
-  const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat]}</span>`];
+  const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`];
+  const wm = r[8] && r[8].m; if (wm) tags.push(`<span class="tag info">${{h:'Hybrid', r:'Remote', o:'On site'}[wm]}</span>`);
   if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
   if (!why.length && flags.includes('c')) tags.push('<span class="tag info">US citizens only</span>');
   else if (!why.length && flags.includes('n')) tags.push('<span class="tag info">No visa sponsorship</span>');
@@ -520,7 +599,7 @@ function render(){
   $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}` + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
-    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader field, for example software or data, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
+    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
 for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
@@ -682,7 +761,7 @@ function route(){
 addEventListener('hashchange', route);
 
 /* ---------- start ---------- */
-const lp = ls.get('scout-profile'); if (lp) S.profile = {...S.profile, ...lp};
+const lp = ls.get('scout-profile'); if (lp) S.profile = upgradeProfile({...S.profile, ...lp});
 S.saved = ls.get('scout-saved') || {};
 paintProfile(); route(); paintTracker(); paintKey();
 const narrow = matchMedia('(max-width:900px)');
@@ -690,7 +769,7 @@ const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
 narrow.addEventListener('change', fitProf);
 fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  S.rows = d.rows; S.updated = d.updated;
+  S.rows = d.rows; S.updated = d.updated; paintCats();
   const [y,mo,da] = d.updated.split('-').map(Number);
   $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
   render();
@@ -708,7 +787,7 @@ fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
     S.db = db; S.uid = uid;
     const remote = {}; let prof = null;
     for (const d of snap.docs) { const v = d.data(); if (d.id === 'profile') prof = v; else if (v && v.kind === 'app') remote[d.id] = {...v}; }
-    if (prof) { S.profile = {...S.profile, ...prof}; delete S.profile.kind; paintProfile(); }
+    if (prof) { S.profile = upgradeProfile({...S.profile, ...prof}); delete S.profile.kind; paintProfile(); }
     const local = S.saved; S.saved = {...local, ...remote};
     for (const [id, v] of Object.entries(local)) if (!remote[id]) saveDoc(id, v);
     if (!prof && S.profile.resume) saveProfile();

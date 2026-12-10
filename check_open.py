@@ -66,6 +66,7 @@ def get(url, accept="text/html", data=None):
 
 
 ASHBY = {}
+MODES = {}  # url -> o/h/r when the job site says
 
 
 def ashby_jobs(org):
@@ -134,6 +135,39 @@ def status(url):
                 except Exception:
                     pass
             return "unknown", ""
+    if host == "jobs.smartrecruiters.com" and len(parts) >= 2 and re.match(r"\d+", parts[1]):
+        pid = re.match(r"\d+", parts[1])[0]
+        st, body = get(f"https://api.smartrecruiters.com/v1/companies/{parts[0]}/postings/{pid}", "application/json")
+        if st in (404, 410):
+            return "closed", ""
+        if st == 200:
+            try:
+                d = json.loads(body)
+                if d.get("active") is False:
+                    return "closed", ""
+                loc = d.get("location") or {}
+                MODES[url] = "r" if loc.get("remote") else "h" if loc.get("hybrid") else "o"
+                return "open", plain(" ".join(v.get("text", "") for v in (d.get("jobAd") or {}).get("sections", {}).values()))
+            except Exception:
+                return "open", ""
+        return "unknown", ""
+    if "oraclecloud.com" in host and "job" in parts and "sites" in parts:
+        site, jid = parts[parts.index("sites") + 1], parts[parts.index("job") + 1]
+        st, body = get(f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
+                       f"?expand=all&onlyData=true&finder=ById;Id=%22{jid}%22,siteNumber={site}", "application/json")
+        if st == 200:
+            try:
+                items = json.loads(body).get("items") or []
+            except Exception:
+                return "unknown", ""
+            if not items:
+                return "closed", ""
+            it = items[0]
+            wt = (it.get("WorkplaceType") or "").lower()
+            if wt:
+                MODES[url] = "r" if "remote" in wt else "h" if "hybrid" in wt else "o"
+            return "open", plain(" ".join(it.get(k) or "" for k in ("ExternalDescriptionStr", "ExternalResponsibilitiesStr", "ExternalQualificationsStr")))
+        return "unknown", ""
     st, body = get(url)
     if st in (404, 410) and u.query:
         st, body = get(url.split("?")[0])
@@ -155,6 +189,9 @@ NO_SPONSOR = re.compile(
     r"\b(unable|not able) to sponsor|\bsponsorship (is|will) not (be )?(available|offered|provided)|\bno (visa |immigration )?sponsorship|"
     r"\bwithout (the )?(need for )?(current or future |now or in the future |future )?(visa |employment |immigration )?sponsorship(?! for an? export)|"
     r"\bitar\b|\bu\.s\. persons?\b", re.I)
+HYBRID = re.compile(r"\bhybrid (role|position|work|schedule|model|arrangement|opportunity|internship|work environment)|\b(this|the) (role|position|internship) is hybrid|\(hybrid\)|"
+                    r"\b\d (days?|times) (a|per) week (in|on)[ -](the )?(office|site)|\bin[- ]office \d (days|times)", re.I)
+REMOTE = re.compile(r"\b(this|the) (role|position|internship) is (fully |100% )?remote|\bfully remote\b|\b100% remote\b|\bremote (internship|position|role)\b", re.I)
 GRAD = re.compile(r"graduat\w*[^.]{0,80}?((?:19|20)\d\d)(?:[^.]{0,40}?((?:19|20)\d\d))?", re.I)
 
 
@@ -192,7 +229,22 @@ def main():
             r[4] = "".join(sorted(set(r[4].replace("c", "").replace("n", "") + flags)))
             while len(r) < 9:
                 r.append(None)
-            r[8] = {"gy": years} if years else None
+            extra = dict(r[8] or {})
+            extra.pop("gy", None)
+            if years:
+                extra["gy"] = years
+            r[8] = extra or None
+    for r, (st, text) in zip(rows, answers):
+        if r[5] not in MODES and st == "open" and text and not (r[8] or {}).get("m"):
+            if HYBRID.search(text):
+                MODES[r[5]] = "h"
+            elif REMOTE.search(text):
+                MODES[r[5]] = "r"
+    for r in rows:
+        if r[5] in MODES:
+            while len(r) < 9:
+                r.append(None)
+            r[8] = {**(r[8] or {}), "m": MODES[r[5]]}
     print(f"read {read} postings for citizenship, sponsorship and graduation year")
     closed = [r for r, s in zip(rows, results) if s == "closed"]
     counts = {k: results.count(k) for k in ("open", "closed", "unknown")}

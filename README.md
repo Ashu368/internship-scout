@@ -1,6 +1,6 @@
 # Internship Scout
 
-Find open Summer 2027 tech internships near you, check that each posting is real, see how well your resume matches, and keep track of where you applied.
+Find open Summer 2027 internships near you in any major, check that each posting is real, see how well your resume matches, and keep track of where you applied.
 
 **Use it:** https://ashu368.github.io/internship-scout/
 
@@ -8,7 +8,7 @@ Find open Summer 2027 tech internships near you, check that each posting is real
 
 ## What it does
 
-* **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters about 1,200 open internships (software, data and AI, product, quant, hardware) to your area, with suburbs included for 20 US metros and remote roles optional.
+* **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters about 3,000 open US internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
 * **Match score.** Each role gets a score from the skills in your resume and the role title, plus tags for roles you can't apply to yet (for example graduate degree only).
 * **Hiring site check.** Each posting is checked against known company hiring systems (Workday, Greenhouse, Lever, Ashby and others) so you know the link goes to the company itself.
 * **Application tracker.** Save roles and update their status as you go. On GitHub Pages it is saved in your browser.
@@ -29,7 +29,7 @@ Your resume never leaves your browser unless you press Ask Claude.
 
 ## Data
 
-The role list comes from the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships). Only open roles are included. Always confirm the details on the company's own posting.
+The role list combines the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships) (tech) and the [coawp.com US internships list](https://github.com/coawp-com/US-Internships-2027) (every major, CC BY 4.0, from [coawp.com](https://coawp.com)). Only open roles are included. Always confirm the details on the company's own posting.
 
 To rebuild the list:
 
@@ -59,6 +59,7 @@ Then open http://localhost:8000.
 * `index.html`: the whole app (HTML, CSS and JavaScript, no build step)
 * `internships.json`: the role list
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
+* `merge_sources.py`: adds the coawp.com list for every major
 * `check_open.py`: drops postings whose job site says they have closed
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step

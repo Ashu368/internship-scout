@@ -1,5 +1,6 @@
 #!/bin/sh
-# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list,
+# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list (tech)
+# and the coawp.com list (every major: business, finance, marketing, engineering, science and more),
 # then ask each job site whether the posting is still open and drop closed ones.
 # Exits non zero (and leaves the old file in place) if the download or parse looks wrong.
 # With --push, also commits the new data and pushes it so the GitHub Pages site updates.
@@ -17,6 +18,14 @@ COUNT=$(python3 -I -c "import json,sys; print(len(json.load(open(sys.argv[1]))['
 if [ "$COUNT" -lt 200 ]; then
   echo "Only $COUNT roles parsed; keeping the old file." >&2
   exit 1
+fi
+
+# Internships for every major. If this download fails, the tech list is still used.
+if curl -sfL --max-time 90 -o "$TMP/coawp.json" \
+  https://raw.githubusercontent.com/coawp-com/US-Internships-2027/main/listings.json; then
+  python3 -I "$DIR/merge_sources.py" "$TMP/internships.json" "$TMP/coawp.json" || echo "All majors list skipped." >&2
+else
+  echo "All majors list could not be downloaded; using the tech list only." >&2
 fi
 
 # The open check only removes roles; if it fails, the unchecked list is still used.
