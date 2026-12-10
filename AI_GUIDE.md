@@ -29,12 +29,15 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 
 1. In **Your profile**, type the field in **What field are you applying for?**
 2. Upload the resume PDF or paste its text.
-3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, and keep **Include remote roles** on if they want remote.
+3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, keep **Include remote roles** on if they want remote, and keep **US only** on to hide roles abroad.
 4. Set **Class standing** and **Work authorization**.
 5. The list now shows open roles they qualify for, best match first. Each role shows:
    * a match score from 0 to 100 (a keyword comparison of the resume against the role type, not AI)
    * a tag saying whether the posting is on the company's own careers site or job board, or on an unfamiliar site that should be double checked
-   * a red tag if they are not eligible (graduate students only, US citizens only, no sponsorship)
+   * a red tag if they are not eligible (graduate students only, US citizens only, no visa sponsorship, or a different graduation year than theirs)
+   * the line above the list says how many roles are hidden and why (for example "hiding 109 for US citizens only"), so changing work authorization or class standing visibly changes the results
+
+   Citizenship, sponsorship and graduation year come from reading each posting every morning. Postings that could not be read are shown, so a role with no tag can still have limits; check the posting.
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
 7. **Scam check**: paste any recruiter email or text to look for warning signs (payment requests, checks in the mail, chat app interviews).
 
@@ -63,7 +66,7 @@ Useful elements on the page (CSS selectors):
 |---|---|
 | Field of interest | `#field` |
 | Resume upload / paste | `#file` / `#resume` |
-| City, distance, remote | `#loc`, `#radius`, `#remote` |
+| City, distance, remote | `#loc`, `#radius`, `#remote`, `#usonly` |
 | Class standing, work authorization | `#standing` (fr, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
 | Search, sort, eligible only | `#q`, `#sort`, `#elig` |
 | Role cards | `.card` (company `.co`, title `.role`, posting link `a`) |

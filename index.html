@@ -124,6 +124,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <label for="radius">How far</label>
     <select id="radius"><option value="metro">City and suburbs</option><option value="state">Anywhere in the state</option></select>
     <label class="chip" style="margin-top:10px"><input type="checkbox" id="remote" checked> Include remote roles</label>
+    <label class="chip" style="margin-top:6px"><input type="checkbox" id="usonly" checked> US only (hide roles abroad)</label>
 
     <h3>You, next summer</h3>
     <label for="standing">Class standing</label>
@@ -218,7 +219,7 @@ const SKILLS = {
  hw:['verilog','vhdl','fpga','circuit','pcb','embedded','matlab','c ','microcontroller','arduino','analog','digital design','signal','cadence','spice','robotics','firmware']};
 const TITLE_WORDS = ['ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',cats:['swe','data','pm','quant','hw']}, db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -238,17 +239,17 @@ $('#cats').innerHTML = Object.entries(CATS).map(([k,v]) => `<label class="chip">
 function paintProfile(){
   const p = S.profile;
   $('#field').value = p.field || ''; $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
-  $('#remote').checked = p.remote !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
+  $('#remote').checked = p.remote !== false; $('#usonly').checked = p.usonly !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
   for (const c of document.querySelectorAll('#cats input')) c.checked = (p.cats || []).includes(c.value);
   paintSkills(); paintSum();
 }
 function readProfile(){
   const p = S.profile;
-  p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked;
+  p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked; p.usonly = $('#usonly').checked;
   p.standing = $('#standing').value; p.auth = $('#auth').value; p.cats = [...document.querySelectorAll('#cats input:checked')].map(c => c.value);
   paintSkills(); S.shown = 40; render(); saveProfile(); paintSum();
 }
-for (const el of ['#loc','#radius','#remote','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
+for (const el of ['#loc','#radius','#remote','#usonly','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
 $('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
 $('#field').addEventListener('input', () => { clearTimeout(S.ft); S.ft = setTimeout(readProfile, 300); });
 const resumeLow = () => ' ' + (S.profile.resume || '').toLowerCase().replace(/\s+/g,' ') + ' ';
@@ -272,18 +273,31 @@ $('#file').addEventListener('change', async e => {
   } catch { $('#skills').innerHTML = '<span>Could not read that file. Paste the text instead.</span>'; }
 });
 
+/* ---------- places ---------- */
+const STATES = {AL:'alabama',AK:'alaska',AZ:'arizona',AR:'arkansas',CA:'california',CO:'colorado',CT:'connecticut',DE:'delaware',FL:'florida',GA:'georgia',HI:'hawaii',ID:'idaho',IL:'illinois',IN:'indiana',IA:'iowa',KS:'kansas',KY:'kentucky',LA:'louisiana',ME:'maine',MD:'maryland',MA:'massachusetts',MI:'michigan',MN:'minnesota',MS:'mississippi',MO:'missouri',MT:'montana',NE:'nebraska',NV:'nevada',NH:'new hampshire',NJ:'new jersey',NM:'new mexico',NY:'new york',NC:'north carolina',ND:'north dakota',OH:'ohio',OK:'oklahoma',OR:'oregon',PA:'pennsylvania',RI:'rhode island',SC:'south carolina',SD:'south dakota',TN:'tennessee',TX:'texas',UT:'utah',VT:'vermont',VA:'virginia',WA:'washington',WV:'west virginia',WI:'wisconsin',WY:'wyoming',DC:'district of columbia',PR:'puerto rico'};
+const STATE_NAMES = new Set(Object.values(STATES));
+const US_WORDS = /^(remote|remote in (the )?(usa|us|united states)|united states|usa|us|nyc|sf|la|south sf|bay area|silicon valley|multiple (us )?locations|anywhere in (the )?us)$/i;
+function isUS(loc){
+  const l = loc.trim(); const low = l.toLowerCase();
+  if (US_WORDS.test(l) || STATE_NAMES.has(low)) return true;
+  if (/canada|\buk\b|united kingdom|england|scotland|ireland|india|germany|france|netherlands|japan|singapore|australia|china|mexico|israel|poland|spain|switzerland|sweden|brazil|korea|taiwan|hong kong/i.test(l)) return false;
+  const m = l.match(/,\s*([A-Z]{2})$/); return !!(m && STATES[m[1]]);
+}
+// summer 2027 class standing to expected graduation year(s)
+const GRAD_YEAR = {fr:[2030], so:[2029], jr:[2028], sr:[2027, 2028], ms:[2027, 2028], phd:null};
+
 /* ---------- matching ---------- */
 const metro = () => { const v = (S.profile.loc || '').toLowerCase(); return METROS.find(m => m[0].toLowerCase() === v) || null; };
 function placeOk(locs, strict){
-  const raw = (S.profile.loc || '').trim(); const remote = locs.some(l => /remote/i.test(l));
+  const raw = (S.profile.loc || '').trim(); const remote = locs.some(l => /remote|^united states$|^usa$|^us$/i.test(l.trim()));
   if (!raw) return true;
   if (remote && S.profile.remote && !strict) return true;
   const m = metro(); const low = locs.map(l => l.toLowerCase());
   if (S.profile.radius === 'state') {
     const st = m ? m[1] : (raw.match(/,\s*([A-Za-z]{2})$/) || [])[1];
-    if (st) return low.some(l => l.endsWith(', ' + st.toLowerCase()) || (m && m[2].some(t => l === t)));
+    if (st) return low.some(l => l.endsWith(', ' + st.toLowerCase()) || l === (STATES[st.toUpperCase()] || '#') || (m && m[2].some(t => l === t)));
   }
-  if (m) return low.some(l => m[2].some(t => l === t || (l.startsWith(t + ',') && (l.endsWith(', ' + m[1].toLowerCase()) || l.includes(m[1].toLowerCase())))));
+  if (m) return low.some(l => !STATE_NAMES.has(l) && m[2].some(t => l === t || (l.startsWith(t + ',') && (l.endsWith(', ' + m[1].toLowerCase()) || l.includes(m[1].toLowerCase())))));
   const city = raw.split(',')[0].toLowerCase(); return low.some(l => l.includes(city));
 }
 function eligibility(r){
@@ -293,6 +307,8 @@ function eligibility(r){
   if (/\bphd\b/i.test(role) && p.standing === 'ms') why.push('PhD students only');
   if (flags.includes('c') && p.auth !== 'cit') why.push('US citizens only');
   if (flags.includes('n') && p.auth === 'visa') why.push('No visa sponsorship');
+  const gy = r[8] && r[8].gy; const mine = GRAD_YEAR[p.standing];
+  if (gy && gy.length && mine && !mine.some(y => gy.includes(y))) why.push(`For students graduating ${gy.length > 1 ? 'in ' + gy[0] + ' to ' + gy[gy.length - 1] : 'in ' + gy[0]}`);
   return why;
 }
 function legit(r){
@@ -359,7 +375,14 @@ function filtered(){
   const q = $('#q').value.trim().toLowerCase(); const cats = S.profile.cats || []; const onlyElig = $('#elig').checked;
   const fm = fieldMatcher(S.profile.field);
   let out = S.rows.filter(r => cats.includes(r[3]) && placeOk(r[2]) && (!fm || fm(r)) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
+  const abroad = S.profile.usonly !== false ? out.filter(r => !r[2].some(isUS)).length : 0;
+  if (S.profile.usonly !== false) out = out.filter(r => r[2].some(isUS));
   out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0}));
+  const hid = {cit: 0, visa: 0, year: 0, grad: 0, abroad};
+  for (const x of out) for (const w of x.why) {
+    if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
+  }
+  S.hidden = onlyElig ? hid : {cit: 0, visa: 0, year: 0, grad: 0, abroad};
   if (onlyElig) out = out.filter(x => !x.why.length);
   const sort = $('#sort').value;
   out.sort((a,b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
@@ -427,6 +450,8 @@ function card({r, why, s}, i){
   const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
   const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat]}</span>`];
   if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
+  if (!why.length && flags.includes('c')) tags.push('<span class="tag info">US citizens only</span>');
+  else if (!why.length && flags.includes('n')) tags.push('<span class="tag info">No visa sponsorship</span>');
   for (const w of why) tags.push(`<span class="tag bad">${esc(w)}</span>`);
   const rk = S.rank[id];
   if (rk) tags.push(`<span class="tag ${rk.chance >= 25 ? 'ok' : rk.chance >= 10 ? 'warn' : 'bad'}" title="${esc(rk.why)}">Claude: about ${rk.chance}% interview chance</span>`);
@@ -489,7 +514,10 @@ function render(){
   CUR = filtered(); const p = S.profile; const m = (p.loc || '').trim();
   const fl = (p.field || '').trim(); const what = fl ? `${fl.length <= 3 ? fl.toUpperCase() : fl.charAt(0).toUpperCase() + fl.slice(1)} internships` : 'Open internships';
   $('#headline').textContent = m ? `${what} near ${m}` : fl ? `${what}, Summer 2027` : 'Open Summer 2027 internships';
-  $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}`;
+  const H = S.hidden || {}; const parts = [];
+  if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
+  if (H.year) parts.push(`${H.year} for other graduation years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
+  $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}` + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
     `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader field, for example software or data, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
@@ -661,7 +689,7 @@ const narrow = matchMedia('(max-width:900px)');
 const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
 narrow.addEventListener('change', fitProf);
-fetch('internships.json').then(r => r.json()).then(d => {
+fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
   S.rows = d.rows; S.updated = d.updated;
   const [y,mo,da] = d.updated.split('-').map(Number);
   $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;

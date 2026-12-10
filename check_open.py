@@ -10,6 +10,7 @@ A role is removed only on a clear "closed" answer. Timeouts, blocks and
 errors keep the role. If more than a quarter of roles look closed, the
 check is assumed broken and nothing is removed.
 """
+import html
 import json
 import os
 import re
@@ -67,36 +68,56 @@ def get(url, accept="text/html", data=None):
 ASHBY = {}
 
 
-def ashby_ids(org):
+def ashby_jobs(org):
     with ASHBY_LOCK:
-        return _ashby_ids(org)
+        if org not in ASHBY:
+            st, body = get(f"https://api.ashbyhq.com/posting-api/job-board/{org}", "application/json")
+            try:
+                ASHBY[org] = {j["id"]: (j.get("descriptionPlain") or j.get("descriptionHtml") or "")
+                              for j in json.loads(body)["jobs"]} if st == 200 else None
+            except Exception:
+                ASHBY[org] = None
+        return ASHBY[org]
 
 
-def _ashby_ids(org):
-    if org not in ASHBY:
-        st, body = get(f"https://api.ashbyhq.com/posting-api/job-board/{org}", "application/json")
-        try:
-            ASHBY[org] = {j["id"] for j in json.loads(body)["jobs"]} if st == 200 else None
-        except Exception:
-            ASHBY[org] = None
-    return ASHBY[org]
+def plain(raw):
+    """HTML (possibly escaped twice, as Greenhouse sends it) to plain text."""
+    t = html.unescape(raw or "")
+    if "&lt;" in t or "&amp;" in t:
+        t = html.unescape(t)
+    t = re.sub(r"<(script|style).*?</\1>", " ", t, flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def status(url):
-    """Return 'open', 'closed' or 'unknown'."""
+    """Return (state, text): state is 'open', 'closed' or 'unknown'; text is the posting text when we got it."""
     u = urlparse(url)
     host, parts = u.netloc.lower(), [p for p in u.path.split("/") if p]
     if "greenhouse.io" in host:
         m = re.search(r"greenhouse\.io/(?:embed/job_app\?for=)?([^/?#]+)/jobs/(\d+)", url)
         if m:
-            st, _ = get(f"https://boards-api.greenhouse.io/v1/boards/{m[1]}/jobs/{m[2]}", "application/json")
-            return "closed" if st == 404 else "open" if st == 200 else "unknown"
+            st, body = get(f"https://boards-api.greenhouse.io/v1/boards/{m[1]}/jobs/{m[2]}", "application/json")
+            if st == 200:
+                try:
+                    return "open", plain(json.loads(body).get("content", ""))
+                except Exception:
+                    return "open", ""
+            return ("closed" if st == 404 else "unknown"), ""
     if host == "jobs.lever.co" and len(parts) >= 2:
-        st, _ = get(f"https://api.lever.co/v0/postings/{parts[0]}/{parts[1]}", "application/json")
-        return "closed" if st == 404 else "open" if st == 200 else "unknown"
+        st, body = get(f"https://api.lever.co/v0/postings/{parts[0]}/{parts[1]}", "application/json")
+        if st == 200:
+            try:
+                d = json.loads(body)
+                return "open", plain(" ".join([d.get("description", "")] + [l.get("text", "") + " " + l.get("content", "") for l in d.get("lists", [])] + [d.get("additional", "")]))
+            except Exception:
+                return "open", ""
+        return ("closed" if st == 404 else "unknown"), ""
     if host == "jobs.ashbyhq.com" and len(parts) >= 2:
-        ids = ashby_ids(parts[0])
-        return "unknown" if ids is None else "open" if parts[1] in ids else "closed"
+        jobs = ashby_jobs(parts[0])
+        if jobs is None:
+            return "unknown", ""
+        return ("open", plain(jobs[parts[1]])) if parts[1] in jobs else ("closed", "")
     if "myworkdayjobs.com" in host and "job" in parts:
         tenant = host.split(".")[0]
         site = [p for p in parts[:parts.index("job")] if not re.fullmatch(r"[a-z]{2}-[A-Z]{2}", p)]
@@ -104,22 +125,52 @@ def status(url):
             rest = "/".join(parts[parts.index("job") + 1:])
             st, body = get(f"https://{host}/wday/cxs/{tenant}/{site[-1]}/job/{rest}", "application/json")
             if st in (404, 410):
-                return "closed"
+                return "closed", ""
             if st == 200:
                 try:
                     info = json.loads(body).get("jobPostingInfo") or {}
-                    return "open" if info.get("id") or info.get("title") else "unknown"
+                    if info.get("id") or info.get("title"):
+                        return "open", plain(info.get("jobDescription", ""))
                 except Exception:
-                    return "unknown"
-            return "unknown"
+                    pass
+            return "unknown", ""
     st, body = get(url)
     if st in (404, 410) and u.query:
         st, body = get(url.split("?")[0])
     if st in (404, 410):
-        return "closed"
+        return "closed", ""
     if st == 200:
-        return "closed" if CLOSED_TEXT.search(re.sub(r"<script.*?</script>", "", body, flags=re.S)) else "open"
-    return "unknown"
+        text = plain(body)
+        return ("closed" if CLOSED_TEXT.search(text) else "open"), text
+    return "unknown", ""
+
+
+CITIZEN = re.compile(
+    r"(must|required to|need to|should) (be|hold) (a )?(u\.?s\.?|united states) citizen|"
+    r"(u\.?s\.?|united states) citizenship (is )?(required|mandatory|needed)|requires? (u\.?s\.?|united states) citizenship|"
+    r"(active|current|obtain|eligib\w* (for|to obtain)|able to obtain|ability to obtain|maintain) (an? )?(dod |u\.?s\.? )?(government )?(security )?clearance|"
+    r"\bsecret clearance|\bts/sci\b|\btop secret\b|\bonly (u\.?s\.?|united states) citizens", re.I)
+NO_SPONSOR = re.compile(
+    r"\b(not|unable to|cannot|can not|won'?t|will not|does not|do not|are not able to|is not able to) (be able to )?(offer|provide|support|sponsor)\w*( an?)? ?(h-?1b |visa |employment |immigration |work )?(sponsorship|sponsor\w*)|"
+    r"\b(unable|not able) to sponsor|\bsponsorship (is|will) not (be )?(available|offered|provided)|\bno (visa |immigration )?sponsorship|"
+    r"\bwithout (the )?(need for )?(current or future |now or in the future |future )?(visa |employment |immigration )?sponsorship(?! for an? export)|"
+    r"\bitar\b|\bu\.s\. persons?\b", re.I)
+GRAD = re.compile(r"graduat\w*[^.]{0,80}?((?:19|20)\d\d)(?:[^.]{0,40}?((?:19|20)\d\d))?", re.I)
+
+
+def analyze(text):
+    """Flags from posting text: c = US citizens only, n = no visa sponsorship; plus graduation years asked for."""
+    flags = ""
+    if CITIZEN.search(text):
+        flags += "c"
+    if NO_SPONSOR.search(text):
+        flags += "n"
+    years = set()
+    for g in GRAD.finditer(text):
+        ys = [int(y) for y in g.groups() if y]
+        if all(2026 <= y <= 2032 for y in ys):
+            years.update(range(min(ys), max(ys) + 1))
+    return flags, sorted(years)
 
 
 def main():
@@ -131,7 +182,18 @@ def main():
     fast = ThreadPoolExecutor(max_workers=24)
     futures = [(slow if "myworkdayjobs.com" in r[6] else fast).submit(status, r[5]) for r in rows]
     wait(futures, timeout=DEADLINE)
-    results = [f.result() if f.done() and not f.exception() else "unknown" for f in futures]
+    answers = [f.result() if f.done() and not f.exception() else ("unknown", "") for f in futures]
+    results = [a[0] for a in answers]
+    read = 0
+    for r, (st, text) in zip(rows, answers):
+        if st == "open" and len(text) > 300:
+            read += 1
+            flags, years = analyze(text)
+            r[4] = "".join(sorted(set(r[4].replace("c", "").replace("n", "") + flags)))
+            while len(r) < 9:
+                r.append(None)
+            r[8] = {"gy": years} if years else None
+    print(f"read {read} postings for citizenship, sponsorship and graduation year")
     closed = [r for r, s in zip(rows, results) if s == "closed"]
     counts = {k: results.count(k) for k in ("open", "closed", "unknown")}
     print(f"open {counts['open']}  closed {counts['closed']}  unknown {counts['unknown']}")
@@ -146,7 +208,7 @@ def main():
         for r, st in zip(rows, results):
             if st == "unknown":
                 unsure[r[6]] = unsure.get(r[6], 0) + 1
-        json.dump({"counts": counts, "removed": [[r[0], r[1], r[5]] for r in closed],
+        json.dump({"counts": counts, "read": read, "removed": [[r[0], r[1], r[5]] for r in closed],
                    "unsure_by_site": dict(sorted(unsure.items(), key=lambda kv: -kv[1]))},
                   open(report, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
