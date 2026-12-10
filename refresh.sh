@@ -36,6 +36,7 @@ if [ "${1:-}" = "--push" ]; then
     echo "No change to push."
   else
     git commit -q -m "Daily data refresh: $FINAL open roles"
+    git pull -q --rebase -X theirs || git pull -q --rebase
     git push -q
     echo "Pushed to GitHub."
   fi
