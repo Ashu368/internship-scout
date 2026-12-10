@@ -1,0 +1,28 @@
+name: Daily role refresh
+
+# Every morning: download the latest SimplifyJobs list, drop postings whose job
+# site says they closed, and commit the new internships.json so the GitHub Pages
+# site updates. Runs on GitHub's servers, so no computer needs to be on.
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 11:00 UTC = 6 AM Eastern (7 AM in summer)
+  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild, check and push the role list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sh ./refresh.sh --push

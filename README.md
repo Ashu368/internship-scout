@@ -4,6 +4,8 @@ Find open Summer 2027 tech internships near you, check that each posting is real
 
 **Use it:** https://ashu368.github.io/internship-scout/
 
+> **Using an AI assistant?** Give it [AI_GUIDE.md](AI_GUIDE.md). It has everything an assistant needs to set up your profile, rate your chances, write cover letters and help you apply.
+
 ## What it does
 
 * **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters about 1,200 open internships (software, data and AI, product, quant, hardware) to your area, with suburbs included for 20 US metros and remote roles optional.
@@ -42,7 +44,7 @@ It downloads the latest list, runs `build_data.py`, and keeps the old `internshi
 
 A role is removed only on a clear closed answer; timeouts and blocked requests keep it. If more than a quarter of roles look closed, the check assumes it is being blocked and removes nothing. What it removed is written to `last_check.json`.
 
-`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed this way every morning.
+`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every morning by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers. In a fork, enable it once in the Actions tab.
 
 ## Run it locally
 
@@ -60,3 +62,5 @@ Then open http://localhost:8000.
 * `check_open.py`: drops postings whose job site says they have closed
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step
+* `.github/workflows/refresh.yml`: runs `refresh.sh --push` every morning on GitHub
+* `AI_GUIDE.md`: instructions to hand to an AI assistant
