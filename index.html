@@ -153,7 +153,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
-    <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a> and <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a>.</p>
+    <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a>, <a href="https://github.com/vanshb03/Summer2027-Internships" target="_blank" rel="noopener">vanshb03</a>, <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a> and the employers' own job boards.</p>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
       <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="value">Best for my resume</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
@@ -161,6 +161,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
     <p class="note hide" id="fnote"></p>
+    <p class="note also" id="also"></p>
     <div id="list"></div>
     <button class="btn ghost hide" id="more" style="margin-top:14px">Show more</button>
   </div>
@@ -261,6 +262,15 @@ const METROS = [
  ['Buffalo, NY',['NY'],['buffalo','amherst'],[]],
  ['Rochester, NY',['NY'],['rochester'],[]],
  ['Providence, RI',['RI'],['providence','warwick','cranston'],[]]];
+// first three digits of a ZIP code -> state
+const ZIP3 = [[5,5,'NY'],[6,9,'PR'],[10,27,'MA'],[28,29,'RI'],[30,38,'NH'],[39,49,'ME'],[50,54,'VT'],[55,55,'MA'],[56,59,'VT'],[60,69,'CT'],[70,89,'NJ'],[100,149,'NY'],[150,196,'PA'],[197,199,'DE'],[200,205,'DC'],[206,219,'MD'],[220,246,'VA'],[247,268,'WV'],[270,289,'NC'],[290,299,'SC'],[300,319,'GA'],[320,349,'FL'],[350,369,'AL'],[370,385,'TN'],[386,397,'MS'],[398,399,'GA'],[400,427,'KY'],[430,459,'OH'],[460,479,'IN'],[480,499,'MI'],[500,528,'IA'],[530,549,'WI'],[550,567,'MN'],[569,569,'DC'],[570,577,'SD'],[580,588,'ND'],[590,599,'MT'],[600,629,'IL'],[630,658,'MO'],[660,679,'KS'],[680,693,'NE'],[700,714,'LA'],[716,729,'AR'],[730,749,'OK'],[750,799,'TX'],[800,816,'CO'],[820,831,'WY'],[832,838,'ID'],[840,847,'UT'],[850,865,'AZ'],[870,884,'NM'],[885,885,'TX'],[889,898,'NV'],[900,961,'CA'],[967,968,'HI'],[970,979,'OR'],[980,994,'WA'],[995,999,'AK']];
+// ZIP prefixes of the big metros
+const ZIP_METRO = {'Atlanta, GA':'300-303','New York, NY':'070-076,100-108,110-114,116','SF Bay Area, CA':'940-951','Seattle, WA':'980-981,983-984','Boston, MA':'017-019,021-024','Chicago, IL':'600-608','Austin, TX':'786-787','Dallas, TX':'750-753,760-762','Houston, TX':'770-775','San Antonio, TX':'780-782','Washington, DC':'200-205,207-209,220-223','Baltimore, MD':'210-212','Los Angeles, CA':'900-918,926-928','San Diego, CA':'919-921','Sacramento, CA':'956-958','Denver, CO':'800-803','Phoenix, AZ':'850-853','Miami, FL':'330-334','Orlando, FL':'327-328','Tampa, FL':'335-338','Jacksonville, FL':'320-322','Charlotte, NC':'280-282','Raleigh and Durham, NC':'275-277','Nashville, TN':'370-372','Philadelphia, PA':'080-081,189-191','Pittsburgh, PA':'150-152','Detroit, MI':'480-483','Minneapolis, MN':'550-551,553-554','Columbus, OH':'430-432','Cincinnati, OH':'450-452','Cleveland, OH':'440-443','Indianapolis, IN':'460-462','St. Louis, MO':'630-633','Kansas City, MO':'640-641,660-662','Milwaukee, WI':'530-532','Salt Lake City, UT':'840-841','Portland, OR':'970-972','Las Vegas, NV':'889-891','New Orleans, LA':'700-701','Richmond, VA':'230-232'};
+// college towns and cities outside the metros above, so a town typed without a state still has one
+const TOWNS = Object.fromEntries('ithaca NY|state college PA|university park PA|lubbock TX|college station TX|tuscaloosa AL|auburn AL|athens GA|gainesville FL|tallahassee FL|honolulu HI|anchorage AK|fairbanks AK|east lansing MI|lansing MI|madison WI|champaign IL|urbana IL|bloomington IN|west lafayette IN|iowa city IA|ames IA|lawrence KS|manhattan KS|fayetteville AR|baton rouge LA|starkville MS|oxford MS|clemson SC|blacksburg VA|charlottesville VA|morgantown WV|fort collins CO|provo UT|orem UT|logan UT|eugene OR|corvallis OR|pullman WA|spokane WA|missoula MT|bozeman MT|laramie WY|reno NV|flagstaff AZ|las cruces NM|el paso TX|waco TX|denton TX|stillwater OK|tulsa OK|lexington KY|chattanooga TN|murfreesboro TN|savannah GA|macon GA|augusta GA|statesboro GA|valdosta GA|new haven CT|storrs CT|burlington VT|hanover NH|orono ME|newark DE|princeton NJ|new brunswick NJ|syracuse NY|binghamton NY|stony brook NY|annapolis MD|college park MD|harrisonburg VA|williamsburg VA|norfolk VA|virginia beach VA|greensboro NC|winston salem NC|asheville NC|boone NC|charleston SC|mobile AL|montgomery AL|jackson MS|little rock AR|shreveport LA|corpus christi TX|mcallen TX|midland TX|amarillo TX|wichita KS|topeka KS|sioux falls SD|fargo ND|grand forks ND|billings MT|cheyenne WY|colorado springs CO|santa fe NM|santa barbara CA|fresno CA|bakersfield CA|riverside CA|santa cruz CA|davis CA|san luis obispo CA|tacoma WA|olympia WA|idaho falls ID|moscow ID|grand rapids MI|kalamazoo MI|flint MI|toledo OH|dayton OH|south bend IN|notre dame IN|fort wayne IN|evansville IN|peoria IL|rockford IL|cedar rapids IA|green bay WI|eau claire WI|duluth MN|st cloud MN|worcester MA|lowell MA|manchester NH|allentown PA|bethlehem PA|harrisburg PA|lancaster PA|erie PA|scranton PA|trenton NJ|dover DE|columbia MO|kennesaw GA|lafayette LA|huntington WV|carbondale IL|normal IL|muncie IN|kent OH|oxford OH|athens OH|bowling green OH|mankato MN|hattiesburg MS|ruston LA|conway AR|edinburg TX|san marcos TX|huntsville TX|prairie view TX|tempe AZ|boulder CO|pocatello ID|rexburg ID|ogden UT|cedar city UT|chico CA|arcata CA|merced CA|riverside CA|pomona CA|claremont CA|malibu CA|rochester MN|amherst MA|durham NH|portland ME|wilmington NC|springfield MO|columbia SC'
+  .split('|').map(x => { const i = x.lastIndexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; }));
+const zipState = z => { const n = +z.slice(0, 3); const hit = ZIP3.find(([a, b]) => n >= a && n <= b); return hit ? hit[2] : ''; };
+const zipMetro = z => { const n = +z.slice(0, 3); const hit = Object.entries(ZIP_METRO).find(([, spans]) => spans.split(',').some(sp => { const [a, b = a] = sp.split('-').map(Number); return n >= a && n <= b; })); return hit ? METROS.find(m => m[0] === hit[0]) : null; };
 const ATS = {myworkdayjobs:'Workday',greenhouse:'Greenhouse',lever:'Lever',ashbyhq:'Ashby',icims:'iCIMS',oraclecloud:'Oracle',smartrecruiters:'SmartRecruiters',ultipro:'UKG',jibeapply:'iCIMS',avature:'Avature',eightfold:'Eightfold',rippling:'Rippling',workable:'Workable',bamboohr:'BambooHR',applytojob:'JazzHR',paylocity:'Paylocity',successfactors:'SuccessFactors',taleo:'Taleo',jobvite:'Jobvite',brassring:'BrassRing',dayforcehcm:'Dayforce',adp:'ADP',phenompeople:'Phenom',recruitee:'Recruitee',breezy:'Breezy',teamtailor:'Teamtailor',pinpointhq:'Pinpoint'};
 const SKILLS = {
  swe:['java','python','javascript','typescript','react','node','express','c++','c#','.net','go','rust','sql','git','api','rest','docker','kubernetes','aws','azure','google cloud','gcp','linux','html','css','django','flask','fastapi','spring','android','ios','swift','kotlin','testing','supabase','postgres'],
@@ -292,7 +302,9 @@ async function saveDoc(id, val){
   catch { $('#tnote').textContent = 'Could not reach your private storage. Changes are kept in this browser for now.'; }
 }
 let profTimer;
-function saveProfile(){ clearTimeout(profTimer); profTimer = setTimeout(()=>saveDoc('profile', {...S.profile, kind:'profile'}), 1200); }
+// keep it in this browser right away; send it to the account a moment later so typing does not cause a write per key
+function saveProfile(){ ls.set('scout-profile', {...S.profile, kind:'profile'}); clearTimeout(profTimer); profTimer = setTimeout(()=>saveDoc('profile', {...S.profile, kind:'profile'}), 1200); }
+addEventListener('pagehide', () => { if (profTimer) saveDoc('profile', {...S.profile, kind:'profile'}); });
 
 /* ---------- profile UI ---------- */
 setTimeout(() => { $('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('') + Object.values(STATES).map(n => `<option value="${esc(n.replace(/\b\w/g, c => c.toUpperCase()))}">`).join(''); });
@@ -360,7 +372,7 @@ const GRAD_YEAR = {fr:[2030], so:[2029], jr:[2028], sr:[2027, 2028], ms:[2027, 2
 const NAME_TO_CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v, k]));
 const NATIONWIDE = /^(united states( of america)?|usa|u\.s\.a?\.?|us|multiple( us)? locations|various locations|anywhere in (the )?(us|usa|united states)|nationwide)$/i;
 const isRemoteLoc = l => /remote/i.test(l);
-const norm = t => t.toLowerCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+const norm = t => t.toLowerCase().replace(/[.]/g, '').replace(/[-–—/]+/g, ' ').replace(/\s+/g, ' ').trim();
 // "Atlanta, GA" -> {city:'atlanta', st:'GA'}; "Georgia" -> {city:'', st:'GA'}; "Washington, D.C." -> {city:'washington', st:'DC'}
 function locParts(l){
   const s = l.trim(); const i = s.lastIndexOf(',');
@@ -372,7 +384,13 @@ function locParts(l){
 }
 // what the person typed -> a place: anywhere, a state, a metro, or a town
 function resolvePlace(raw){
-  const t = norm(raw || '').replace(/,/g, ' , ').replace(/\s+/g, ' ').trim();
+  let t = norm(raw || '').replace(/,/g, ' , ').replace(/\s+/g, ' ').trim();
+  const zip = (t.match(/\b(\d{5})( \d{4})?\b/) || [])[1];
+  if (zip) t = t.replace(/\b\d{5}( \d{4})?\b/, ' ').replace(/[ ,]+$/, '').replace(/\s+/g, ' ').trim();
+  if (!t && zip) {
+    const zm = zipMetro(zip); if (zm) return {kind: 'metro', states: zm[1], home: zm[1][0], towns: zm[2].map(norm), label: zm[0]};
+    const zs = zipState(zip); if (zs) return {kind: 'state', states: [zs], home: zs, label: STATES[zs].replace(/\b\w/g, c => c.toUpperCase())};
+  }
   if (!t) return {kind: 'any'};
   let words = t.replace(/ , /g, ' ').trim(); let st = '';
   const last = words.split(' ').pop();
@@ -388,10 +406,17 @@ function resolvePlace(raw){
   if (m) return {kind: 'metro', states: m[1], home: m[1][0], towns: m[2].map(norm), label: m[0]};
   const any = !st && METROS.find(([, , towns]) => towns.some(x => norm(x) === words));
   if (any) return {kind: 'metro', states: any[1], home: any[1][0], towns: any[2].map(norm), label: any[0]};
+  if (!st && zip) st = zipState(zip);
+  if (!st) st = TOWNS[words] || townState(words);
   return {kind: 'town', city: words, st, states: st ? [st] : [], home: st, label: raw.trim()};
 }
+// a town typed with no state: use the US state most roles in that town list
+function townState(city){
+  const n = {}; for (const r of S.rows) for (const l of r[2]) { const p = locParts(l); if (p.city === city && STATES[p.st]) n[p.st] = (n[p.st] || 0) + 1; }
+  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+}
 function place(){
-  const k = (S.profile.loc || '') + '|' + S.profile.radius;
+  const k = (S.profile.loc || '') + '|' + S.profile.radius + '|' + S.rows.length;
   if (S._placeKey !== k) { S._placeKey = k; S.place = resolvePlace(S.profile.loc); }
   return S.place;
 }
@@ -480,7 +505,7 @@ const ageText = a => { const d = ageDays(a); return d === 0 ? 'posted today' : d
 
 /* ---------- field of interest ---------- */
 const FIELDS = {
-  'software engineering': [['software', 'developer', 'swe', 'engineer'], ['swe']],
+  'software engineering': [['software', 'developer', 'swe', 'sde', 'programmer', 'full stack', 'fullstack', 'backend', 'back end', 'frontend', 'front end', 'web develop', 'application develop', 'mobile', 'ios', 'android', 'devops', 'site reliability', 'platform engineer', 'infrastructure engineer'], ['swe']],
   'cybersecurity': [['security', 'cyber', 'infosec', 'soc', 'threat', 'vulnerab', 'penetration', 'red team', 'blue team']],
   'frontend': [['front end', 'frontend', 'front-end', 'ui', 'web', 'react', 'javascript']],
   'backend': [['back end', 'backend', 'back-end', 'platform', 'api', 'distributed', 'server']],
@@ -531,7 +556,10 @@ const FIELDS = {
   'research': [['research', 'scientist', 'lab']],
   'wealth and asset management': [['wealth', 'asset management', 'investment', 'portfolio', 'private client', 'financial advis', 'private equity', 'venture', 'fund']],
   'quality engineering': [['quality', 'reliability', 'test engineer', 'verification', 'validation', 'inspection']],
-  'pharmaceutical and biotech': [['pharma', 'drug', 'biotech', 'clinical', 'regulatory', 'formulation', 'assay', 'biolog', 'vaccine']]
+  'pharmaceutical and biotech': [['pharma', 'drug', 'biotech', 'clinical', 'regulatory', 'formulation', 'assay', 'biolog', 'vaccine']],
+  'events and hospitality': [['event', 'hospitality', 'hotel', 'guest', 'tourism', 'travel', 'restaurant', 'food and beverage', 'culinary', 'resort']],
+  'sports and fitness': [['sport', 'athlet', 'fitness', 'stadium', 'nba', 'nfl', 'mlb', 'nhl', 'mls', 'esports', 'fan engagement']],
+  'media and entertainment': [['film', 'animation', 'broadcast', 'entertainment', 'cinematic', 'post production', 'video production', 'video editor', 'content creat', 'media production', 'creative', 'studio', 'music', 'journalis', 'news']]
 };
 $('#fields').innerHTML = Object.keys(FIELDS).map(f => `<option value="${esc(f)}">`).join('');
 // words people type -> the job type above
@@ -564,17 +592,21 @@ const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare',
   actuarial:'actuarial and insurance', actuary:'actuarial and insurance', insurance:'actuarial and insurance', quant:'quant and trading', trading:'quant and trading', 'quantitative finance':'quant and trading',
   pharmaceutical:'pharmaceutical and biotech', pharma:'pharmaceutical and biotech', 'drug development':'pharmaceutical and biotech', 'real estate':'real estate', teaching:'education', education:'education', 'game dev':'game development', games:'game development'};
 // majors with few roles named after them: show close fits and say so
-const RELATED = {'sports management':['marketing','sales'], sports:['marketing','sales'], 'sport management':['marketing','sales'], hospitality:['marketing','sales','business operations'], 'hotel management':['marketing','business operations'],
-  film:['marketing','communications and PR','UX and design'], 'film and media':['marketing','communications and PR'], music:['marketing','communications and PR'], art:['UX and design','marketing'], 'fine arts':['UX and design','marketing'],
+const RELATED = {'sports management':['sports and fitness','events and hospitality','marketing','sales'], sports:['sports and fitness','marketing','sales'], 'sport management':['sports and fitness','events and hospitality','marketing','sales'],
+  hospitality:['events and hospitality','marketing','sales'], 'hotel management':['events and hospitality','marketing','sales'], 'hospitality management':['events and hospitality','marketing','sales'],
+  'event management':['events and hospitality','marketing'], tourism:['events and hospitality','marketing'],
+  film:['media and entertainment','marketing','communications and PR','UX and design'], 'film and media':['media and entertainment','marketing','communications and PR'], music:['media and entertainment','marketing','communications and PR'],
+  'music business':['media and entertainment','marketing'], media:['media and entertainment','marketing','communications and PR'], 'digital media':['media and entertainment','marketing','UX and design'], animation:['media and entertainment','UX and design','game development'], art:['UX and design','marketing'], 'fine arts':['UX and design','marketing'],
   english:['communications and PR','marketing'], history:['legal','communications and PR','economics and policy'], 'political science':['economics and policy','legal'], 'poli sci':['economics and policy','legal'],
   'international relations':['economics and policy','legal'], 'international business':['business operations','supply chain and logistics','finance'], 'criminal justice':['legal','cybersecurity'], criminology:['legal'], sociology:['human resources','economics and policy'],
-  psychology:['human resources','healthcare','UX and design'], psych:['human resources','healthcare','UX and design'], neuroscience:['biology and life sciences','research'], kinesiology:['healthcare'], 'exercise science':['healthcare'],
+  psychology:['human resources','healthcare','UX and design'], psych:['human resources','healthcare','UX and design'], neuroscience:['biology and life sciences','pharmaceutical and biotech','healthcare'], kinesiology:['healthcare'], 'exercise science':['healthcare'],
   agriculture:['biology and life sciences','supply chain and logistics'], 'liberal arts':['marketing','communications and PR','business operations'], philosophy:['legal','consulting'], 'event planning':['marketing'], events:['marketing'],
   fashion:['marketing','UX and design'], 'interior design':['UX and design'], 'social work':['healthcare','human resources'], 'public administration':['economics and policy'], 'urban planning':['civil engineering','economics and policy'],
   geography:['environmental and sustainability','data analyst'], gis:['environmental and sustainability','civil engineering'], 'game design':['game development','UX and design'], physics:['research','hardware','quant and trading'],
   math:['quant and trading','data science','actuarial and insurance'], mathematics:['quant and trading','data science','actuarial and insurance'], 'applied math':['quant and trading','data science'],
   entrepreneurship:['business operations','product management','sales'], startup:['business operations','product management'], 'management information systems':['IT and support','data analyst'],
-  chemistry:['chemistry','research'], 'biochemistry':['biology and life sciences','chemistry'], 'molecular biology':['biology and life sciences'], 'industrial and systems engineering':['industrial engineering','supply chain and logistics']};
+  chemistry:['chemistry','chemical engineering','pharmaceutical and biotech'], 'biochemistry':['biology and life sciences','chemistry'], 'molecular biology':['biology and life sciences'], 'industrial and systems engineering':['industrial engineering','supply chain and logistics']};
+const SAME = ['computer science', 'software', 'programming', 'coding', 'developer', 'software developer', 'software development', 'economics', 'artificial intelligence', 'cybersecurity', 'cyber security', 'information systems', 'human resources', 'public relations', 'investment banking', 'supply chain', 'statistics'];
 const STOP = ['intern', 'interns', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'co-op', 'coop', 'student', 'students', 'position', 'positions', 'major', 'in', 'of', 'a', 'an', 'my', 'i', 'want', 'looking', '2027', 'paid', 'entry', 'level', 'program'];
 const WEAK = ['management', 'manager', 'analyst', 'associate', 'specialist', 'science', 'sciences', 'studies', 'technology', 'technologies', 'systems', 'services', 'development', 'engineering', 'engineer', 'assistant', 'coordinator', 'general', 'degree', 'administration', 'computer', 'business', 'research'];
 const escRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -601,12 +633,15 @@ function fieldMatcher(text){
   const keyed = keys.length && !related;
   const own = (keyed ? [core] : [core, strong, ...words.filter(w => w.length > 2 && !WEAK.includes(w))]).filter((w, i, a) => w && a.indexOf(w) === i);
   // typed a narrower word (tax, nursing): titles with that word come first, the wider job type second
-  const exactType = keyed && keys.some(k => k.toLowerCase() === core || k.toLowerCase().startsWith(core + ' ') || core.startsWith(k.toLowerCase()));
+  // an abbreviation or plain synonym (swe, cs, econ, computer science) means the whole field, not a narrower part of it
+  const same = keyed && (ALIAS[core] || ALIAS[strong]) && (core.length <= 4 || SAME.includes(core));
+  const exactType = keyed && (same || keys.some(k => k.toLowerCase() === core || k.toLowerCase().startsWith(core + ' ') || core.startsWith(k.toLowerCase())));
   const ownRe = own.map(w => wordRe(w.replace(/s$/, w.length > 4 ? '' : 's')));
-  let lead = [], terms = [], cats = [];
-  for (const k of keys) { const [tt, cc = []] = FIELDS[k]; lead.push(tt[0]); terms.push(...(related ? tt.slice(0, 3) : tt)); if (!related) cats.push(...cc); }
+  let lead = [], terms = [], cats = [], closest = [];
+  for (const k of keys) { const [tt, cc = []] = FIELDS[k]; lead.push(...(same ? tt.slice(0, 3) : [tt[0]])); terms.push(...(related ? tt.slice(0, 3) : tt)); if (!related) cats.push(...cc); }
+  if (related && keys.length) closest = FIELDS[keys[0]][0];
   if (!keys.length) terms = own;
-  const leadRe = [...new Set(lead)].map(wordRe), termRe = [...new Set(terms)].map(wordRe);
+  const leadRe = [...new Set(lead)].map(wordRe), termRe = [...new Set(terms)].map(wordRe), closeRe = closest.map(wordRe);
   const notRe = keys.map(k => NOT_FIELD[k]).filter(Boolean);
   const hit = (title, x) => typeof x === 'string' ? title.includes(x) : x.test(title);
   const f = r => {
@@ -614,11 +649,32 @@ function fieldMatcher(text){
     if (ownRe.some(x => hit(title, x))) return 3;
     if (notRe.some(x => x.test(title))) return 0;
     if (exactType && leadRe.some(x => hit(title, x))) return 3;
+    if (closeRe.some(x => hit(title, x))) return 3;
     if (termRe.some(x => hit(title, x))) return 2;
     return cats.includes(r[3]) ? 1 : 0;
   };
   f.note = related ? `Few roles are named after ${core}, so this also shows close fits: ${related.join(', ')}.` : '';
   return f;
+}
+
+/* ---------- the same search on other job sites ---------- */
+// Handshake, LinkedIn and Indeed have no public feed this page can read, so it opens their search with the job and place filled in
+const NICHE = [
+  [/sport|athlet|fitness|esports/i, 'TeamWork Online (sports jobs)', q => `https://www.teamworkonline.com/jobs-search?query=${q}`],
+  [/hospitality|hotel|tourism|event|restaurant|culinary/i, 'Hcareers (hospitality jobs)', q => `https://www.hcareers.com/jobs/search?keyword=${q}`],
+  [/film|media|music|entertainment|animation|broadcast|journalis/i, 'EntertainmentCareers.net', () => 'https://www.entertainmentcareers.net/'],
+  [/nonprofit|non profit|social work|public health|policy|education|teach|community|environment|sustainab/i, 'Idealist (nonprofit internships)', q => `https://www.idealist.org/en/jobs?q=${q}&type=INTERNSHIP`],
+];
+function paintAlso(){
+  const job = (S.profile.field || '').trim(), where = (S.profile.loc || '').trim(); const P = place();
+  const q = encodeURIComponent((job || 'summer') + ' intern'), l = encodeURIComponent(P.kind === 'any' ? 'United States' : (P.label || where));
+  const links = [
+    ['Handshake', `https://app.joinhandshake.com/stu/postings?query=${encodeURIComponent((job || '') + ' intern')}`],
+    ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${l}&f_E=1`],
+    ['Indeed', `https://www.indeed.com/jobs?q=${q}&l=${l}`],
+    ['USAJOBS (federal student jobs)', `https://www.usajobs.gov/search/results/?k=${encodeURIComponent(job)}&hp=student`],
+    ...NICHE.filter(([re]) => re.test(job)).map(([, name, u]) => [name, u(encodeURIComponent(job ? job + ' intern' : 'intern'))])];
+  $('#also').innerHTML = `Same search on other sites: ${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}. Handshake asks you to sign in with your school account.`;
 }
 
 /* ---------- results ---------- */
@@ -808,6 +864,7 @@ function render(){
   if ((p.mode || 'any') !== 'any' && n) head += ` (${S.modeCount} say ${MODE_NAME[p.mode]}${S.modeCount < n && p.mode !== 'r' ? ', the rest don\'t say' : ''})`;
   $('#count').textContent = head + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#fnote').textContent = S.fieldNote || ''; $('#fnote').classList.toggle('hide', !S.fieldNote);
+  paintAlso();
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   const kind = esc(fl ? what.toLowerCase() : 'internships'), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
   const where = P.kind === 'any' ? '' : ` near ${esc(P.label)}`;

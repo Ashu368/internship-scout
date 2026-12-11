@@ -1,7 +1,7 @@
 name: Role refresh and 100 student test
 
-# Four times a day: download the latest role lists (SimplifyJobs for tech, coawp.com for every
-# major), read each posting (closed, citizenship, sponsorship, graduation year, work style),
+# Four times a day: download the latest role lists (SimplifyJobs and vanshb03 for tech, coawp.com for every
+# major, and the intern postings on hundreds of employer job boards), read each posting (closed, citizenship, sponsorship, graduation year, work style),
 # test the page as 100 different students, and commit the new list so the site updates.
 # Runs on GitHub's servers, so no computer needs to be on. A failed test marks the run red
 # and GitHub emails the repo owner.
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,6 +37,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add internships.json last_check.json tests/last_run.json
+          if [ -f last_sources.json ]; then git add last_sources.json; fi
           if git diff --cached --quiet; then echo "No change to push."; exit 0; fi
           N=$(python3 -I -c "import json; print(len(json.load(open('internships.json'))['rows']))")
           git commit -q -m "Data refresh: $N open roles"

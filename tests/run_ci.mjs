@@ -66,23 +66,38 @@ for (let i = 0; i < 60; i++) {
 }
 if (!/open roles/.test(meta)) { console.error('The page did not load the role list: ' + meta); await done(1); }
 
-const code = fs.readFileSync(path.join(root, 'tests', 'run.js'), 'utf8');
-const {summary, people} = await evaluate(code);
+const run = file => evaluate(fs.readFileSync(path.join(root, 'tests', file), 'utf8'));
+const {summary, people} = await run('run.js');
 const s = summary;
+const sw = (await run('sweep.js')).summary;
+const fe = await run('features.js');
+// the same feature test again on a phone sized screen
+await send('Emulation.setDeviceMetricsOverride', {width: 375, height: 812, deviceScaleFactor: 2, mobile: true});
+await send('Page.reload', {ignoreCache: true});
+for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 500)); try { if (/open roles/.test(await evaluate("document.querySelector('#meta').textContent"))) break; } catch {} }
+const phone = await evaluate(`(() => { const w = document.documentElement.scrollWidth; const c = document.querySelector('#list .card'); const b = c && c.getBoundingClientRect();
+  return {overflow: w > innerWidth + 1, width: w, cardFits: !!b && b.left >= 0 && b.right <= innerWidth + 1, tapTargets: [...document.querySelectorAll('#list .card button')].slice(0, 6).every(x => x.getBoundingClientRect().height >= 32)}; })()`);
+const fp = await run('features.js');
+const featFails = [...fe.checks.filter(c => !c.ok).map(c => `${c.name}${c.detail ? ` (${c.detail})` : ''}`), ...fp.checks.filter(c => !c.ok).map(c => `on a phone: ${c.name}`)];
 const checks = [
-  ['no page errors', s.errors.length === 0, s.errors.join('; ')],
+  ['no page errors', s.errors.length === 0 && sw.errors.length === 0 && fe.errors.length === 0 && fp.errors.length === 0, [...s.errors, ...sw.errors, ...fe.errors, ...fp.errors].join('; ')],
   ['at most 3 students with no results', s.noResults.length <= 3, s.noResults.join('; ')],
   ['no rule breaks (citizenship, visa, year, work style, abroad)', s.withIssues === 0, `${s.withIssues} students saw roles they should not`],
   ['top 10 is on target (7.5 of 10 on average)', s.avgRelevantTop10 >= 7.5, `average ${s.avgRelevantTop10}`],
   ['nearby results are really nearby', s.weakLocation.length <= 3, s.weakLocation.join('; ')],
+  [`every feature works (${fe.checks.length} checks, on a laptop and a phone)`, featFails.length === 0, featFails.join('; ')],
+  ['3,000 searches across every major and 30 places: none empty, none far away', sw.empty <= 5 && sw.notNearby <= 10, `${sw.empty} empty (${sw.emptyList.slice(0, 5).join('; ')}), ${sw.notNearby} far (${sw.notNearbyList.slice(0, 5).join('; ')})`],
+  ['3,000 searches: top 10 on target (8 of 10 on average)', sw.avgRelevantTop10 >= 8, `average ${sw.avgRelevantTop10}`],
+  ['phone layout fits the screen', !phone.overflow && phone.cardFits && phone.tapTargets, JSON.stringify(phone)],
 ];
 const failed = checks.filter(c => !c[1]);
-const report = {when: new Date().toISOString(), list: meta, summary: s, checks: checks.map(([name, ok, why]) => ({name, ok, why: ok ? '' : why})),
+const report = {when: new Date().toISOString(), list: meta, summary: s, sweep: sw, features: fe.checks, phone, checks: checks.map(([name, ok, why]) => ({name, ok, why: ok ? '' : why})),
   people: people.map(({top5, misses, ...p}) => ({...p, top5}))};
 fs.writeFileSync(path.join(root, 'tests', 'last_run.json'), JSON.stringify(report, null, 1));
 
 const lines = [`## 100 student test: ${failed.length ? 'problems found' : 'passed'}`, '', meta, '',
-  `Relevant roles in the top 10: ${s.avgRelevantTop10} of 10 on average. Students with no results: ${s.noResults.length}. Only results in other places: ${s.onlyElsewhere}.`, '',
+  `Relevant roles in the top 10: ${s.avgRelevantTop10} of 10 for the 100 students, ${sw.avgRelevantTop10} of 10 across ${sw.searches} searches. Students with no results: ${s.noResults.length}. Only results in other places: ${s.onlyElsewhere}.`,
+  sw.weakJobs.length ? `Majors with few matching roles right now: ${sw.weakJobs.join(', ')}.` : '', '',
   ...checks.map(([name, ok, why]) => `- ${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : `: ${why}`}`)];
 console.log(lines.join('\n'));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');

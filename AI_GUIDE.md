@@ -42,7 +42,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
 7. **Scam check**: paste any recruiter email or text to look for warning signs (payment requests, checks in the mail, chat app interviews).
 
-The list combines two free lists, refreshed four times a day: SimplifyJobs (tech roles) and coawp.com (every major: business, finance, marketing, engineering, science, legal and more). About 3,000 open US roles in all. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
+The list is refreshed four times a day from free sources: SimplifyJobs and vanshb03 (tech roles), coawp.com (every major: business, finance, marketing, engineering, science, legal and more), and the job boards of the employers on those lists, read directly for every Summer 2027 intern posting. Every link goes to the employer's own posting. Under the results, the page also links to the same search on Handshake, LinkedIn, Indeed and USAJOBS (federal student jobs), plus a field's own job site for sports, hospitality, media and nonprofit work; those sites have no public feed, so their roles are not in the list itself. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
 
 ### The apply kit (AI features)
 
@@ -138,11 +138,15 @@ Files:
 * `internships.json`: the role list the app loads
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
 * `merge_sources.py`: adds the coawp.com list for every major
+* `add_sources.py`: adds SimplifyJobs' full data file, the vanshb03 list, and intern postings read straight from employer job boards; `last_sources.json` says how many each added
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
 * `refresh.sh`: runs both; `--push` also commits and pushes the result
 * `.github/workflows/refresh.yml`: the GitHub refresh and test, every 6 hours
 * `tests/personas.json`: 100 made up students (major, job typed, city, class year, work authorization, work style, resume); rebuild with `python3 tests/make_personas.py`
-* `tests/run.js`: grades what each student sees; `node tests/run_ci.mjs` runs it in headless Chrome and fails if results get worse; the latest report is `tests/last_run.json`
+* `tests/run.js`: grades what each of the 100 students sees
+* `tests/features.js`: clicks through every feature (job chips, search, sorts, filters, tracker, apply kit, scam check, text and PDF resume upload, links to other sites, hostile inputs, every class year with every work authorization)
+* `tests/sweep.js`: about 3,000 searches, every job in the student list crossed with 30 places typed the way people type them (ZIP codes, nicknames, college towns, states)
+* `node tests/run_ci.mjs` runs all three in headless Chrome, then the feature test again at phone size, and fails if anything breaks or results get worse; the latest report is `tests/last_run.json`
 
 When a new year's list starts (around summer 2027 for Summer 2028), change both download URLs in `refresh.sh` to the new repositories.
 

@@ -29,7 +29,7 @@ Your resume never leaves your browser unless you press Ask Claude.
 
 ## Data
 
-The role list combines the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships) (tech) and the [coawp.com US internships list](https://github.com/coawp-com/US-Internships-2027) (every major, CC BY 4.0, from [coawp.com](https://coawp.com)). Only open roles are included. Always confirm the details on the company's own posting.
+The role list combines the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships) (tech) and the [coawp.com US internships list](https://github.com/coawp-com/US-Internships-2027) (every major, CC BY 4.0, from [coawp.com](https://coawp.com)), plus the [vanshb03 Summer 2027 list](https://github.com/vanshb03/Summer2027-Internships) and every Summer 2027 intern posting on the employer job boards (Workday, Greenhouse, Lever, Ashby, SmartRecruiters) those lists point to. Every link goes straight to the employer's own posting. Handshake, LinkedIn and Indeed offer no public feed, so the page links to the same search on those sites instead. Only open roles are included. Always confirm the details on the company's own posting.
 
 To rebuild the list:
 
@@ -60,6 +60,7 @@ Then open http://localhost:8000.
 * `internships.json`: the role list
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
 * `merge_sources.py`: adds the coawp.com list for every major
+* `add_sources.py`: adds SimplifyJobs' full data file, the vanshb03 list, and intern postings read from employer job boards
 * `check_open.py`: drops postings whose job site says they have closed
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step

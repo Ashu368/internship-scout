@@ -28,6 +28,18 @@ else
   echo "All majors list could not be downloaded; using the tech list only." >&2
 fi
 
+# More roles: SimplifyJobs' full data file, the vanshb03 list, and every intern posting on the
+# employer job boards already in the list. Each part is skipped if it fails.
+curl -sfL --max-time 90 -o "$TMP/simplify.json" \
+  https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json || echo "[]" > "$TMP/simplify.json"
+curl -sfL --max-time 90 -o "$TMP/vansh.json" \
+  https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/dev/.github/scripts/listings.json || echo "[]" > "$TMP/vansh.json"
+cp "$TMP/internships.json" "$TMP/before_more.json"
+if ! python3 -I "$DIR/add_sources.py" "$TMP/internships.json" "$TMP/simplify.json" "$TMP/vansh.json" "$DIR/last_sources.json"; then
+  echo "Extra sources skipped." >&2
+  cp "$TMP/before_more.json" "$TMP/internships.json"
+fi
+
 # The open check only removes roles; if it fails, the unchecked list is still used.
 if ! python3 -I "$DIR/check_open.py" "$TMP/internships.json" "$DIR/last_check.json"; then
   echo "Open check skipped; using the list without it." >&2
@@ -40,7 +52,7 @@ echo "OK $FINAL roles"
 if [ "${1:-}" = "--push" ]; then
   cd "$DIR"
   git add internships.json
-  [ -f last_check.json ] && git add last_check.json
+  [ -f last_check.json ] && git add last_check.json; [ -f last_sources.json ] && git add last_sources.json
   if git diff --cached --quiet; then
     echo "No change to push."
   else

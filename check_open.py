@@ -35,7 +35,7 @@ CLOSED_TEXT = re.compile(
 
 WORKDAY = threading.Semaphore(2)
 ASHBY_LOCK = threading.Lock()
-DEADLINE = 1200  # seconds for the whole check; anything slower counts as unknown
+DEADLINE = 2400  # seconds for the whole check; anything slower counts as unknown
 
 
 def get(url, accept="text/html", data=None):
