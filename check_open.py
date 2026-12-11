@@ -186,20 +186,33 @@ CITIZEN = re.compile(
     r"\bsecret clearance|\bts/sci\b|\btop secret\b|\bonly (u\.?s\.?|united states) citizens", re.I)
 NO_SPONSOR = re.compile(
     r"\b(not|unable to|cannot|can not|won'?t|will not|does not|do not|are not able to|is not able to) (be able to )?(offer|provide|support|sponsor)\w*( an?)? ?(h-?1b |visa |employment |immigration |work )?(sponsorship|sponsor\w*)|"
+    r"\b(not|unable to|cannot|can not|won'?t|will not|does not|do not|are not able to|is not able to|is unable to|are unable to) (be able to )?(offer|provide|support|sponsor)\w*[^.]{0,40}?sponsorship|"
+    r"\b(not|cannot|won'?t|will not|does not|do not|is unable to|are unable to|unable to|not able to) sponsor\b|"
+    r"\bnot (be )?(available|open) to (students|candidates|applicants|individuals|those|anyone)[^.]{0,30}?(visa|sponsorship)|"
+    r"\bsponsorship\b[^.]{0,60}?\b(is|are|will) not (be )?(available|offered|provided|considered)|\bno visa sponsorships?\b|"
     r"\b(unable|not able) to sponsor|\bsponsorship (is|will) not (be )?(available|offered|provided)|\bno (visa |immigration )?sponsorship|"
     r"\bwithout (the )?(need for )?(current or future |now or in the future |future )?(visa |employment |immigration )?sponsorship(?! for an? export)|"
-    r"\bitar\b|\bu\.s\. persons?\b", re.I)
+    r"\bno sponsorship\b", re.I)
 HYBRID = re.compile(r"\bhybrid (role|position|work|schedule|model|arrangement|opportunity|internship|work environment)|\b(this|the) (role|position|internship) is hybrid|\(hybrid\)|"
                     r"\b\d (days?|times) (a|per) week (in|on)[ -](the )?(office|site)|\bin[- ]office \d (days|times)", re.I)
 REMOTE = re.compile(r"\b(this|the) (role|position|internship) is (fully |100% )?remote|\bfully remote\b|\b100% remote\b|\bremote (internship|position|role)\b", re.I)
 GRAD = re.compile(r"graduat\w*[^.]{0,80}?((?:19|20)\d\d)(?:[^.]{0,40}?((?:19|20)\d\d))?", re.I)
 
 
+PERSONS = re.compile(r"permanent resident|green card|asylum|asylee|refugee|u\.s\. person|protected individual|national", re.I)
+
+
 def analyze(text):
-    """Flags from posting text: c = US citizens only, n = no visa sponsorship; plus graduation years asked for."""
+    """Flags from posting text: c = US citizens only, p = US citizens or green card holders (export control),
+    n = no visa sponsorship; plus graduation years asked for."""
     flags = ""
-    if CITIZEN.search(text):
-        flags += "c"
+    m = CITIZEN.search(text)
+    if m:
+        near = text[max(0, m.start() - 60):m.end() + 160]
+        clearance = re.search(r"clearance|ts/sci|top secret|classified", m.group(0) + text[m.end():m.end() + 40], re.I)
+        flags += "p" if PERSONS.search(near) and not clearance else "c"
+    elif re.search(r"\bmust be (a )?u\.?s\.? persons?\b|\bu\.?s\.? persons? (only|status is required)|\bitar\b|international traffic in arms", text, re.I):
+        flags += "p"
     if NO_SPONSOR.search(text):
         flags += "n"
     years = set()
@@ -226,7 +239,7 @@ def main():
         if st == "open" and len(text) > 300:
             read += 1
             flags, years = analyze(text)
-            r[4] = "".join(sorted(set(r[4].replace("c", "").replace("n", "") + flags)))
+            r[4] = "".join(sorted(set(re.sub("[cnp]", "", r[4]) + flags)))
             while len(r) < 9:
                 r.append(None)
             extra = dict(r[8] or {})

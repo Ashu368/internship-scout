@@ -44,7 +44,7 @@ if [ "${1:-}" = "--push" ]; then
   if git diff --cached --quiet; then
     echo "No change to push."
   else
-    git commit -q -m "Daily data refresh: $FINAL open roles"
+    git commit -q -m "Data refresh: $FINAL open roles"
     git pull -q --rebase -X theirs || git pull -q --rebase
     git push -q
     echo "Pushed to GitHub."

@@ -91,6 +91,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .quick button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
 .quick button.on{background:var(--ink,#222);color:var(--bg,#fff);border-color:transparent}
+.farhead{font-size:15px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line,#ddd);color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -140,7 +141,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <option value="sr">Graduating senior</option><option value="ms">Master's student</option><option value="phd">PhD student</option></select>
     <label for="auth">Work authorization</label>
     <select id="auth"><option value="cit">US citizen</option><option value="pr">Green card holder</option><option value="visa">Student visa or will need sponsorship</option></select>
-    <p class="note">Each morning we read the postings for citizenship, clearance and sponsorship rules and hide the ones you can't apply to. Some postings can't be read, so still check the posting before applying.</p>
+    <p class="note">Four times a day we read the postings for citizenship, clearance and sponsorship rules and hide the ones you can't apply to. Some postings can't be read, so still check the posting before applying.</p>
 
     <h3>Role types</h3>
     <div class="checks" id="cats"></div>
@@ -158,6 +159,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
     </div>
     <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
+    <p class="note hide" id="fnote"></p>
     <div id="list"></div>
     <button class="btn ghost hide" id="more" style="margin-top:14px">Show more</button>
   </div>
@@ -200,26 +202,64 @@ const CATS = {swe:'Software', data:'Data and AI', it:'IT and security', pm:'Prod
   hr:'People and HR', sci:'Science and health', law:'Legal', other:'Other'};
 const OLD_CATS = ['swe','data','pm','quant','hw'];
 const METROS = [
- ['Atlanta, GA','GA',['atlanta','alpharetta','marietta','duluth','norcross','sandy springs','peachtree','kennesaw','roswell','dunwoody','smyrna','johns creek','lawrenceville','decatur','cumming','buford','suwanee','college park']],
- ['New York, NY','NY',['nyc','new york','brooklyn','jersey city','hoboken','manhattan']],
- ['SF Bay Area, CA','CA',['sf','san francisco','mountain view','palo alto','sunnyvale','san jose','menlo park','santa clara','redwood city','oakland','cupertino','san mateo','fremont','berkeley','foster city','milpitas']],
- ['Seattle, WA','WA',['seattle','redmond','bellevue','kirkland','bothell']],
- ['Boston, MA','MA',['boston','cambridge','waltham','somerville','burlington','lexington','woburn']],
- ['Chicago, IL','IL',['chicago','evanston','schaumburg','naperville','oak brook','deerfield']],
- ['Austin, TX','TX',['austin','round rock']],
- ['Dallas, TX','TX',['dallas','plano','irving','frisco','richardson','fort worth','addison']],
- ['Houston, TX','TX',['houston','the woodlands','sugar land']],
- ['Washington, DC','DC',['washington','arlington','mclean','reston','tysons','bethesda','herndon','alexandria','chantilly','dc']],
- ['Los Angeles, CA','CA',['la','los angeles','santa monica','irvine','el segundo','pasadena','culver city','torrance']],
- ['San Diego, CA','CA',['san diego','carlsbad']],
- ['Denver, CO','CO',['denver','boulder','westminster','centennial','broomfield']],
- ['Raleigh and Durham, NC','NC',['raleigh','durham','cary','chapel hill','morrisville','research triangle']],
- ['Charlotte, NC','NC',['charlotte']],
- ['Philadelphia, PA','PA',['philadelphia','king of prussia','malvern']],
- ['Pittsburgh, PA','PA',['pittsburgh']],
- ['Minneapolis, MN','MN',['minneapolis','st. paul','saint paul','eden prairie','bloomington']],
- ['Detroit, MI','MI',['detroit','dearborn','ann arbor','troy','auburn hills']],
- ['Phoenix, AZ','AZ',['phoenix','tempe','scottsdale','chandler']]];
+ ['Atlanta, GA',['GA'],['atlanta','alpharetta','marietta','duluth','norcross','sandy springs','peachtree corners','peachtree city','kennesaw','roswell','dunwoody','smyrna','johns creek','lawrenceville','decatur','cumming','buford','suwanee','college park','east point','hapeville','tucker','chamblee','brookhaven','conyers','mcdonough','fayetteville','newnan','canton','woodstock','acworth','douglasville','forest park','union city','hampton','stockbridge','lithia springs','austell','fairburn','covington','gainesville'],['atl']],
+ ['New York, NY',['NY','NJ','CT'],['new york','nyc','brooklyn','queens','bronx','manhattan','staten island','long island city','jersey city','hoboken','newark','white plains','stamford','greenwich','purchase','tarrytown','armonk','yonkers','harrison','fort lee','secaucus','weehawken','edison','parsippany','morristown','paramus','iselin','rye brook','valhalla','melville','new york city'],['ny','new york city','manhattan','nyc metro','tri state']],
+ ['SF Bay Area, CA',['CA'],['sf','san francisco','south sf','south san francisco','mountain view','palo alto','sunnyvale','san jose','menlo park','santa clara','redwood city','oakland','cupertino','san mateo','fremont','berkeley','foster city','milpitas','emeryville','burlingame','san carlos','brisbane','pleasanton','san ramon','livermore','hayward','los gatos','campbell','newark','union city','belmont','san bruno','alameda'],['bay area','sf bay area','silicon valley','san francisco bay area','norcal']],
+ ['Seattle, WA',['WA'],['seattle','redmond','bellevue','kirkland','bothell','everett','tacoma','renton','issaquah','kent','tukwila'],[]],
+ ['Boston, MA',['MA'],['boston','cambridge','waltham','somerville','burlington','lexington','woburn','bedford','andover','marlborough','framingham','quincy','needham','newton','watertown','chelmsford','billerica','wilmington','canton','natick','littleton','westford','acton'],[]],
+ ['Chicago, IL',['IL'],['chicago','evanston','schaumburg','naperville','oak brook','deerfield','northbrook','lombard','downers grove','itasca','rosemont','lake forest','north chicago','skokie','hoffman estates','lisle','glenview','elk grove village','aurora','joliet','abbott park','mettawa','bannockburn','lincolnshire','vernon hills'],['chi']],
+ ['Austin, TX',['TX'],['austin','round rock','cedar park','georgetown','pflugerville','san marcos'],[]],
+ ['Dallas, TX',['TX'],['dallas','plano','irving','frisco','richardson','fort worth','addison','arlington','carrollton','lewisville','mckinney','allen','coppell','grapevine','denton','garland','mesquite','westlake','southlake'],['dfw','dallas fort worth']],
+ ['Houston, TX',['TX'],['houston','the woodlands','sugar land','katy','spring','pasadena','pearland','baytown','deer park','la porte','conroe','tomball','cypress','humble','stafford'],[]],
+ ['San Antonio, TX',['TX'],['san antonio','new braunfels','schertz'],[]],
+ ['Washington, DC',['DC','VA','MD'],['washington','arlington','mclean','reston','tysons','tysons corner','bethesda','herndon','alexandria','chantilly','dc','fairfax','falls church','vienna','rockville','gaithersburg','silver spring','columbia','annapolis','laurel','college park','dulles','sterling','ashburn','manassas','springfield','annapolis junction','fort meade','germantown','frederick','leesburg','lanham','greenbelt','hanover','linthicum'],['washington dc','washington d c','dmv','district of columbia','d c']],
+ ['Baltimore, MD',['MD'],['baltimore','columbia','towson','annapolis junction','linthicum','hanover','owings mills','hunt valley'],[]],
+ ['Los Angeles, CA',['CA'],['la','los angeles','santa monica','irvine','el segundo','pasadena','culver city','torrance','long beach','burbank','glendale','playa vista','hawthorne','costa mesa','newport beach','anaheim','santa ana','orange','thousand oaks','westlake village','woodland hills','calabasas','marina del rey','redondo beach','manhattan beach','santa clarita','van nuys','venice','lake forest','tustin','fullerton','huntington beach','camarillo','ontario','riverside'],['socal','orange county','oc']],
+ ['San Diego, CA',['CA'],['san diego','carlsbad','la jolla','sorrento valley','del mar','oceanside','chula vista','poway','escondido','san marcos','vista','rancho bernardo'],[]],
+ ['Sacramento, CA',['CA'],['sacramento','folsom','roseville','rancho cordova','davis','el dorado hills'],[]],
+ ['Denver, CO',['CO'],['denver','boulder','westminster','centennial','broomfield','golden','aurora','lakewood','englewood','littleton','louisville','greenwood village','lone tree','longmont','highlands ranch','fort collins','colorado springs'],[]],
+ ['Phoenix, AZ',['AZ'],['phoenix','tempe','scottsdale','chandler','mesa','gilbert','glendale','peoria','goodyear'],[]],
+ ['Miami, FL',['FL'],['miami','fort lauderdale','boca raton','doral','coral gables','miami beach','west palm beach','hollywood','sunrise','plantation','pompano beach','miramar','weston','jupiter','delray beach','miami lakes'],['south florida']],
+ ['Orlando, FL',['FL'],['orlando','lake mary','winter park','kissimmee','sanford','maitland','apopka','melbourne','palm bay'],[]],
+ ['Tampa, FL',['FL'],['tampa','st. petersburg','st petersburg','clearwater','brandon','lakeland','largo'],['tampa bay']],
+ ['Jacksonville, FL',['FL'],['jacksonville','ponte vedra'],[]],
+ ['Charlotte, NC',['NC','SC'],['charlotte','concord','huntersville','mooresville','rock hill','fort mill','matthews','gastonia','cornelius'],[]],
+ ['Raleigh and Durham, NC',['NC'],['raleigh','durham','cary','chapel hill','morrisville','research triangle','research triangle park','rtp','apex','wake forest'],['triangle','raleigh durham']],
+ ['Nashville, TN',['TN'],['nashville','franklin','brentwood','murfreesboro','smyrna'],[]],
+ ['Philadelphia, PA',['PA','NJ','DE'],['philadelphia','king of prussia','malvern','conshohocken','wayne','radnor','plymouth meeting','camden','cherry hill','wilmington','horsham','blue bell','exton','fort washington','spring house','west chester'],['philly']],
+ ['Pittsburgh, PA',['PA'],['pittsburgh','canonsburg','cranberry township','cranberry'],[]],
+ ['Detroit, MI',['MI'],['detroit','dearborn','ann arbor','troy','auburn hills','southfield','novi','livonia','warren','farmington hills','sterling heights','pontiac','plymouth','rochester hills','romulus'],[]],
+ ['Minneapolis, MN',['MN'],['minneapolis','st. paul','st paul','saint paul','eden prairie','bloomington','minnetonka','plymouth','edina','maple grove','arden hills','shoreview','eagan','roseville','st. louis park','golden valley'],['twin cities','msp']],
+ ['Columbus, OH',['OH'],['columbus','dublin','westerville','new albany','worthington','hilliard','grove city','marysville'],[]],
+ ['Cincinnati, OH',['OH','KY'],['cincinnati','mason','west chester','covington','florence','blue ash','evendale','fairfield'],[]],
+ ['Cleveland, OH',['OH'],['cleveland','akron','beachwood','independence','mayfield heights','westlake','solon','mentor'],[]],
+ ['Indianapolis, IN',['IN'],['indianapolis','carmel','fishers','noblesville','zionsville','plainfield'],['indy']],
+ ['St. Louis, MO',['MO','IL'],['st. louis','st louis','saint louis','clayton','chesterfield','creve coeur','maryland heights','earth city','o\'fallon','st. charles'],['stl']],
+ ['Kansas City, MO',['MO','KS'],['kansas city','overland park','olathe','lenexa','leawood','north kansas city','lee\'s summit'],['kc']],
+ ['Milwaukee, WI',['WI'],['milwaukee','waukesha','brookfield','menomonee falls','racine','glendale'],[]],
+ ['Salt Lake City, UT',['UT'],['salt lake city','lehi','provo','draper','sandy','south jordan','west valley city','orem','american fork','murray','ogden'],['slc','silicon slopes']],
+ ['Portland, OR',['OR','WA'],['portland','beaverton','hillsboro','vancouver','tigard','lake oswego','wilsonville','tualatin'],['pdx']],
+ ['Las Vegas, NV',['NV'],['las vegas','henderson','north las vegas'],['vegas']],
+ ['New Orleans, LA',['LA'],['new orleans','metairie','kenner'],['nola']],
+ ['Richmond, VA',['VA'],['richmond','glen allen','henrico','midlothian'],[]],
+ ['Hartford, CT',['CT'],['hartford','east hartford','farmington','windsor','new britain'],[]],
+ ['Albany, NY',['NY'],['albany','schenectady','troy','saratoga springs'],[]],
+ ['Birmingham, AL',['AL'],['birmingham','hoover'],[]],
+ ['Huntsville, AL',['AL'],['huntsville','madison'],[]],
+ ['Oklahoma City, OK',['OK'],['oklahoma city','norman','edmond'],['okc']],
+ ['Louisville, KY',['KY'],['louisville'],[]],
+ ['Omaha, NE',['NE'],['omaha','lincoln'],[]],
+ ['Des Moines, IA',['IA'],['des moines','west des moines','ankeny','johnston'],[]],
+ ['Boise, ID',['ID'],['boise','meridian','nampa'],[]],
+ ['Albuquerque, NM',['NM'],['albuquerque','rio rancho','santa fe'],[]],
+ ['Tucson, AZ',['AZ'],['tucson'],[]],
+ ['Greenville, SC',['SC'],['greenville','spartanburg'],[]],
+ ['Columbia, SC',['SC'],['columbia'],[]],
+ ['Memphis, TN',['TN'],['memphis'],[]],
+ ['Knoxville, TN',['TN'],['knoxville','oak ridge'],[]],
+ ['Buffalo, NY',['NY'],['buffalo','amherst'],[]],
+ ['Rochester, NY',['NY'],['rochester'],[]],
+ ['Providence, RI',['RI'],['providence','warwick','cranston'],[]]];
 const ATS = {myworkdayjobs:'Workday',greenhouse:'Greenhouse',lever:'Lever',ashbyhq:'Ashby',icims:'iCIMS',oraclecloud:'Oracle',smartrecruiters:'SmartRecruiters',ultipro:'UKG',jibeapply:'iCIMS',avature:'Avature',eightfold:'Eightfold',rippling:'Rippling',workable:'Workable',bamboohr:'BambooHR',applytojob:'JazzHR',paylocity:'Paylocity',successfactors:'SuccessFactors',taleo:'Taleo',jobvite:'Jobvite',brassring:'BrassRing',dayforcehcm:'Dayforce',adp:'ADP',phenompeople:'Phenom',recruitee:'Recruitee',breezy:'Breezy',teamtailor:'Teamtailor',pinpointhq:'Pinpoint'};
 const SKILLS = {
  swe:['java','python','javascript','typescript','react','node','express','c++','c#','.net','go','rust','sql','git','api','rest','docker','kubernetes','aws','azure','google cloud','gcp','linux','html','css','django','flask','fastapi','spring','android','ios','swift','kotlin','testing','supabase','postgres'],
@@ -254,7 +294,7 @@ let profTimer;
 function saveProfile(){ clearTimeout(profTimer); profTimer = setTimeout(()=>saveDoc('profile', {...S.profile, kind:'profile'}), 1200); }
 
 /* ---------- profile UI ---------- */
-$('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('');
+setTimeout(() => { $('#metros').innerHTML = METROS.map(m => `<option value="${esc(m[0])}">`).join('') + Object.values(STATES).map(n => `<option value="${esc(n.replace(/\b\w/g, c => c.toUpperCase()))}">`).join(''); });
 function paintCats(){
   const n = {}; for (const r of S.rows) if (r[2].some(isUS) || S.profile.usonly === false) n[r[3]] = (n[r[3]] || 0) + 1;
   $('#cats').innerHTML = Object.entries(CATS).filter(([k]) => !S.rows.length || n[k]).map(([k,v]) =>
@@ -316,18 +356,67 @@ function isUS(loc){
 const GRAD_YEAR = {fr:[2030], so:[2029], jr:[2028], sr:[2027, 2028], ms:[2027, 2028], phd:null};
 
 /* ---------- matching ---------- */
-const metro = () => { const v = (S.profile.loc || '').toLowerCase(); return METROS.find(m => m[0].toLowerCase() === v) || null; };
-function placeOk(locs, strict){
-  const raw = (S.profile.loc || '').trim(); const remote = locs.some(l => /remote|^united states$|^usa$|^us$/i.test(l.trim()));
-  if (!raw) return true;
-  if (remote && S.profile.remote && !strict) return true;
-  const m = metro(); const low = locs.map(l => l.toLowerCase());
-  if (S.profile.radius === 'state') {
-    const st = m ? m[1] : (raw.match(/,\s*([A-Za-z]{2})$/) || [])[1];
-    if (st) return low.some(l => l.endsWith(', ' + st.toLowerCase()) || l === (STATES[st.toUpperCase()] || '#') || (m && m[2].some(t => l === t)));
+const NAME_TO_CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v, k]));
+const NATIONWIDE = /^(united states( of america)?|usa|u\.s\.a?\.?|us|multiple( us)? locations|various locations|anywhere in (the )?(us|usa|united states)|nationwide)$/i;
+const isRemoteLoc = l => /remote/i.test(l);
+const norm = t => t.toLowerCase().replace(/[.]/g, '').replace(/\s+/g, ' ').trim();
+// "Atlanta, GA" -> {city:'atlanta', st:'GA'}; "Georgia" -> {city:'', st:'GA'}; "Washington, D.C." -> {city:'washington', st:'DC'}
+function locParts(l){
+  const s = l.trim(); const i = s.lastIndexOf(',');
+  let city = norm(i >= 0 ? s.slice(0, i) : s), st = i >= 0 ? norm(s.slice(i + 1)) : '';
+  if (st) st = st.length === 2 ? st.toUpperCase() : (NAME_TO_CODE[st] || (st === 'usa' || st === 'us' || st === 'united states' ? '' : '?'));
+  if (st === '?') st = '';
+  if (!st && NAME_TO_CODE[city]) { st = NAME_TO_CODE[city]; city = ''; }
+  return {city, st};
+}
+// what the person typed -> a place: anywhere, a state, a metro, or a town
+function resolvePlace(raw){
+  const t = norm(raw || '').replace(/,/g, ' , ').replace(/\s+/g, ' ').trim();
+  if (!t) return {kind: 'any'};
+  let words = t.replace(/ , /g, ' ').trim(); let st = '';
+  const last = words.split(' ').pop();
+  if (/^[a-z]{2}$/.test(last) && STATES[last.toUpperCase()] && words.includes(' ')) { st = last.toUpperCase(); words = words.slice(0, -3).trim(); }
+  for (const [name, code] of Object.entries(NAME_TO_CODE)) if (words !== name && words.endsWith(' ' + name) && name !== 'washington') { st = code; words = words.slice(0, -name.length - 1).trim(); break; }
+  if (/^(remote|anywhere|usa|us|united states|nationwide)$/.test(words)) return {kind: 'any'};
+  const named = !st && words !== 'washington' && METROS.find(([, , towns, keys]) => norm(towns[0]) === words || keys.some(k => norm(k) === words));
+  if (named) return {kind: 'metro', states: named[1], home: named[1][0], towns: named[2].map(norm), label: named[0]};
+  if (!st && (NAME_TO_CODE[words] || (STATES[words.toUpperCase()] && words.length === 2)) && !/^(washington dc|dc)$/.test(words)) {
+    const code = NAME_TO_CODE[words] || words.toUpperCase(); return {kind: 'state', states: [code], home: code, label: STATES[code].replace(/\b\w/g, c => c.toUpperCase())};
   }
-  if (m) return low.some(l => !STATE_NAMES.has(l) && m[2].some(t => l === t || (l.startsWith(t + ',') && (l.endsWith(', ' + m[1].toLowerCase()) || l.includes(m[1].toLowerCase())))));
-  const city = raw.split(',')[0].toLowerCase(); return low.some(l => l.includes(city));
+  const m = METROS.find(([, sts, towns, keys]) => (!st || sts.includes(st)) && (norm(towns[0]) === words || keys.some(k => norm(k) === words) || towns.some(x => norm(x) === words)) && (st || towns.indexOf(words) < 6 || keys.some(k => norm(k) === words) || towns[0] === words));
+  if (m) return {kind: 'metro', states: m[1], home: m[1][0], towns: m[2].map(norm), label: m[0]};
+  const any = !st && METROS.find(([, , towns]) => towns.some(x => norm(x) === words));
+  if (any) return {kind: 'metro', states: any[1], home: any[1][0], towns: any[2].map(norm), label: any[0]};
+  return {kind: 'town', city: words, st, states: st ? [st] : [], home: st, label: raw.trim()};
+}
+function place(){
+  const k = (S.profile.loc || '') + '|' + S.profile.radius;
+  if (S._placeKey !== k) { S._placeKey = k; S.place = resolvePlace(S.profile.loc); }
+  return S.place;
+}
+const townHit = (city, towns) => towns.some(t => city === t || (t.length >= 4 && city.startsWith(t + ' ')));
+// is this role near the person? strict = ignore remote
+function placeOk(r, strict){
+  const P = place(); if (P.kind === 'any') return true;
+  const locs = r[2];
+  if (!strict && S.profile.remote && (locs.some(isRemoteLoc) || (r[8] && r[8].m === 'r'))) return true;
+  const wide = S.profile.radius === 'state' || P.kind === 'state';
+  return locs.some(l => {
+    if (NATIONWIDE.test(l.trim()) || isRemoteLoc(l)) return false;
+    const {city, st} = locParts(l);
+    if (wide && P.home && st === P.home) return true;
+    if (P.kind === 'state') return false;
+    if (P.kind === 'metro') return !!city && (!st || P.states.includes(st)) && townHit(city, P.towns);
+    return !!city && townHit(city, [P.city]) && (!P.st || !st || st === P.st);
+  });
+}
+// for the "other places" list: same state first, then remote or anywhere in the US
+function placeRank(r){
+  const P = place(); const locs = r[2];
+  if (P.home && locs.some(l => locParts(l).st === P.home)) return 3;
+  if (locs.some(isRemoteLoc) || (r[8] && r[8].m === 'r')) return 2;
+  if (locs.some(l => NATIONWIDE.test(l.trim()))) return 1;
+  return 0;
 }
 function eligibility(r){
   const [, role, , , flags] = r; const p = S.profile; const why = [];
@@ -335,6 +424,7 @@ function eligibility(r){
   if ((flags.includes('g') || /\b(phd|master'?s|mba|graduate intern)\b/i.test(role)) && !grad) why.push('Needs a graduate degree program');
   if (/\bphd\b/i.test(role) && p.standing === 'ms') why.push('PhD students only');
   if (flags.includes('c') && p.auth !== 'cit') why.push('US citizens only');
+  else if (flags.includes('p') && p.auth === 'visa') why.push('US citizens and green card holders only');
   if (flags.includes('n') && p.auth === 'visa') why.push('No visa sponsorship');
   const gy = r[8] && r[8].gy; const mine = GRAD_YEAR[p.standing];
   if (gy && gy.length && mine && !mine.some(y => gy.includes(y))) why.push(`For students graduating ${gy.length > 1 ? 'in ' + gy[0] + ' to ' + gy[gy.length - 1] : 'in ' + gy[0]}`);
@@ -381,92 +471,177 @@ const FIELDS = {
   'robotics': [['robot', 'autonomy', 'autonomous', 'controls', 'mechatronics']],
   'game development': [['game', 'gaming', 'unity', 'unreal']],
   'product management': [['product manag', 'product owner', 'program manag', 'apm', 'project manag']],
-  'UX and design': [['ux', 'ui', 'design', 'user experience', 'user research', 'graphic', 'visual', 'creative'], [], ['design']],
+  'UX and design': [['ux', 'ui', 'user experience', 'user research', 'designer', 'graphic', 'visual design', 'creative', 'product design', 'interaction design', 'web design', 'brand design']],
   'quant and trading': [['quant', 'trading', 'trader', 'algorithmic'], ['quant']],
-  'research': [['research', 'scientist']],
   'finance': [['financ', 'investment', 'banking', 'capital markets', 'equity', 'credit', 'treasury', 'wealth', 'asset management', 'fp&a', 'valuation', 'fund'], ['fin', 'quant'], ['finance', 'economics']],
   'investment banking': [['investment bank', 'banking', 'capital markets', 'm&a', 'mergers', 'leveraged finance']],
   'accounting': [['accounting', 'accountant', 'audit', 'tax', 'assurance', 'controller', 'payable', 'receivable'], [], ['accounting']],
   'actuarial and insurance': [['actuar', 'insurance', 'underwrit', 'claims', 'reinsurance'], [], ['actuarial_science']],
   'consulting': [['consult', 'strategy', 'advisory']],
-  'business operations': [['operations', 'business analyst', 'strategy', 'project', 'program', 'process', 'business'], ['biz'], ['business']],
+  'business operations': [['operations', 'business analyst', 'business operations', 'strategy', 'process improvement', 'business']],
   'supply chain and logistics': [['supply chain', 'logistics', 'procurement', 'purchasing', 'sourcing', 'inventory', 'demand planning', 'distribution', 'warehouse']],
   'marketing': [['marketing', 'brand', 'social media', 'content market', 'content creat', 'digital market', 'communications', 'public relations', 'seo', 'advertising', 'growth market', 'marketeer', 'events'], ['mkt'], ['marketing']],
   'communications and PR': [['communications', 'public relations', 'media', 'journalism', 'content', 'writer', 'editorial', 'pr'], [], ['communications']],
   'sales': [['sales', 'business development', 'account executive', 'account manag', 'partnerships', 'customer success'], ['sales']],
   'human resources': [['human resources', 'hr', 'people', 'talent', 'recruit', 'benefits', 'payroll'], ['hr'], ['human_resources']],
-  'mechanical engineering': [['mechanical', 'manufacturing', 'thermal', 'hvac'], [], ['mechanical_engineering']],
+  'mechanical engineering': [['mechanical', 'mechanic', 'thermal', 'hvac', 'manufacturing', 'design engineer']],
   'civil engineering': [['civil', 'structural', 'construction', 'transportation', 'geotechnical', 'water', 'land development'], [], ['civil_engineering']],
-  'electrical engineering': [['electrical', 'power', 'controls', 'electronics', 'substation'], ['hw'], ['electrical_engineering']],
+  'electrical engineering': [['electrical', 'power', 'controls', 'electronic', 'substation', 'circuit', 'hardware']],
   'chemical engineering': [['chemical', 'process engineer', 'process engineering']],
   'aerospace': [['aerospace', 'aircraft', 'propulsion', 'flight', 'space', 'avionics']],
   'industrial engineering': [['industrial', 'manufacturing', 'quality', 'lean', 'continuous improvement']],
   'biology and life sciences': [['biolog', 'lab', 'clinical', 'pharma', 'biotech', 'molecular', 'cell', 'genetic'], [], ['biology']],
-  'healthcare': [['health', 'clinical', 'medical', 'patient', 'hospital', 'nurs', 'pharmac'], ['sci'], ['health_sciences']],
+  'healthcare': [['health', 'clinical', 'medical', 'patient', 'hospital', 'nurs', 'pharmac', 'care']],
   'chemistry': [['chemist', 'chemistry', 'analytical', 'formulation'], [], ['chemistry']],
   'environmental and sustainability': [['environment', 'sustainab', 'energy', 'climate', 'esg', 'renewable']],
   'legal': [['legal', 'law', 'paralegal', 'compliance', 'contracts'], ['law'], ['law']],
   'economics and policy': [['econom', 'policy', 'public affairs', 'government'], [], ['economics']],
   'education': [['education', 'teach', 'tutor', 'curriculum'], [], ['education']],
-  'real estate': [['real estate', 'property', 'leasing']]
+  'real estate': [['real estate', 'property', 'leasing', 'acquisitions']],
+  'computer engineering': [['computer engineer', 'hardware', 'embedded', 'firmware', 'fpga', 'asic', 'silicon', 'software'], ['hw']],
+  'biomedical engineering': [['biomedical', 'medical device', 'bioengineer', 'biotech', 'r&d', 'clinical']],
+  'risk management': [['risk', 'compliance', 'credit', 'fraud', 'insurance', 'audit']],
+  'project management': [['project', 'program manag', 'pmo', 'coordinator']],
+  'research': [['research', 'scientist', 'lab']],
+  'wealth and asset management': [['wealth', 'asset management', 'investment', 'portfolio', 'private client', 'financial advis', 'private equity', 'venture', 'fund']],
+  'quality engineering': [['quality', 'reliability', 'test engineer', 'verification', 'validation', 'inspection']],
+  'pharmaceutical and biotech': [['pharma', 'drug', 'biotech', 'clinical', 'regulatory', 'formulation', 'assay', 'biolog', 'vaccine']]
 };
 $('#fields').innerHTML = Object.keys(FIELDS).map(f => `<option value="${esc(f)}">`).join('');
-const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare', premed:'healthcare', medicine:'healthcare', pharmacy:'healthcare', 'public health':'healthcare',
-  cs:'software engineering', 'computer science':'software engineering', programming:'software engineering', coding:'software engineering', developer:'software engineering',
-  econ:'economics and policy', economics:'economics and policy', business:'business operations', management:'business operations', operations:'business operations',
-  mis:'IT and support', 'information systems':'IT and support', it:'IT and support', pr:'communications and PR', journalism:'communications and PR', communications:'communications and PR',
-  'graphic design':'UX and design', design:'UX and design', ux:'UX and design', ui:'UX and design', 'ui/ux':'UX and design', hr:'human resources', recruiting:'human resources',
-  ib:'investment banking', banking:'investment banking', audit:'accounting', tax:'accounting', law:'legal', 'pre law':'legal', bio:'biology and life sciences', biology:'biology and life sciences',
-  chem:'chemistry', ml:'machine learning and AI', ai:'machine learning and AI', 'artificial intelligence':'machine learning and AI', logistics:'supply chain and logistics',
-  'supply chain':'supply chain and logistics', ee:'electrical engineering', me:'mechanical engineering', civil:'civil engineering', mechanical:'mechanical engineering', electrical:'electrical engineering'};
+// words people type -> the job type above
+const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare', premed:'healthcare', medicine:'healthcare', medical:'healthcare', pharmacy:'healthcare', 'public health':'healthcare', health:'healthcare', 'health care':'healthcare',
+  'healthcare administration':'healthcare', 'health administration':'healthcare',
+  cs:'software engineering', 'computer science':'software engineering', programming:'software engineering', coding:'software engineering', developer:'software engineering', swe:'software engineering', sde:'software engineering',
+  'software developer':'software engineering', 'software development':'software engineering', software:'software engineering', 'web developer':'full stack', 'web development':'full stack', web:'full stack',
+  econ:'economics and policy', economics:'economics and policy', policy:'economics and policy', 'public policy':'economics and policy', government:'economics and policy',
+  business:'business operations', 'business administration':'business operations', 'business analyst':'business operations', management:'business operations', operations:'business operations', ops:'business operations', strategy:'consulting',
+  mis:'IT and support', cis:'IT and support', 'information systems':'IT and support', 'information technology':'IT and support', it:'IT and support', 'tech support':'IT and support', networking:'IT and support',
+  pr:'communications and PR', 'public relations':'communications and PR', journalism:'communications and PR', communications:'communications and PR', comms:'communications and PR', writing:'communications and PR', media:'communications and PR',
+  'graphic design':'UX and design', design:'UX and design', ux:'UX and design', ui:'UX and design', 'ui/ux':'UX and design', 'ux design':'UX and design', 'ui ux':'UX and design', 'ux ui':'UX and design', 'product design':'UX and design', 'ux research':'UX and design',
+  hr:'human resources', recruiting:'human resources', recruiter:'human resources', talent:'human resources', people:'human resources',
+  ib:'investment banking', banking:'investment banking', audit:'accounting', tax:'accounting', accountant:'accounting', cpa:'accounting',
+  'financial analyst':'finance', financial:'finance', 'wealth management':'wealth and asset management', 'asset management':'wealth and asset management', 'private equity':'wealth and asset management', 'venture capital':'wealth and asset management', 'investment management':'wealth and asset management', fintech:'finance', 'corporate finance':'finance', investing:'finance', investment:'finance',
+  law:'legal', 'pre law':'legal', prelaw:'legal', paralegal:'legal', compliance:'risk management', risk:'risk management',
+  bio:'biology and life sciences', biology:'biology and life sciences', 'life sciences':'biology and life sciences', biotech:'biology and life sciences', 'lab research':'research',
+  chem:'chemistry', ml:'machine learning and AI', ai:'machine learning and AI', 'artificial intelligence':'machine learning and AI', 'ai ml':'machine learning and AI', 'ai/ml':'machine learning and AI',
+  logistics:'supply chain and logistics', 'supply chain':'supply chain and logistics', procurement:'supply chain and logistics', purchasing:'supply chain and logistics',
+  ee:'electrical engineering', ece:'electrical engineering', me:'mechanical engineering', civil:'civil engineering', structural:'civil engineering', construction:'civil engineering', 'construction management':'civil engineering', architecture:'civil engineering',
+  mechanical:'mechanical engineering', electrical:'electrical engineering', ce:'computer engineering', 'computer engineering':'computer engineering', bme:'biomedical engineering', biomedical:'biomedical engineering',
+  manufacturing:'industrial engineering', quality:'quality engineering', 'quality assurance':'quality engineering', industrial:'industrial engineering', aerospace:'aerospace', aero:'aerospace',
+  'social media':'marketing', 'digital marketing':'marketing', 'brand management':'marketing', brand:'marketing', advertising:'marketing', 'content creation':'marketing', 'market research':'marketing',
+  'business development':'sales', bd:'sales', 'account management':'sales', 'customer success':'sales',
+  cyber:'cybersecurity', security:'cybersecurity', 'cyber security':'cybersecurity', infosec:'cybersecurity', 'information security':'cybersecurity',
+  'product manager':'product management', pm:'product management', apm:'product management', 'product':'product management', 'program management':'project management', 'project manager':'project management',
+  'data analytics':'data analyst', analytics:'data analyst', 'business intelligence':'data analyst', statistics:'data science', stats:'data science', 'data scientist':'data science',
+  'environmental science':'environmental and sustainability', environmental:'environmental and sustainability', sustainability:'environmental and sustainability', energy:'environmental and sustainability',
+  'environmental engineering':'environmental and sustainability', 'renewable energy':'environmental and sustainability', 'devops':'cloud and devops', cloud:'cloud and devops', sre:'cloud and devops',
+  actuarial:'actuarial and insurance', actuary:'actuarial and insurance', insurance:'actuarial and insurance', quant:'quant and trading', trading:'quant and trading', 'quantitative finance':'quant and trading',
+  pharmaceutical:'pharmaceutical and biotech', pharma:'pharmaceutical and biotech', 'drug development':'pharmaceutical and biotech', 'real estate':'real estate', teaching:'education', education:'education', 'game dev':'game development', games:'game development'};
+// majors with few roles named after them: show close fits and say so
+const RELATED = {'sports management':['marketing','sales'], sports:['marketing','sales'], 'sport management':['marketing','sales'], hospitality:['marketing','sales','business operations'], 'hotel management':['marketing','business operations'],
+  film:['marketing','communications and PR','UX and design'], 'film and media':['marketing','communications and PR'], music:['marketing','communications and PR'], art:['UX and design','marketing'], 'fine arts':['UX and design','marketing'],
+  english:['communications and PR','marketing'], history:['legal','communications and PR','economics and policy'], 'political science':['economics and policy','legal'], 'poli sci':['economics and policy','legal'],
+  'international relations':['economics and policy','legal'], 'international business':['business operations','supply chain and logistics','finance'], 'criminal justice':['legal','cybersecurity'], criminology:['legal'], sociology:['human resources','economics and policy'],
+  psychology:['human resources','healthcare','UX and design'], psych:['human resources','healthcare','UX and design'], neuroscience:['biology and life sciences','research'], kinesiology:['healthcare'], 'exercise science':['healthcare'],
+  agriculture:['biology and life sciences','supply chain and logistics'], 'liberal arts':['marketing','communications and PR','business operations'], philosophy:['legal','consulting'], 'event planning':['marketing'], events:['marketing'],
+  fashion:['marketing','UX and design'], 'interior design':['UX and design'], 'social work':['healthcare','human resources'], 'public administration':['economics and policy'], 'urban planning':['civil engineering','economics and policy'],
+  geography:['environmental and sustainability','data analyst'], gis:['environmental and sustainability','civil engineering'], 'game design':['game development','UX and design'], physics:['research','hardware','quant and trading'],
+  math:['quant and trading','data science','actuarial and insurance'], mathematics:['quant and trading','data science','actuarial and insurance'], 'applied math':['quant and trading','data science'],
+  entrepreneurship:['business operations','product management','sales'], startup:['business operations','product management'], 'management information systems':['IT and support','data analyst'],
+  chemistry:['chemistry','research'], 'biochemistry':['biology and life sciences','chemistry'], 'molecular biology':['biology and life sciences'], 'industrial and systems engineering':['industrial engineering','supply chain and logistics']};
+const STOP = ['intern', 'interns', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'co-op', 'coop', 'student', 'students', 'position', 'positions', 'major', 'in', 'of', 'a', 'an', 'my', 'i', 'want', 'looking', '2027', 'paid', 'entry', 'level', 'program'];
+const WEAK = ['management', 'manager', 'analyst', 'associate', 'specialist', 'science', 'sciences', 'studies', 'technology', 'technologies', 'systems', 'services', 'development', 'engineering', 'engineer', 'assistant', 'coordinator', 'general', 'degree', 'administration', 'computer', 'business', 'research'];
+const escRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// short words must be whole words; longer ones must start a word (so sport does not match transportation)
+const wordRe = w => new RegExp('(^|[^a-z])' + escRe(w) + (w.length <= 3 ? '([^a-z]|$)' : ''));
+// titles that look like a field but are not (health and safety is not healthcare)
+const NOT_FIELD = {healthcare: /health,? (&|and) safety|safety,? health|\behs\b|\bhse\b|safety,? (&|and) environment|animal health/, sales: /salesforce/, marketing: /salesforce/};
+const FIELD_KEYS = Object.keys(FIELDS);
+function fieldKey(core){
+  const low = k => k.toLowerCase();
+  if (ALIAS[core] && FIELDS[ALIAS[core]]) return ALIAS[core];
+  return FIELD_KEYS.find(k => low(k) === core) || FIELD_KEYS.find(k => low(k).split(' ').includes(core)) ||
+    (core.length >= 4 ? FIELD_KEYS.find(k => low(k).startsWith(core) || (core.includes(low(k)) && low(k).length >= 4)) : undefined);
+}
+// returns a function: role -> 0 (no match) .. 3 (the job they typed is in the title); .note explains close fits
 function fieldMatcher(text){
-  const t = (text || '').trim().toLowerCase(); if (!t) return null;
-  const ks = Object.keys(FIELDS), low = k => k.toLowerCase();
-  const STOP = ['intern', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'co-op', 'coop', 'student', 'position', 'major', 'in', 'of'];
-  const core = t.split(/[\s,/]+/).filter(w => w && !STOP.includes(w)).join(' ') || t;
-  const key = (ALIAS[core] && FIELDS[ALIAS[core]] ? ALIAS[core] : undefined) || ks.find(k => low(k) === core) || ks.find(k => low(k).split(' ').includes(core)) ||
-    (core.length >= 4 ? ks.find(k => low(k).startsWith(core) || core.includes(low(k)) || low(k).includes(core)) : undefined);
-  let terms, cats = [], majors = [];
-  if (key) [terms, cats = [], majors = []] = FIELDS[key];
-  else {
-    const words = core.split(' ').filter(w => w.length > 1 && w !== 'engineering' && w !== 'engineer');
-    terms = [core, ...words];
-    majors = words.map(w => w.replace(/s$/, ''));
-  }
-  const res = [...new Set(terms)].map(w => w.length <= 3 ? new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)') : w);
-  const lead = res[0];
-  // 0 = no match; higher = closer (the main word in the title beats a related word, which beats only the role type or major)
-  return r => {
+  const t = (text || '').trim().toLowerCase().replace(/[^a-z0-9&/+ ]+/g, ' '); if (!t.trim()) return null;
+  const words = t.split(/[\s,]+/).filter(w => w && !STOP.includes(w));
+  const core = words.join(' ') || t.trim();
+  const strong = words.filter(w => !WEAK.includes(w)).join(' ');
+  const related = RELATED[core] || RELATED[strong];
+  let keys = related ? related.filter(k => FIELDS[k]) : [fieldKey(core) || (strong && fieldKey(strong))].filter(Boolean);
+  // what they typed, as words to look for in the title (the strongest signal)
+  const keyed = keys.length && !related;
+  const own = (keyed ? [core] : [core, strong, ...words.filter(w => w.length > 2 && !WEAK.includes(w))]).filter((w, i, a) => w && a.indexOf(w) === i);
+  // typed a narrower word (tax, nursing): titles with that word come first, the wider job type second
+  const exactType = keyed && keys.some(k => k.toLowerCase() === core || k.toLowerCase().startsWith(core + ' ') || core.startsWith(k.toLowerCase()));
+  const ownRe = own.map(w => wordRe(w.replace(/s$/, w.length > 4 ? '' : 's')));
+  let lead = [], terms = [], cats = [];
+  for (const k of keys) { const [tt, cc = []] = FIELDS[k]; lead.push(tt[0]); terms.push(...(related ? tt.slice(0, 3) : tt)); if (!related) cats.push(...cc); }
+  if (!keys.length) terms = own;
+  const leadRe = [...new Set(lead)].map(wordRe), termRe = [...new Set(terms)].map(wordRe);
+  const notRe = keys.map(k => NOT_FIELD[k]).filter(Boolean);
+  const hit = (title, x) => typeof x === 'string' ? title.includes(x) : x.test(title);
+  const f = r => {
     const title = r[1].toLowerCase();
-    const hit = x => typeof x === 'string' ? title.includes(x) : x.test(title);
-    if (hit(lead)) return 3;
-    if (res.some(hit)) return 2;
-    if (cats.includes(r[3])) return 1;
-    const maj = r[8] && r[8].maj;
-    return maj && majors.length && maj.some(m => majors.some(x => key ? m === x : m.includes(x))) ? 1 : 0;
+    if (ownRe.some(x => hit(title, x))) return 3;
+    if (notRe.some(x => x.test(title))) return 0;
+    if (exactType && leadRe.some(x => hit(title, x))) return 3;
+    if (termRe.some(x => hit(title, x))) return 2;
+    return cats.includes(r[3]) ? 1 : 0;
   };
+  f.note = related ? `Few roles are named after ${core}, so this also shows close fits: ${related.join(', ')}.` : '';
+  return f;
 }
 
 /* ---------- results ---------- */
+const MODE_NAME = {h: 'hybrid', r: 'remote', o: 'on site', hr: 'hybrid or remote'};
+const modeOf = r => (r[8] && r[8].m) || (r[2].some(isRemoteLoc) ? 'r' : '');
 function filtered(){
   const q = $('#q').value.trim().toLowerCase(); const off = S.profile.off || []; const onlyElig = $('#elig').checked;
-  const fm = fieldMatcher(S.profile.field); const mode = S.profile.mode || 'any';
-  const modeOk = r => { const m = r[8] && r[8].m; return mode === 'any' || (mode === 'hr' ? m === 'h' || m === 'r' : m === mode); };
-  let out = S.rows.filter(r => !off.includes(r[3]) && modeOk(r) && placeOk(r[2]) && (!fm || fm(r)) && (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)));
-  const abroad = S.profile.usonly !== false ? out.filter(r => !r[2].some(isUS)).length : 0;
-  if (S.profile.usonly !== false) out = out.filter(r => r[2].some(isUS));
-  out = out.map(r => ({r, why: eligibility(r), s: score(r), near: placeOk(r[2], true) ? 1 : 0, fit: fm ? fm(r) : 0}));
-  const hid = {cit: 0, visa: 0, year: 0, grad: 0, abroad};
-  for (const x of out) for (const w of x.why) {
-    if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
+  const fm = fieldMatcher(S.profile.field); const mode = S.profile.mode || 'any'; const P = place();
+  S.fieldNote = fm ? fm.note : '';
+  const modeHit = r => { const m = modeOf(r); return !!m && (mode === 'hr' ? m === 'h' || m === 'r' : m === mode); };
+  // remote only is strict; for hybrid and on site, postings that don't say stay in the list below the ones that do
+  const modeOk = r => mode === 'any' || modeHit(r) || (mode !== 'r' && !modeOf(r));
+  const fit = new Map();
+  let base = S.rows.filter(r => {
+    if (off.includes(r[3]) || (q && !(r[0] + ' ' + r[1]).toLowerCase().includes(q))) return false;
+    if (fm) { const v = fm(r); if (!v) return false; fit.set(r, v); }
+    return true;
+  });
+  const abroad = S.profile.usonly !== false ? base.filter(r => !r[2].some(isUS)).length : 0;
+  if (S.profile.usonly !== false) base = base.filter(r => r[2].some(isUS));
+  const otherStyle = base.filter(r => !modeOk(r)); base = base.filter(modeOk);
+  const wrap = (r, far) => ({r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0});
+  let local = base.filter(r => placeOk(r)).map(r => wrap(r, false));
+  const hid = {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
+  for (const x of local) for (const w of x.why) {
+    if (/green card/i.test(w)) hid.pers++; else if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
   }
-  S.hidden = onlyElig ? hid : {cit: 0, visa: 0, year: 0, grad: 0, abroad};
-  if (onlyElig) out = out.filter(x => !x.why.length);
+  S.hidden = onlyElig ? hid : {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
+  if (onlyElig) local = local.filter(x => !x.why.length);
   const sort = $('#sort').value;
-  out.sort((a,b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
+  const cmp = (a, b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'chance' ? ((S.rank[appId(b.r[5])]?.chance ?? -1) - (S.rank[appId(a.r[5])]?.chance ?? -1)) || ((b.s ?? 0) - (a.s ?? 0)) :
-    (b.fit - a.fit) || ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]));
-  return out;
+    (b.fit - a.fit) || (b.mk - a.mk) || (b.pr - a.pr) || ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]);
+  local.sort(cmp);
+  // few roles nearby: also show the same kind of job in other places, nearest first
+  let far = [];
+  if (P.kind !== 'any' && local.length < 15) {
+    far = base.filter(r => !placeOk(r)).map(r => wrap(r, true)).filter(x => !onlyElig || !x.why.length);
+    far.sort((a, b) => (b.fit - a.fit) || (b.pr - a.pr) || cmp(a, b)); far = far.slice(0, 80);
+  }
+  // still almost nothing with that work style: show the closest roles with another work style, nearest first
+  S.relaxed = false;
+  if (mode !== 'any' && local.length + far.length < 8) {
+    const more = otherStyle.map(r => wrap(r, true)).filter(x => !onlyElig || !x.why.length);
+    more.sort((a, b) => (b.fit - a.fit) || (b.near - a.near) || (b.pr - a.pr) || cmp(a, b));
+    if (more.length) { S.relaxed = true; far = far.concat(more.slice(0, 40)); }
+  }
+  S.localCount = local.length; S.farCount = far.length; S.modeCount = local.filter(x => x.mk).length;
+  return local.concat(far);
 }
 /* ---------- Claude: built in on claude.ai, or the visitor's own key elsewhere ---------- */
 const IN_CLAUDE = !!(window.claude && claude.use);
@@ -524,12 +699,14 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- cards ---------- */
-function card({r, why, s}, i){
+function card(x, i){
+  const {r, why, s} = x;
   const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
   const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`];
   const wm = r[8] && r[8].m; if (wm) tags.push(`<span class="tag info">${{h:'Hybrid', r:'Remote', o:'On site'}[wm]}</span>`);
   if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
   if (!why.length && flags.includes('c')) tags.push('<span class="tag info">US citizens only</span>');
+  else if (!why.length && flags.includes('p')) tags.push('<span class="tag info">Citizens and green card holders</span>');
   else if (!why.length && flags.includes('n')) tags.push('<span class="tag info">No visa sponsorship</span>');
   for (const w of why) tags.push(`<span class="tag bad">${esc(w)}</span>`);
   const rk = S.rank[id];
@@ -538,7 +715,7 @@ function card({r, why, s}, i){
   const sc = why.length ? `<b>0</b><small>Not eligible</small>` : s == null ? `<small>Add your resume for a score</small>` :
     `<b>${s}</b><div class="meter"><i style="width:${s}%"></i></div><small>${label(s)}</small>`;
   const a = S.asks[id];
-  return `<article class="card" data-i="${i}" data-id="${id}">
+  return `<article class="card" data-i="${i}" data-id="${id}"${x.far ? ' data-far="1"' : ''}>
     <div><div class="co">${esc(co)}</div><div class="role">${esc(role)}</div>
     <div class="loc">${esc(where)}${ageText(r[7]) ? ' · ' + ageText(r[7]) : ''}</div><div class="tags">${tags.join('')}</div></div>
     <div class="score">${sc}</div>
@@ -584,7 +761,7 @@ function context(x){
   return `Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
-Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : ''}Posting: ${url}
+Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : flags.includes('p') ? 'US citizens and green card holders only (export control). ' : ''}${flags.includes('n') ? 'No visa sponsorship. ' : ''}Posting: ${url}
 Job description: ${a.jd ? '"""' + a.jd.slice(0, 12000) + '"""' : 'not provided. Work from the title, company and category, and say so.'}`;
 }
 let CUR = [];
@@ -594,11 +771,19 @@ function render(){
   const fl = (p.field || '').trim(); const what = fl ? `${fl.length <= 3 ? fl.toUpperCase() : fl.charAt(0).toUpperCase() + fl.slice(1)} internships` : 'Open internships';
   $('#headline').textContent = m ? `${what} near ${m}` : fl ? `${what}, Summer 2027` : 'Open Summer 2027 internships';
   const H = S.hidden || {}; const parts = [];
-  if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
+  if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.pers) parts.push(`${H.pers} for citizens and green card holders only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
   if (H.year) parts.push(`${H.year} for other graduation years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
-  $('#count').textContent = `${CUR.length} role${CUR.length === 1 ? '' : 's'}` + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
+  const P = place(); const n = S.localCount || 0; const plural = k => k === 1 ? '' : 's';
+  let head = P.kind === 'any' ? `${n} role${plural(n)}` : `${n} role${plural(n)} near ${P.label}`;
+  if (S.farCount) head += `, plus ${S.farCount} in other places`;
+  if ((p.mode || 'any') !== 'any' && n) head += ` (${S.modeCount} say ${MODE_NAME[p.mode]}${S.modeCount < n && p.mode !== 'r' ? ', the rest don\'t say' : ''})`;
+  $('#count').textContent = head + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
+  $('#fnote').textContent = S.fieldNote || ''; $('#fnote').classList.toggle('hide', !S.fieldNote);
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
-  $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map(card).join('') :
+  const kind = esc(fl ? what.toLowerCase() : 'internships'), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
+  const where = P.kind === 'any' ? '' : ` near ${esc(P.label)}`;
+  const farHead = `<h3 class="farhead">${n ? `More ${kind} in other places${S.relaxed ? ' or with another work style' : ''}` : `No ${kind}${styled}${where} right now. These are the closest matches`}, nearest first</h3>`;
+  $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map((x, i) => (x.far && (i === 0 || !CUR[i - 1].far) ? farHead : '') + card(x, i)).join('') :
     `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }

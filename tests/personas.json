@@ -1,0 +1,1613 @@
+[
+ {
+  "id": 1,
+  "job": "software engineering intern",
+  "city": "Atlanta, GA",
+  "radius": "metro",
+  "near": "atlanta|alpharetta|marietta|duluth|norcross|sandy springs|peachtree|kennesaw|roswell|dunwoody|smyrna|johns creek|lawrenceville|decatur|cumming|buford|suwanee|college park|\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "software|developer|\\bswe\\b|engineer.*(platform|backend|front|full|web|mobile|app)|programm",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 2,
+  "job": "software engineer",
+  "city": "atlanta",
+  "radius": "metro",
+  "near": "atlanta|alpharetta|marietta|duluth|norcross|sandy springs|peachtree|kennesaw|roswell|dunwoody|smyrna|johns creek|lawrenceville|decatur|cumming|\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "software|developer|\\bswe\\b|programm",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 3,
+  "job": "swe",
+  "city": "NYC",
+  "radius": "metro",
+  "near": "new york|nyc|brooklyn|manhattan|jersey city|hoboken|\\bny\\b|\\bnj\\b",
+  "state": "NY",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "software|developer|\\bswe\\b",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 4,
+  "job": "backend",
+  "city": "New York",
+  "radius": "metro",
+  "near": "new york|nyc|brooklyn|manhattan|jersey city|hoboken|\\bny\\b|\\bnj\\b",
+  "state": "NY",
+  "standing": "so",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "back ?end|platform|api|infrastructure|distributed|server|software",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 5,
+  "job": "frontend developer",
+  "city": "new york city",
+  "radius": "metro",
+  "near": "new york|nyc|brooklyn|manhattan|jersey city|hoboken|\\bny\\b|\\bnj\\b",
+  "state": "NY",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "r",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "front ?end|web|ui|react|javascript|software",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 6,
+  "job": "full stack",
+  "city": "Chicago",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "full ?stack|web|software",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 7,
+  "job": "mobile app developer",
+  "city": "Chicago, IL",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "sr",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "mobile|ios|android|app",
+  "cats": [
+   "swe"
+  ]
+ },
+ {
+  "id": 8,
+  "job": "machine learning",
+  "city": "Dallas",
+  "radius": "metro",
+  "near": "dallas|plano|irving|frisco|richardson|fort worth|addison|\\btx\\b|texas",
+  "state": "TX",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "machine learning|\\bml\\b|\\bai\\b|deep learning|vision|nlp|llm|genai|artificial",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 9,
+  "job": "AI intern",
+  "city": "Houston TX",
+  "radius": "metro",
+  "near": "houston|woodlands|sugar land|katy|\\btx\\b|texas",
+  "state": "TX",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Data Science and Statistics student. Python, pandas, numpy, SQL, Tableau, Power BI, scikit learn, machine learning, regression, data analysis, Jupyter.",
+  "want": "\\bai\\b|machine learning|\\bml\\b|artificial|llm|genai|agent",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 10,
+  "job": "data science",
+  "city": "Austin",
+  "radius": "metro",
+  "near": "austin|round rock|\\btx\\b|texas",
+  "state": "TX",
+  "standing": "phd",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "data scien|data|analytic|statistic|machine learning",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 11,
+  "job": "data analyst",
+  "city": "Seattle",
+  "radius": "metro",
+  "near": "seattle|redmond|bellevue|kirkland|bothell|everett|\\bwa\\b|washington$",
+  "state": "WA",
+  "standing": "sr",
+  "auth": "pr",
+  "mode": "o",
+  "resume": "Data Science and Statistics student. Python, pandas, numpy, SQL, Tableau, Power BI, scikit learn, machine learning, regression, data analysis, Jupyter.",
+  "want": "analy|data|business intelligence|\\bbi\\b|reporting|insight",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 12,
+  "job": "data analytics",
+  "city": "San Francisco",
+  "radius": "metro",
+  "near": "san francisco|\\bsf\\b|mountain view|palo alto|sunnyvale|san jose|menlo park|santa clara|redwood|oakland|cupertino|san mateo|fremont|berkeley|milpitas|\\bca\\b|california",
+  "state": "CA",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "o",
+  "resume": "Data Science and Statistics student. Python, pandas, numpy, SQL, Tableau, Power BI, scikit learn, machine learning, regression, data analysis, Jupyter.",
+  "want": "analy|data|business intelligence|\\bbi\\b|reporting|insight",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 13,
+  "job": "data engineering",
+  "city": "Bay Area",
+  "radius": "metro",
+  "near": "san francisco|\\bsf\\b|mountain view|palo alto|sunnyvale|san jose|menlo park|santa clara|redwood|oakland|cupertino|san mateo|fremont|berkeley|milpitas|\\bca\\b|california",
+  "state": "CA",
+  "standing": "phd",
+  "auth": "visa",
+  "mode": "hr",
+  "resume": "Data Science and Statistics student. Python, pandas, numpy, SQL, Tableau, Power BI, scikit learn, machine learning, regression, data analysis, Jupyter.",
+  "want": "data engineer|data platform|pipeline|etl|data",
+  "cats": [
+   "data"
+  ]
+ },
+ {
+  "id": 14,
+  "job": "cybersecurity",
+  "city": "Los Angeles",
+  "radius": "metro",
+  "near": "los angeles|\\bla\\b|santa monica|irvine|el segundo|pasadena|culver|torrance|long beach|\\bca\\b|california",
+  "state": "CA",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Information Systems student. Networking, Linux, Windows, Active Directory, help desk, CompTIA Security+, firewall, troubleshooting, Splunk, Wireshark.",
+  "want": "secur|cyber|threat|vulnerab|soc\\b|identity",
+  "cats": [
+   "it"
+  ]
+ },
+ {
+  "id": 15,
+  "job": "cyber security analyst",
+  "city": "Boston",
+  "radius": "metro",
+  "near": "boston|cambridge|waltham|somerville|burlington|lexington|woburn|\\bma\\b|massachusetts",
+  "state": "MA",
+  "standing": "phd",
+  "auth": "cit",
+  "mode": "r",
+  "resume": "Information Systems student. Networking, Linux, Windows, Active Directory, help desk, CompTIA Security+, firewall, troubleshooting, Splunk, Wireshark.",
+  "want": "secur|cyber|threat|vulnerab|soc\\b",
+  "cats": [
+   "it"
+  ]
+ },
+ {
+  "id": 16,
+  "job": "IT intern",
+  "city": "Washington DC",
+  "radius": "metro",
+  "near": "washington, dc|\\bdc\\b|arlington|mclean|reston|tysons|bethesda|herndon|alexandria|chantilly|\\bva\\b|\\bmd\\b|virginia|maryland|district of columbia",
+  "state": "DC",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Information Systems student. Networking, Linux, Windows, Active Directory, help desk, CompTIA Security+, firewall, troubleshooting, Splunk, Wireshark.",
+  "want": "\\bit\\b|information technology|help ?desk|support|network|systems|infrastructure",
+  "cats": [
+   "it"
+  ]
+ },
+ {
+  "id": 17,
+  "job": "information systems",
+  "city": "DC",
+  "radius": "metro",
+  "near": "washington, dc|\\bdc\\b|arlington|mclean|reston|tysons|bethesda|herndon|alexandria|chantilly|\\bva\\b|\\bmd\\b|virginia|maryland|district of columbia",
+  "state": "DC",
+  "standing": "fr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Information Systems student. Networking, Linux, Windows, Active Directory, help desk, CompTIA Security+, firewall, troubleshooting, Splunk, Wireshark.",
+  "want": "\\bit\\b|information (technology|systems)|help ?desk|support|network|systems|erp|sap",
+  "cats": [
+   "it"
+  ]
+ },
+ {
+  "id": 18,
+  "job": "cloud",
+  "city": "Denver",
+  "radius": "metro",
+  "near": "denver|boulder|westminster|centennial|broomfield|golden|\\bco\\b|colorado",
+  "state": "CO",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "r",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "cloud|devops|sre|reliability|infrastructure|platform",
+  "cats": [
+   "swe",
+   "it"
+  ]
+ },
+ {
+  "id": 19,
+  "job": "devops",
+  "city": "Phoenix",
+  "radius": "metro",
+  "near": "phoenix|tempe|scottsdale|chandler|mesa|\\baz\\b|arizona",
+  "state": "AZ",
+  "standing": "sr",
+  "auth": "visa",
+  "mode": "h",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "devops|sre|reliability|cloud|infrastructure|platform",
+  "cats": [
+   "swe",
+   "it"
+  ]
+ },
+ {
+  "id": 20,
+  "job": "product manager intern",
+  "city": "Miami",
+  "radius": "metro",
+  "near": "miami|fort lauderdale|boca|doral|\\bfl\\b|florida",
+  "state": "FL",
+  "standing": "sr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "product|program manag|project manag",
+  "cats": [
+   "pm"
+  ]
+ },
+ {
+  "id": 21,
+  "job": "product management",
+  "city": "Charlotte",
+  "radius": "metro",
+  "near": "charlotte|\\bnc\\b|north carolina",
+  "state": "NC",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "o",
+  "resume": "Business and CS student. Product roadmap, user research, Figma, agile, scrum, Jira, market research, analytics, A/B testing, launched features for customers.",
+  "want": "product|program manag|project manag",
+  "cats": [
+   "pm"
+  ]
+ },
+ {
+  "id": 22,
+  "job": "ux design",
+  "city": "Raleigh",
+  "radius": "metro",
+  "near": "raleigh|durham|cary|chapel hill|morrisville|research triangle|\\bnc\\b|north carolina",
+  "state": "NC",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "r",
+  "resume": "Graphic Design student. Adobe Photoshop, Illustrator, Figma, Canva, brand identity, visual design, user experience, user research, portfolio.",
+  "want": "\\bux\\b|\\bui\\b|design|user (experience|research)",
+  "cats": [
+   "pm"
+  ]
+ },
+ {
+  "id": 23,
+  "job": "graphic design",
+  "city": "Detroit",
+  "radius": "metro",
+  "near": "detroit|dearborn|ann arbor|troy|auburn hills|\\bmi\\b|michigan",
+  "state": "MI",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "graphic|design|creative|visual|brand|art",
+  "cats": [
+   "pm",
+   "mkt"
+  ]
+ },
+ {
+  "id": 24,
+  "job": "game development",
+  "city": "Minneapolis",
+  "radius": "metro",
+  "near": "minneapolis|st\\.? paul|saint paul|eden prairie|bloomington|\\bmn\\b|minnesota",
+  "state": "MN",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "hr",
+  "resume": "Computer Science student. Python, Java, JavaScript, React, Node, SQL, Git, REST APIs, Docker, AWS. Built a full stack web app and a mobile app.",
+  "want": "game|gaming|unity|unreal|graphics",
+  "cats": []
+ },
+ {
+  "id": 25,
+  "job": "robotics",
+  "city": "Columbus, OH",
+  "radius": "metro",
+  "near": "columbus|dublin|\\boh\\b|ohio",
+  "state": "OH",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "robot|autonom|controls|mechatronic",
+  "cats": []
+ },
+ {
+  "id": 26,
+  "job": "embedded systems",
+  "city": "Pittsburgh",
+  "radius": "metro",
+  "near": "pittsburgh|\\bpa\\b|pennsylvania",
+  "state": "PA",
+  "standing": "sr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Computer Engineering student. Verilog, VHDL, FPGA, circuit design, PCB, embedded C, microcontroller, Arduino, MATLAB, digital design, firmware.",
+  "want": "embedded|firmware|microcontroller",
+  "cats": [
+   "hw"
+  ]
+ },
+ {
+  "id": 27,
+  "job": "hardware engineering",
+  "city": "Nashville",
+  "radius": "metro",
+  "near": "nashville|franklin|brentwood|\\btn\\b|tennessee",
+  "state": "TN",
+  "standing": "phd",
+  "auth": "pr",
+  "mode": "r",
+  "resume": "",
+  "want": "hardware|asic|fpga|chip|silicon|circuit|semiconductor|electrical|pcb",
+  "cats": [
+   "hw"
+  ]
+ },
+ {
+  "id": 28,
+  "job": "electrical engineering",
+  "city": "Salt Lake City",
+  "radius": "metro",
+  "near": "salt lake|lehi|provo|draper|\\but\\b|utah",
+  "state": "UT",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "electric|power|controls|electronic|circuit|hardware",
+  "cats": [
+   "hw",
+   "eng"
+  ]
+ },
+ {
+  "id": 29,
+  "job": "computer engineering",
+  "city": "Portland, OR",
+  "radius": "metro",
+  "near": "portland|beaverton|hillsboro|\\bor\\b|oregon",
+  "state": "OR",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Computer Engineering student. Verilog, VHDL, FPGA, circuit design, PCB, embedded C, microcontroller, Arduino, MATLAB, digital design, firmware.",
+  "want": "computer engineer|hardware|embedded|firmware|fpga|asic|software",
+  "cats": [
+   "hw",
+   "swe"
+  ]
+ },
+ {
+  "id": 30,
+  "job": "mechanical engineering intern",
+  "city": "Philadelphia",
+  "radius": "metro",
+  "near": "philadelphia|king of prussia|malvern|\\bpa\\b|pennsylvania|\\bnj\\b",
+  "state": "PA",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Mechanical Engineering student. SolidWorks, AutoCAD, MATLAB, ANSYS, FEA, GD&T, 3D printing, prototyping, thermodynamics, manufacturing, lean, Excel.",
+  "want": "mechanic|manufactur|thermal|design engineer|hvac",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 31,
+  "job": "mechanical",
+  "city": "San Diego",
+  "radius": "metro",
+  "near": "san diego|carlsbad|\\bca\\b|california",
+  "state": "CA",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "hr",
+  "resume": "Mechanical Engineering student. SolidWorks, AutoCAD, MATLAB, ANSYS, FEA, GD&T, 3D printing, prototyping, thermodynamics, manufacturing, lean, Excel.",
+  "want": "mechanic|manufactur|thermal|hvac",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 32,
+  "job": "civil engineering",
+  "city": "Orlando",
+  "radius": "metro",
+  "near": "orlando|\\bfl\\b|florida",
+  "state": "FL",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "civil|structur|construct|transportation|geotech|water|land",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 33,
+  "job": "structural engineering",
+  "city": "St. Louis",
+  "radius": "metro",
+  "near": "st\\.? louis|saint louis|\\bmo\\b|missouri",
+  "state": "MO",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Civil Engineering student. AutoCAD, Civil 3D, Revit, structural analysis, surveying, construction, Excel, MATLAB, transportation, water resources.",
+  "want": "structur|civil|bridge|building",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 34,
+  "job": "chemical engineering",
+  "city": "Indianapolis",
+  "radius": "metro",
+  "near": "indianapolis|carmel|\\bin\\b|indiana",
+  "state": "IN",
+  "standing": "fr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "chemical|process engineer|process|chemistry",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 35,
+  "job": "aerospace engineering",
+  "city": "Cincinnati",
+  "radius": "metro",
+  "near": "cincinnati|\\boh\\b|ohio|\\bky\\b",
+  "state": "OH",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "hr",
+  "resume": "",
+  "want": "aero|aircraft|propulsion|flight|space|avionic",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 36,
+  "job": "industrial engineering",
+  "city": "Athens, GA",
+  "radius": "state",
+  "near": "\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "o",
+  "resume": "",
+  "want": "industrial|manufactur|quality|lean|continuous improvement|operations|process",
+  "cats": [
+   "eng",
+   "biz"
+  ]
+ },
+ {
+  "id": 37,
+  "job": "manufacturing engineer",
+  "city": "State College, PA",
+  "radius": "state",
+  "near": "\\bpa\\b|pennsylvania",
+  "state": "PA",
+  "standing": "phd",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "",
+  "want": "manufactur|production|process|industrial",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 38,
+  "job": "biomedical engineering",
+  "city": "Georgia",
+  "radius": "state",
+  "near": "\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "phd",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "",
+  "want": "biomedical|medical device|bio|clinical|r&d",
+  "cats": [
+   "eng",
+   "sci"
+  ]
+ },
+ {
+  "id": 39,
+  "job": "environmental engineering",
+  "city": "Texas",
+  "radius": "state",
+  "near": "\\btx\\b|texas",
+  "state": "TX",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "r",
+  "resume": "Civil Engineering student. AutoCAD, Civil 3D, Revit, structural analysis, surveying, construction, Excel, MATLAB, transportation, water resources.",
+  "want": "environment|water|sustainab|ehs|wastewater",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 40,
+  "job": "quality engineering",
+  "city": "California",
+  "radius": "state",
+  "near": "\\bca\\b|california",
+  "state": "CA",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Mechanical Engineering student. SolidWorks, AutoCAD, MATLAB, ANSYS, FEA, GD&T, 3D printing, prototyping, thermodynamics, manufacturing, lean, Excel.",
+  "want": "quality|reliability|test|verification",
+  "cats": [
+   "eng"
+  ]
+ },
+ {
+  "id": 41,
+  "job": "finance intern",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "hr",
+  "resume": "",
+  "want": "financ|fp&a|treasury|investment|banking|capital|accounting|credit|wealth|equity",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 42,
+  "job": "finance",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Finance student. Excel, financial modeling, valuation, DCF, Bloomberg, financial analysis, investment club, equity research, PowerPoint, VBA, forecasting.",
+  "want": "financ|fp&a|treasury|investment|banking|capital|credit|wealth|equity|fund",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 43,
+  "job": "investment banking",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "ms",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Finance student. Excel, financial modeling, valuation, DCF, Bloomberg, financial analysis, investment club, equity research, PowerPoint, VBA, forecasting.",
+  "want": "investment bank|banking|capital markets|m&a|mergers|summer analyst|leveraged",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 44,
+  "job": "financial analyst",
+  "city": "Phoenix",
+  "radius": "metro",
+  "near": "phoenix|tempe|scottsdale|chandler|mesa|\\baz\\b|arizona",
+  "state": "AZ",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "Finance student. Excel, financial modeling, valuation, DCF, Bloomberg, financial analysis, investment club, equity research, PowerPoint, VBA, forecasting.",
+  "want": "financ|fp&a|analyst",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 45,
+  "job": "accounting",
+  "city": "Washington DC",
+  "radius": "metro",
+  "near": "washington, dc|\\bdc\\b|arlington|mclean|reston|tysons|bethesda|herndon|alexandria|chantilly|\\bva\\b|\\bmd\\b|virginia|maryland|district of columbia",
+  "state": "DC",
+  "standing": "so",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Accounting student. Excel, QuickBooks, GAAP, audit, tax, accounting, budget, reconciliation, financial statements, PowerPoint.",
+  "want": "account|audit|tax|assurance|controller|payable|receivable",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 46,
+  "job": "accounting intern",
+  "city": "San Diego",
+  "radius": "metro",
+  "near": "san diego|carlsbad|\\bca\\b|california",
+  "state": "CA",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Accounting student. Excel, QuickBooks, GAAP, audit, tax, accounting, budget, reconciliation, financial statements, PowerPoint.",
+  "want": "account|audit|tax|assurance|controller",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 47,
+  "job": "audit",
+  "city": "Columbus, OH",
+  "radius": "metro",
+  "near": "columbus|dublin|\\boh\\b|ohio",
+  "state": "OH",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "r",
+  "resume": "",
+  "want": "audit|assurance|account|internal control",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 48,
+  "job": "tax",
+  "city": "Philadelphia",
+  "radius": "metro",
+  "near": "philadelphia|king of prussia|malvern|\\bpa\\b|pennsylvania|\\bnj\\b",
+  "state": "PA",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "Accounting student. Excel, QuickBooks, GAAP, audit, tax, accounting, budget, reconciliation, financial statements, PowerPoint.",
+  "want": "\\btax",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 49,
+  "job": "actuarial",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "o",
+  "resume": "",
+  "want": "actuar|insurance|underwrit|risk",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 50,
+  "job": "wealth management",
+  "city": "Indianapolis",
+  "radius": "metro",
+  "near": "indianapolis|carmel|\\bin\\b|indiana",
+  "state": "IN",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Finance student. Excel, financial modeling, valuation, DCF, Bloomberg, financial analysis, investment club, equity research, PowerPoint, VBA, forecasting.",
+  "want": "wealth|asset management|investment|financial advis|private client|portfolio",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 51,
+  "job": "private equity",
+  "city": "Philadelphia",
+  "radius": "metro",
+  "near": "philadelphia|king of prussia|malvern|\\bpa\\b|pennsylvania|\\bnj\\b",
+  "state": "PA",
+  "standing": "fr",
+  "auth": "cit",
+  "mode": "hr",
+  "resume": "",
+  "want": "private equity|investment|capital|fund|venture",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 52,
+  "job": "risk management",
+  "city": "State College, PA",
+  "radius": "state",
+  "near": "\\bpa\\b|pennsylvania",
+  "state": "PA",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "risk|compliance|credit|insurance",
+  "cats": [
+   "fin"
+  ]
+ },
+ {
+  "id": 53,
+  "job": "quant",
+  "city": "Columbus, OH",
+  "radius": "metro",
+  "near": "columbus|dublin|\\boh\\b|ohio",
+  "state": "OH",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "o",
+  "resume": "Math and CS student. Probability, statistics, stochastic calculus, linear algebra, Python, C++, trading competition, options, backtesting, econometrics.",
+  "want": "quant|trading|trader|research",
+  "cats": [
+   "quant"
+  ]
+ },
+ {
+  "id": 54,
+  "job": "trading",
+  "city": "Chicago",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "hr",
+  "resume": "Math and CS student. Probability, statistics, stochastic calculus, linear algebra, Python, C++, trading competition, options, backtesting, econometrics.",
+  "want": "trad|quant|markets",
+  "cats": [
+   "quant",
+   "fin"
+  ]
+ },
+ {
+  "id": 55,
+  "job": "economics",
+  "city": "Texas",
+  "radius": "state",
+  "near": "\\btx\\b|texas",
+  "state": "TX",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "hr",
+  "resume": "",
+  "want": "econom|policy|research|analyst",
+  "cats": [
+   "fin",
+   "biz"
+  ]
+ },
+ {
+  "id": 56,
+  "job": "marketing intern",
+  "city": "Phoenix",
+  "radius": "metro",
+  "near": "phoenix|tempe|scottsdale|chandler|mesa|\\baz\\b|arizona",
+  "state": "AZ",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "market|brand|social media|content|communication|advertis|digital|growth",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 57,
+  "job": "marketing",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "fr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "market|brand|social media|content|communication|advertis|growth",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 58,
+  "job": "digital marketing",
+  "city": "Seattle",
+  "radius": "metro",
+  "near": "seattle|redmond|bellevue|kirkland|bothell|everett|\\bwa\\b|washington$",
+  "state": "WA",
+  "standing": "phd",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Marketing student. Social media, content creation, SEO, Google Analytics, Canva, Adobe, copywriting, brand campaigns, HubSpot, email marketing, market research, Instagram, TikTok.",
+  "want": "market|digital|social|content|seo|growth|advertis",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 59,
+  "job": "social media",
+  "city": "Austin",
+  "radius": "metro",
+  "near": "austin|round rock|\\btx\\b|texas",
+  "state": "TX",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Marketing student. Social media, content creation, SEO, Google Analytics, Canva, Adobe, copywriting, brand campaigns, HubSpot, email marketing, market research, Instagram, TikTok.",
+  "want": "social|media|content|market|communication",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 60,
+  "job": "brand management",
+  "city": "Minneapolis",
+  "radius": "metro",
+  "near": "minneapolis|st\\.? paul|saint paul|eden prairie|bloomington|\\bmn\\b|minnesota",
+  "state": "MN",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "",
+  "want": "brand|market",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 61,
+  "job": "communications",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "ms",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Communications student. Writing, public relations, media relations, social media, content, editing, journalism, Canva, presentation.",
+  "want": "communication|public relations|\\bpr\\b|media|content|writ|editor|market",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 62,
+  "job": "public relations",
+  "city": "DC",
+  "radius": "metro",
+  "near": "washington, dc|\\bdc\\b|arlington|mclean|reston|tysons|bethesda|herndon|alexandria|chantilly|\\bva\\b|\\bmd\\b|virginia|maryland|district of columbia",
+  "state": "DC",
+  "standing": "ms",
+  "auth": "visa",
+  "mode": "h",
+  "resume": "Communications student. Writing, public relations, media relations, social media, content, editing, journalism, Canva, presentation.",
+  "want": "public relations|\\bpr\\b|communication|media",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 63,
+  "job": "journalism",
+  "city": "Seattle",
+  "radius": "metro",
+  "near": "seattle|redmond|bellevue|kirkland|bothell|everett|\\bwa\\b|washington$",
+  "state": "WA",
+  "standing": "sr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "journal|writ|editor|news|media|content|communication",
+  "cats": [
+   "mkt"
+  ]
+ },
+ {
+  "id": 64,
+  "job": "sales",
+  "city": "Philadelphia",
+  "radius": "metro",
+  "near": "philadelphia|king of prussia|malvern|\\bpa\\b|pennsylvania|\\bnj\\b",
+  "state": "PA",
+  "standing": "sr",
+  "auth": "pr",
+  "mode": "h",
+  "resume": "Business student. Sales, CRM, Salesforce, customer service, negotiation, cold calling, lead generation, retail, presentation, business development.",
+  "want": "sales|business development|account (executive|manag)|partnership|customer success",
+  "cats": [
+   "sales"
+  ]
+ },
+ {
+  "id": 65,
+  "job": "sales intern",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "o",
+  "resume": "Business student. Sales, CRM, Salesforce, customer service, negotiation, cold calling, lead generation, retail, presentation, business development.",
+  "want": "sales|business development|account (executive|manag)",
+  "cats": [
+   "sales"
+  ]
+ },
+ {
+  "id": 66,
+  "job": "business development",
+  "city": "Chicago",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "fr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Business student. Sales, CRM, Salesforce, customer service, negotiation, cold calling, lead generation, retail, presentation, business development.",
+  "want": "business development|sales|partnership|growth|strategy",
+  "cats": [
+   "sales",
+   "biz"
+  ]
+ },
+ {
+  "id": 67,
+  "job": "consulting",
+  "city": "Portland, OR",
+  "radius": "metro",
+  "near": "portland|beaverton|hillsboro|\\bor\\b|oregon",
+  "state": "OR",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Business Administration student. Excel, PowerPoint, project management, operations, process improvement, data analysis, strategy, supply chain, consulting club, Tableau.",
+  "want": "consult|strategy|advisory",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 68,
+  "job": "management consulting",
+  "city": "San Diego",
+  "radius": "metro",
+  "near": "san diego|carlsbad|\\bca\\b|california",
+  "state": "CA",
+  "standing": "fr",
+  "auth": "cit",
+  "mode": "r",
+  "resume": "",
+  "want": "consult|strategy|advisory",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 69,
+  "job": "business analyst",
+  "city": "Miami",
+  "radius": "metro",
+  "near": "miami|fort lauderdale|boca|doral|\\bfl\\b|florida",
+  "state": "FL",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Business Administration student. Excel, PowerPoint, project management, operations, process improvement, data analysis, strategy, supply chain, consulting club, Tableau.",
+  "want": "business analy|analyst|business|operations|strategy",
+  "cats": [
+   "biz",
+   "data"
+  ]
+ },
+ {
+  "id": 70,
+  "job": "operations",
+  "city": "Columbus, OH",
+  "radius": "metro",
+  "near": "columbus|dublin|\\boh\\b|ohio",
+  "state": "OH",
+  "standing": "so",
+  "auth": "pr",
+  "mode": "r",
+  "resume": "Business Administration student. Excel, PowerPoint, project management, operations, process improvement, data analysis, strategy, supply chain, consulting club, Tableau.",
+  "want": "operation|process|supply|logistics|business",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 71,
+  "job": "supply chain",
+  "city": "Salt Lake City",
+  "radius": "metro",
+  "near": "salt lake|lehi|provo|draper|\\but\\b|utah",
+  "state": "UT",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "hr",
+  "resume": "",
+  "want": "supply chain|logistic|procurement|purchasing|sourcing|inventory|planning|distribution",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 72,
+  "job": "logistics",
+  "city": "NYC",
+  "radius": "metro",
+  "near": "new york|nyc|brooklyn|manhattan|jersey city|hoboken|\\bny\\b|\\bnj\\b",
+  "state": "NY",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "logistic|supply chain|distribution|warehouse|transportation|procurement",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 73,
+  "job": "project management",
+  "city": "Chicago",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "o",
+  "resume": "",
+  "want": "project|program|pmo|coordinator|operations",
+  "cats": [
+   "biz",
+   "pm"
+  ]
+ },
+ {
+  "id": 74,
+  "job": "human resources",
+  "city": "Atlanta, GA",
+  "radius": "metro",
+  "near": "atlanta|alpharetta|marietta|duluth|norcross|sandy springs|peachtree|kennesaw|roswell|dunwoody|smyrna|johns creek|lawrenceville|decatur|cumming|buford|suwanee|college park|\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "phd",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "",
+  "want": "human resources|\\bhr\\b|people|talent|recruit|benefit|payroll|compensation",
+  "cats": [
+   "hr"
+  ]
+ },
+ {
+  "id": 75,
+  "job": "HR intern",
+  "city": "Chicago, IL",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "r",
+  "resume": "Human Resources student. Recruiting, onboarding, Workday, payroll, employee relations, talent sourcing, LinkedIn, training, benefits, Excel.",
+  "want": "human resources|\\bhr\\b|people|talent|recruit|benefit|payroll",
+  "cats": [
+   "hr"
+  ]
+ },
+ {
+  "id": 76,
+  "job": "recruiting",
+  "city": "Indianapolis",
+  "radius": "metro",
+  "near": "indianapolis|carmel|\\bin\\b|indiana",
+  "state": "IN",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Human Resources student. Recruiting, onboarding, Workday, payroll, employee relations, talent sourcing, LinkedIn, training, benefits, Excel.",
+  "want": "recruit|talent|human resources|\\bhr\\b",
+  "cats": [
+   "hr"
+  ]
+ },
+ {
+  "id": 77,
+  "job": "business administration",
+  "city": "Chicago, IL",
+  "radius": "metro",
+  "near": "chicago|evanston|schaumburg|naperville|oak brook|deerfield|\\bil\\b|illinois",
+  "state": "IL",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "Business Administration student. Excel, PowerPoint, project management, operations, process improvement, data analysis, strategy, supply chain, consulting club, Tableau.",
+  "want": "business|operation|strategy|management|analyst|admin",
+  "cats": [
+   "biz"
+  ]
+ },
+ {
+  "id": 78,
+  "job": "entrepreneurship",
+  "city": "Atlanta, GA",
+  "radius": "metro",
+  "near": "atlanta|alpharetta|marietta|duluth|norcross|sandy springs|peachtree|kennesaw|roswell|dunwoody|smyrna|johns creek|lawrenceville|decatur|cumming|buford|suwanee|college park|\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "ms",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "business|strategy|venture|growth|operation|startup|product",
+  "cats": [
+   "biz",
+   "pm"
+  ]
+ },
+ {
+  "id": 79,
+  "job": "biology",
+  "city": "Portland, OR",
+  "radius": "metro",
+  "near": "portland|beaverton|hillsboro|\\bor\\b|oregon",
+  "state": "OR",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "",
+  "want": "biolog|lab|research|scien|clinical|molecular|cell|genetic|pharma|bio",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 80,
+  "job": "biology research",
+  "city": "St. Louis",
+  "radius": "metro",
+  "near": "st\\.? louis|saint louis|\\bmo\\b|missouri",
+  "state": "MO",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "biolog|lab|research|scien|molecular|cell|bio",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 81,
+  "job": "chemistry",
+  "city": "Athens, GA",
+  "radius": "state",
+  "near": "\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "sr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Chemistry student. HPLC, analytical chemistry, lab research, titration, spectroscopy, organic synthesis, data analysis, assay.",
+  "want": "chemist|analytical|lab|formulation|scien",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 82,
+  "job": "lab research",
+  "city": "Indianapolis",
+  "radius": "metro",
+  "near": "indianapolis|carmel|\\bin\\b|indiana",
+  "state": "IN",
+  "standing": "ms",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "lab|research|scien|r&d",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 83,
+  "job": "pharmaceutical",
+  "city": "Pittsburgh",
+  "radius": "metro",
+  "near": "pittsburgh|\\bpa\\b|pennsylvania",
+  "state": "PA",
+  "standing": "sr",
+  "auth": "pr",
+  "mode": "h",
+  "resume": "",
+  "want": "pharma|drug|clinical|scien|regulatory|r&d",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 84,
+  "job": "nursing",
+  "city": "Columbus, OH",
+  "radius": "metro",
+  "near": "columbus|dublin|\\boh\\b|ohio",
+  "state": "OH",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Public Health student. Clinical volunteering, patient care, health research, SPSS, statistics, data analysis, community health, Excel.",
+  "want": "nurs|health|clinical|patient|medical|hospital|care",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 85,
+  "job": "public health",
+  "city": "Seattle",
+  "radius": "metro",
+  "near": "seattle|redmond|bellevue|kirkland|bothell|everett|\\bwa\\b|washington$",
+  "state": "WA",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "hr",
+  "resume": "",
+  "want": "health|epidemi|clinical|community|policy",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 86,
+  "job": "healthcare administration",
+  "city": "Los Angeles",
+  "radius": "metro",
+  "near": "los angeles|\\bla\\b|santa monica|irvine|el segundo|pasadena|culver|torrance|long beach|\\bca\\b|california",
+  "state": "CA",
+  "standing": "jr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "health|hospital|clinical|medical|patient|care|admin",
+  "cats": [
+   "sci",
+   "biz"
+  ]
+ },
+ {
+  "id": 87,
+  "job": "pre med",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "ms",
+  "auth": "visa",
+  "mode": "h",
+  "resume": "Public Health student. Clinical volunteering, patient care, health research, SPSS, statistics, data analysis, community health, Excel.",
+  "want": "clinical|medical|health|patient|research|hospital|scien",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 88,
+  "job": "psychology",
+  "city": "St. Louis",
+  "radius": "metro",
+  "near": "st\\.? louis|saint louis|\\bmo\\b|missouri",
+  "state": "MO",
+  "standing": "fr",
+  "auth": "visa",
+  "mode": "o",
+  "resume": "Student. Excel, communication, leadership, writing, customer service, teamwork, presentation.",
+  "want": "psych|behavior|research|human resources|people|user research|mental|health",
+  "cats": [
+   "sci",
+   "hr"
+  ]
+ },
+ {
+  "id": 89,
+  "job": "neuroscience",
+  "city": "Athens, GA",
+  "radius": "state",
+  "near": "\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "fr",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "neuro|brain|research|scien|lab",
+  "cats": [
+   "sci"
+  ]
+ },
+ {
+  "id": 90,
+  "job": "environmental science",
+  "city": "Georgia",
+  "radius": "state",
+  "near": "\\bga\\b|georgia",
+  "state": "GA",
+  "standing": "so",
+  "auth": "visa",
+  "mode": "any",
+  "resume": "",
+  "want": "environment|sustainab|ehs|climate|ecolog|water|energy",
+  "cats": [
+   "sci",
+   "eng"
+  ]
+ },
+ {
+  "id": 91,
+  "job": "sustainability",
+  "city": "St. Louis",
+  "radius": "metro",
+  "near": "st\\.? louis|saint louis|\\bmo\\b|missouri",
+  "state": "MO",
+  "standing": "so",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "",
+  "want": "sustainab|environment|esg|energy|climate|renewable",
+  "cats": [
+   "sci",
+   "eng",
+   "biz"
+  ]
+ },
+ {
+  "id": 92,
+  "job": "legal",
+  "city": "Denver",
+  "radius": "metro",
+  "near": "denver|boulder|westminster|centennial|broomfield|golden|\\bco\\b|colorado",
+  "state": "CO",
+  "standing": "so",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "Political Science student, pre law. Legal research, legal writing, Westlaw, policy, compliance, contracts, debate, writing.",
+  "want": "legal|law|paralegal|compliance|contract",
+  "cats": [
+   "law"
+  ]
+ },
+ {
+  "id": 93,
+  "job": "paralegal",
+  "city": "new york city",
+  "radius": "metro",
+  "near": "new york|nyc|brooklyn|manhattan|jersey city|hoboken|\\bny\\b|\\bnj\\b",
+  "state": "NY",
+  "standing": "jr",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Political Science student, pre law. Legal research, legal writing, Westlaw, policy, compliance, contracts, debate, writing.",
+  "want": "legal|law|paralegal|compliance|contract",
+  "cats": [
+   "law"
+  ]
+ },
+ {
+  "id": 94,
+  "job": "pre law",
+  "city": "Phoenix",
+  "radius": "metro",
+  "near": "phoenix|tempe|scottsdale|chandler|mesa|\\baz\\b|arizona",
+  "state": "AZ",
+  "standing": "fr",
+  "auth": "pr",
+  "mode": "hr",
+  "resume": "Political Science student, pre law. Legal research, legal writing, Westlaw, policy, compliance, contracts, debate, writing.",
+  "want": "legal|law|paralegal|compliance|policy|government",
+  "cats": [
+   "law"
+  ]
+ },
+ {
+  "id": 95,
+  "job": "public policy",
+  "city": "Pittsburgh",
+  "radius": "metro",
+  "near": "pittsburgh|\\bpa\\b|pennsylvania",
+  "state": "PA",
+  "standing": "phd",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "",
+  "want": "policy|government|public affairs|econom|regulatory",
+  "cats": [
+   "law",
+   "biz"
+  ]
+ },
+ {
+  "id": 96,
+  "job": "real estate",
+  "city": "Salt Lake City",
+  "radius": "metro",
+  "near": "salt lake|lehi|provo|draper|\\but\\b|utah",
+  "state": "UT",
+  "standing": "so",
+  "auth": "pr",
+  "mode": "any",
+  "resume": "Finance student. Excel, financial modeling, valuation, DCF, Bloomberg, financial analysis, investment club, equity research, PowerPoint, VBA, forecasting.",
+  "want": "real estate|property|leasing|asset management|development",
+  "cats": [
+   "fin",
+   "biz"
+  ]
+ },
+ {
+  "id": 97,
+  "job": "hospitality",
+  "city": "Indianapolis",
+  "radius": "metro",
+  "near": "indianapolis|carmel|\\bin\\b|indiana",
+  "state": "IN",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "h",
+  "resume": "",
+  "want": "hospitality|hotel|guest|event|food|restaurant|travel",
+  "cats": []
+ },
+ {
+  "id": 98,
+  "job": "sports management",
+  "city": "",
+  "radius": "metro",
+  "near": "",
+  "state": "",
+  "standing": "ms",
+  "auth": "cit",
+  "mode": "hr",
+  "resume": "",
+  "want": "sport|athlet|event|marketing",
+  "cats": []
+ },
+ {
+  "id": 99,
+  "job": "film",
+  "city": "San Francisco",
+  "radius": "metro",
+  "near": "san francisco|\\bsf\\b|mountain view|palo alto|sunnyvale|san jose|menlo park|santa clara|redwood|oakland|cupertino|san mateo|fremont|berkeley|milpitas|\\bca\\b|california",
+  "state": "CA",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Student. Excel, communication, leadership, writing, customer service, teamwork, presentation.",
+  "want": "film|video|media|production|content|creative",
+  "cats": []
+ },
+ {
+  "id": 100,
+  "job": "math",
+  "city": "Detroit",
+  "radius": "metro",
+  "near": "detroit|dearborn|ann arbor|troy|auburn hills|\\bmi\\b|michigan",
+  "state": "MI",
+  "standing": "jr",
+  "auth": "cit",
+  "mode": "any",
+  "resume": "Math and CS student. Probability, statistics, stochastic calculus, linear algebra, Python, C++, trading competition, options, backtesting, econometrics.",
+  "want": "math|quant|actuar|statistic|data|analy|research",
+  "cats": [
+   "quant",
+   "data"
+  ]
+ }
+]

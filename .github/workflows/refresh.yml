@@ -1,12 +1,14 @@
-name: Daily role refresh
+name: Role refresh and 100 student test
 
-# Every morning: download the latest SimplifyJobs list, drop postings whose job
-# site says they closed, and commit the new internships.json so the GitHub Pages
-# site updates. Runs on GitHub's servers, so no computer needs to be on.
+# Four times a day: download the latest role lists (SimplifyJobs for tech, coawp.com for every
+# major), read each posting (closed, citizenship, sponsorship, graduation year, work style),
+# test the page as 100 different students, and commit the new list so the site updates.
+# Runs on GitHub's servers, so no computer needs to be on. A failed test marks the run red
+# and GitHub emails the repo owner.
 on:
   schedule:
-    - cron: "0 11 * * *"   # 11:00 UTC = 6 AM Eastern (7 AM in summer)
-  workflow_dispatch: {}      # lets you run it by hand from the Actions tab
+    - cron: "0 5,11,17,23 * * *"   # every 6 hours (11:00 UTC is 6 AM Eastern)
+  workflow_dispatch: {}              # lets you run it by hand from the Actions tab
 
 permissions:
   contents: write
@@ -18,11 +20,30 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - name: Rebuild, check and push the role list
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild and check the role list
+        run: sh ./refresh.sh
+      - name: Test as 100 students
+        id: test
+        continue-on-error: true
+        run: node tests/run_ci.mjs
+      - name: Push the new list
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          sh ./refresh.sh --push
+          git add internships.json last_check.json tests/last_run.json
+          if git diff --cached --quiet; then echo "No change to push."; exit 0; fi
+          N=$(python3 -I -c "import json; print(len(json.load(open('internships.json'))['rows']))")
+          git commit -q -m "Data refresh: $N open roles"
+          git pull -q --rebase -X theirs || git pull -q --rebase
+          git push -q
+      - name: Report a failed student test
+        if: steps.test.outcome == 'failure'
+        run: |
+          echo "The 100 student test found problems. See the summary on this run's page and tests/last_run.json."
+          exit 1

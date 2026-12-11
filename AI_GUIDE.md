@@ -37,11 +37,11 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
    * a red tag if they are not eligible (graduate students only, US citizens only, no visa sponsorship, or a different graduation year than theirs)
    * the line above the list says how many roles are hidden and why (for example "hiding 109 for US citizens only"), so changing work authorization or class standing visibly changes the results
 
-   Citizenship, sponsorship and graduation year come from reading each posting every morning. Postings that could not be read are shown, so a role with no tag can still have limits; check the posting.
+   Citizenship, sponsorship and graduation year come from reading each posting four times a day. "Citizens and green card holders" (export control) roles stay visible to green card holders; "US citizens only" (security clearance) roles do not. Postings that could not be read are shown, so a role with no tag can still have limits; check the posting.
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
 7. **Scam check**: paste any recruiter email or text to look for warning signs (payment requests, checks in the mail, chat app interviews).
 
-The list combines two free lists, refreshed every morning: SimplifyJobs (tech roles) and coawp.com (every major: business, finance, marketing, engineering, science, legal and more). About 3,000 open US roles in all. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
+The list combines two free lists, refreshed four times a day: SimplifyJobs (tech roles) and coawp.com (every major: business, finance, marketing, engineering, science, legal and more). About 3,000 open US roles in all. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
 
 ### The apply kit (AI features)
 
@@ -119,7 +119,7 @@ Only needed if the person wants their own site, a different internship list or c
 
 1. Fork https://github.com/Ashu368/internship-scout on GitHub.
 2. In the fork: **Settings > Pages**, set the source to the `main` branch and the root folder. The site appears at `https://<username>.github.io/internship-scout/`.
-3. In the fork: open the **Actions** tab and click the button to enable workflows (GitHub turns scheduled workflows off in forks). The **Daily role refresh** workflow then rebuilds and checks the list every morning on GitHub's servers. Run it once by hand with **Run workflow** to confirm it works.
+3. In the fork: open the **Actions** tab and click the button to enable workflows (GitHub turns scheduled workflows off in forks). The **Role refresh and 100 student test** workflow then rebuilds and checks the list every 6 hours on GitHub's servers and tests the page as 100 different students. Run it once by hand with **Run workflow** to confirm it works.
 4. To run it on a computer instead:
 
    ```bash
@@ -139,7 +139,9 @@ Files:
 * `merge_sources.py`: adds the coawp.com list for every major
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
 * `refresh.sh`: runs both; `--push` also commits and pushes the result
-* `.github/workflows/refresh.yml`: the daily GitHub refresh
+* `.github/workflows/refresh.yml`: the GitHub refresh and test, every 6 hours
+* `tests/personas.json`: 100 made up students (major, job typed, city, class year, work authorization, work style, resume); rebuild with `python3 tests/make_personas.py`
+* `tests/run.js`: grades what each student sees; `node tests/run_ci.mjs` runs it in headless Chrome and fails if results get worse; the latest report is `tests/last_run.json`
 
 When a new year's list starts (around summer 2027 for Summer 2028), change both download URLs in `refresh.sh` to the new repositories.
 

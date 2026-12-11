@@ -44,7 +44,7 @@ It downloads the latest list, runs `build_data.py`, and keeps the old `internshi
 
 A role is removed only on a clear closed answer; timeouts and blocked requests keep it. If more than a quarter of roles look closed, the check assumes it is being blocked and removes nothing. What it removed is written to `last_check.json`.
 
-`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every morning by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers. In a fork, enable it once in the Actions tab.
+`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every 6 hours by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers and then tests the page as 100 different students (`node tests/run_ci.mjs`, report in `tests/last_run.json`). In a fork, enable it once in the Actions tab.
 
 ## Run it locally
 
@@ -63,5 +63,6 @@ Then open http://localhost:8000.
 * `check_open.py`: drops postings whose job site says they have closed
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step
-* `.github/workflows/refresh.yml`: runs `refresh.sh --push` every morning on GitHub
+* `.github/workflows/refresh.yml`: refreshes the list and runs the 100 student test every 6 hours on GitHub
+* `tests/`: the 100 test students and the test runner
 * `AI_GUIDE.md`: instructions to hand to an AI assistant
