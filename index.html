@@ -91,6 +91,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
 .quick button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
 .quick button.on{background:var(--ink,#222);color:var(--bg,#fff);border-color:transparent}
+.rv{font-size:13px;color:var(--mute);margin-top:6px}.rv b{color:var(--ink)}.rv4 b,.rv3 b{color:var(--green)}
 .farhead{font-size:15px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line,#ddd);color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -155,7 +156,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a> and <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a>.</p>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
-      <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
+      <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="value">Best for my resume</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
       <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
     </div>
     <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
@@ -448,6 +449,31 @@ function score(r){
   const ts = tw.length ? tw.filter(w => res.includes(w)).length / tw.length : 0.5;
   return Math.round(35 + cs * 45 + ts * 20);
 }
+/* ---------- resume value: how much this role would strengthen a resume (an estimate, not hiring data) ---------- */
+const ELITE = /\b(google|alphabet|apple|microsoft|amazon|meta|netflix|nvidia|openai|anthropic|stripe|spacex|databricks|palantir|jane street|citadel|two sigma|hudson river|d\. ?e\. shaw|de shaw|jump trading|optiver|imc trading|susquehanna|sig\b|point72|goldman sachs|morgan stanley|jpmorgan|j\.p\. morgan|blackstone|kkr|evercore|lazard|centerview|mckinsey|boston consulting|bcg|bain|waymo|linkedin|nasa|jet propulsion|jpl)\b/i;
+const KNOWN = /\b(ibm|intel|cisco|oracle|salesforce|adobe|deloitte|pwc|pricewaterhouse|ernst|ey\b|kpmg|accenture|boeing|lockheed|northrop|raytheon|rtx|general electric|ge aerospace|ge vernova|ge healthcare|honeywell|3m|procter|coca[- ]cola|pepsico|delta air|home depot|ups\b|fedex|bank of america|wells fargo|citi\b|citigroup|citibank|capital one|american express|visa\b|mastercard|abbvie|pfizer|johnson & johnson|merck|eli lilly|lilly|texas instruments|qualcomm|amd\b|advanced micro|bosch|siemens|john deere|deere|caterpillar|cummins|ford\b|general motors|toyota|bmw|nestl|unilever|red bull|nike|disney|nbcuniversal|comcast|verizon|at&t|t-mobile|dell\b|hp\b|hewlett|medtronic|abbott|boston scientific|cvs|unitedhealth|elevance|cargill|mccormick|sony|samsung|nintendo|tiktok|bytedance|coinbase|robinhood|doordash|uber|airbnb|intuitive surgical|emerson|rockwell|trane|aecom|wsp\b|stantec|kiewit|jacobs|black & veatch|state street|bny|fidelity|blackrock|vanguard|charles schwab|royal bank|rbc\b|bank of montreal|intercontinental exchange|nasdaq|cme group|s&p global|moody|bloomberg|general dynamics|l3harris|bae systems|leidos|booz allen|lawrence livermore|los alamos|sandia|oak ridge|argonne|lincoln laboratory|applied physics laboratory|draper|asml|kla\b|applied materials|lam research|micron|globalfoundries|synopsys|cadence|marvell|broadcom|tesla|ibm|walmart|target\b|costco|kroger|lowe|chick-fil-a|mercedes|volkswagen|rivian|lucid|zoox|rocket lab|blue origin|northwestern mutual|state farm|allstate|progressive|liberty mutual|travelers|aflac|equifax|ncr|global payments|norfolk southern|southern company|georgia power|duke energy|nextera|constellation|chevron|exxon|shell|bp\b|conocophillips|halliburton|schlumberger|slb\b|dow\b|dupont|basf|eaton|parker hannifin|danaher|thermo fisher|ge\b|otis|carrier|whirlpool|sherwin|pnc|truist|us bank|u\.s\. bank|regions|synchrony|discover|paypal|intuit|workday|servicenow|snowflake|atlassian|adobe|vmware|dropbox|pinterest|snap|spotify|roblox|epic games|electronic arts|activision|warner|paramount|fox\b|espn|nba|nfl|mlb)\b/i;
+const HANDS_ON = /engineer|developer|analyst|research|scientist|associate|consult|designer|programmer|architect|quant|trader|accountant|auditor|actuar|underwrit|product manag|data|software|hardware|mechanical|electrical|civil|chemical|clinical|lab\b|marketing|finance|financial|strategy|operations|supply chain|human resources|recruit|legal|sales/i;
+const LIGHT = /student job|school to work|, student$|part[- ]time|ambassador|marketeer|brand rep|campus rep|assistant\b|clerk|receptionist|helper|seasonal|temporary|tutor|cashier/i;
+const PROGRAM = /leadership (development )?program|rotational|future .* leaders|development program|academy|fellow|scholar/i;
+function resumeValue(x){
+  const r = x.r; const co = r[0], role = r[1]; const why = []; let pts = 0;
+  const big = (S.coCount && S.coCount[co]) || 0;
+  if (ELITE.test(co)) { pts += 3; why.push('a top name employers recognize'); }
+  else if (KNOWN.test(co) || r[4].includes('f') || big >= 12) { pts += 2; why.push('a well known company'); }
+  else if (big >= 4) { pts += 1; why.push('an established employer'); }
+  const f = x.fit || 0;
+  if ((S.profile.field || '').trim()) {
+    if (f >= 2) { pts += 2; why.push('work in your field'); }
+    else if (f === 1) { pts += 1; why.push('close to your field'); }
+    else why.push('outside the job you are aiming for');
+  } else pts += 1;
+  if (LIGHT.test(role)) { pts -= 1; why.push('lighter, part time or campus style work'); }
+  else if (HANDS_ON.test(role)) { pts += 1; why.push('hands on work'); }
+  if (PROGRAM.test(role)) { pts += 1; why.push('a structured program'); }
+  if (/co-?op\b/i.test(role)) { pts += 1; why.push('a co-op, so more months of experience'); }
+  const lvl = pts >= 6 ? 4 : pts >= 4 ? 3 : pts >= 2 ? 2 : 1;
+  return {lvl, pts, label: ['', 'Some', 'Solid', 'Strong', 'Standout'][lvl], why};
+}
 const label = s => s >= 80 ? 'Strong match' : s >= 65 ? 'Good match' : s >= 50 ? 'Possible' : 'Stretch';
 const ageDays = a => { const m = /^(\d+)(d|mo)$/.exec(a || ''); return m ? (+m[1]) * (m[2] === 'mo' ? 30 : 1) : 999; };
 const ageText = a => { const d = ageDays(a); return d === 0 ? 'posted today' : d < 30 ? `posted ${d} day${d > 1 ? 's' : ''} ago` : d < 999 ? `posted about ${Math.round(d/30)} month${d >= 45 ? 's' : ''} ago` : ''; };
@@ -614,7 +640,7 @@ function filtered(){
   const abroad = S.profile.usonly !== false ? base.filter(r => !r[2].some(isUS)).length : 0;
   if (S.profile.usonly !== false) base = base.filter(r => r[2].some(isUS));
   const otherStyle = base.filter(r => !modeOk(r)); base = base.filter(modeOk);
-  const wrap = (r, far) => ({r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0});
+  const wrap = (r, far) => { const x = {r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0}; x.rv = resumeValue(x); return x; };
   let local = base.filter(r => placeOk(r)).map(r => wrap(r, false));
   const hid = {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
   for (const x of local) for (const w of x.why) {
@@ -624,6 +650,7 @@ function filtered(){
   if (onlyElig) local = local.filter(x => !x.why.length);
   const sort = $('#sort').value;
   const cmp = (a, b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
+    sort === 'value' ? (b.rv.pts - a.rv.pts) || (b.fit - a.fit) || ((b.s ?? 0) - (a.s ?? 0)) || ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'chance' ? ((S.rank[appId(b.r[5])]?.chance ?? -1) - (S.rank[appId(a.r[5])]?.chance ?? -1)) || ((b.s ?? 0) - (a.s ?? 0)) :
     (b.fit - a.fit) || (b.mk - a.mk) || (b.pr - a.pr) || ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]);
   local.sort(cmp);
@@ -717,7 +744,8 @@ function card(x, i){
   const a = S.asks[id];
   return `<article class="card" data-i="${i}" data-id="${id}"${x.far ? ' data-far="1"' : ''}>
     <div><div class="co">${esc(co)}</div><div class="role">${esc(role)}</div>
-    <div class="loc">${esc(where)}${ageText(r[7]) ? ' · ' + ageText(r[7]) : ''}</div><div class="tags">${tags.join('')}</div></div>
+    <div class="loc">${esc(where)}${ageText(r[7]) ? ' · ' + ageText(r[7]) : ''}</div><div class="tags">${tags.join('')}</div>
+    <div class="rv rv${x.rv.lvl}" title="An estimate of how much this internship would strengthen your resume. It is not hiring data.">On your resume: <b>${x.rv.label}</b> · ${esc(x.rv.why.join(', '))}</div></div>
     <div class="score">${sc}</div>
     <div class="acts"><a href="${esc(url)}" target="_blank" rel="noopener">Open posting ↗</a>
       <button class="btn small ghost" data-act="save">${S.saved[id] ? 'Saved ✓' : 'Save'}</button>
@@ -738,6 +766,7 @@ function askPanel(id, a, r){
       <b>Optimize your resume for this role</b><ul>${(x.resume_edits||[]).map(e => `<li>${esc(e.change)}<br><small>${esc(e.why)}</small></li>`).join('')}</ul>
       ${(x.keywords||[]).length ? `<b>Words from the posting your resume can honestly use</b><p>${esc(x.keywords.join(', '))}</p>` : ''}
       <b>Before you apply</b><p>${esc(x.before_applying)}</p>
+      ${x.resume_value ? `<b>If you get it: value on your resume</b><p><b>${esc(x.resume_value)}.</b> ${esc(x.resume_value_why || '')}</p>` : ''}
       <p class="note">A rough estimate from your resume, class year and this listing. It is not hiring data.</p>`; }
   if (a.letter && a.busy !== 'letter') { const L = a.letter;
     letter = `<label for="cl-${id}">Cover letter for ${esc(r[0])} (edit freely)</label>
@@ -838,7 +867,9 @@ Reply with JSON only:
  "gaps": ["up to 3 points"],
  "resume_edits": [{"change": "rewrite or reorder a named resume line, quoting the new wording", "why": "what in the posting it answers"}],
  "keywords": ["terms from the posting the resume can truthfully include"],
- "before_applying": "one concrete step"}
+ "before_applying": "one concrete step",
+ "resume_value": "Standout" | "Strong" | "Solid" | "Some",
+ "resume_value_why": "two sentences: what having this internship on the resume would show future employers in the field the student is aiming for, and how it compares with typical internships for that field. Weigh how known the company is, how hands on and relevant the work is, and the skills it builds. Be honest if it is a modest step."}
 Write with no dashes of any kind as punctuation.`;
   try { a.res = await AI.json(prompt); if (a.res && Number.isFinite(+a.res.interview_chance)) S.rank[id] = {chance: Math.round(+a.res.interview_chance), why: a.res.summary || ''}; }
   catch (err) { a.err = AI.why(err); }
@@ -954,7 +985,7 @@ const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
 narrow.addEventListener('change', fitProf);
 fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  S.rows = d.rows; S.updated = d.updated; paintCats();
+  S.rows = d.rows; S.updated = d.updated; S.coCount = {}; for (const r of d.rows) S.coCount[r[0]] = (S.coCount[r[0]] || 0) + 1; paintCats();
   const [y,mo,da] = d.updated.split('-').map(Number);
   $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
   render();

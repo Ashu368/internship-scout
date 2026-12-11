@@ -35,6 +35,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
    * a match score from 0 to 100 (a keyword comparison of the resume against the role type, not AI)
    * a tag saying whether the posting is on the company's own careers site or job board, or on an unfamiliar site that should be double checked
    * a red tag if they are not eligible (graduate students only, US citizens only, no visa sponsorship, or a different graduation year than theirs)
+   * "On your resume": an estimate (Standout, Strong, Solid or Some) of how much the internship would strengthen a resume, with the reasons: how well known the company is, whether the work is in their field, whether it is hands on, and co-op length. Sort by **Best for my resume** to see the strongest first. In the apply kit, Claude also gives its own read on this.
    * the line above the list says how many roles are hidden and why (for example "hiding 109 for US citizens only"), so changing work authorization or class standing visibly changes the results
 
    Citizenship, sponsorship and graduation year come from reading each posting four times a day. "Citizens and green card holders" (export control) roles stay visible to green card holders; "US citizens only" (security clearance) roles do not. Postings that could not be read are shown, so a role with no tag can still have limits; check the posting.
