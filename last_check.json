@@ -1,11 +1,21 @@
 {
  "counts": {
-  "open": 6194,
-  "closed": 114,
-  "unknown": 2315
+  "open": 6323,
+  "closed": 157,
+  "unknown": 2285
  },
- "read": 5808,
+ "read": 5936,
  "removed": [
+  [
+   "University of Phoenix",
+   "Application Engineer Intern",
+   "https://uop.avature.net/careers/JobDetail/26100"
+  ],
+  [
+   "Podium Automation",
+   "Software Engineer Intern - Summer 2027",
+   "https://jobs.ashbyhq.com/podium-automation/6dc6b245-29ff-4ba5-97b9-c7c535426aa8/application?embed=true&utm_source=Simplify&ref=Simplify"
+  ],
   [
    "ASRC Federal",
    "Software Development Intern - Data Applications",
@@ -15,6 +25,11 @@
    "ASRC Federal",
    "Super Intelligence Engineering Intern",
    "https://jobs.dayforcehcm.com/en-US/asrcfh/candidateportal/jobs/31988"
+  ],
+  [
+   "Category Labs",
+   "Research Intern",
+   "https://jobs.ashbyhq.com/category-labs/248a6400-c18e-4627-9c8c-1b1054869075/application?embed=true&utm_source=Simplify&ref=Simplify"
   ],
   [
    "Seaman Corporation",
@@ -27,9 +42,19 @@
    "https://jobs.dayforcehcm.com/en-US/hightower/CANDIDATEPORTAL/jobs/9294"
   ],
   [
+   "TikTok",
+   "Product Operations Intern",
+   "https://lifeattiktok.com/search/7704784971953916213"
+  ],
+  [
    "Landmark Credit Union",
    "Data Analytics Intern",
    "https://jobs.dayforcehcm.com/en-US/landmarkcu/CANDIDATEPORTAL/jobs/19382"
+  ],
+  [
+   "Dewberry",
+   "GIS Analyst Intern",
+   "https://careers-dewberry.icims.com/jobs/19409/job?mobile=true&needsRedirect=false&utm_source=Simplify&ref=Simplify"
   ],
   [
    "HighTower Advisors",
@@ -47,9 +72,39 @@
    "https://jobs.dayforcehcm.com/en-US/asrcfh/candidateportal/jobs/31982"
   ],
   [
+   "TikTok",
+   "Machine Learning Scientist Intern - Local Services",
+   "https://lifeattiktok.com/search/7703925583541979445"
+  ],
+  [
+   "Systems Planning and Analysis",
+   "Data Engineer Intern",
+   "https://spa.jibeapply.com/jobs/23698?icims=1&utm_source=Simplify&ref=Simplify"
+  ],
+  [
+   "Twenty-Six Defense",
+   "Electrical Engineer Intern",
+   "https://jobs.dayforcehcm.com/en-US/twentysixd/ESACAREERSITE/jobs/10753"
+  ],
+  [
    "HiArc",
    "Software Engineering Intern",
    "https://jobs.dayforcehcm.com/en-US/twentysixd/KMCAREERSITE/jobs/10123"
+  ],
+  [
+   "Kiewit",
+   "Safety – Heavy Civil, Intern",
+   "https://kiewitcareers.kiewit.com/job/Phoenix-Safety-Intern-2027-Heavy-Civil-Southwest-District-AZ-85001/1451490000/"
+  ],
+  [
+   "Community Health Systems",
+   "Extern, Intern",
+   "https://fa-evxo-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/173389"
+  ],
+  [
+   "Pilot Company",
+   "Program – Network Operations, Intern",
+   "https://jobs.smartrecruiters.com/PilotCompany/744000167272299-program-intern-network-operations"
   ],
   [
    "Performance Contracting Group",
@@ -57,14 +112,24 @@
    "https://jobs.dayforcehcm.com/en-US/pcg/candidateportal/jobs/11697"
   ],
   [
-   "Northwell Health",
-   "Registered Nurse – Med/Surg, Student",
-   "https://eppr.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/204931"
+   "Enterprise Mobility Canada",
+   "Accounting, Intern",
+   "https://us-erac.icims.com/jobs/655439/job"
+  ],
+  [
+   "AECOM",
+   "Electrical Engineering, Intern",
+   "https://jobs.smartrecruiters.com/AECOM2/744000166991679-electrical-engineering-intern"
   ],
   [
    "Intertape Polymer Group",
    "Human Resources, Intern",
    "https://jobs.dayforcehcm.com/en-US/ipg/ipg/jobs/7724"
+  ],
+  [
+   "Cintas",
+   "Intern - Part Time",
+   "https://careers.cintas.com/job/Wichita-Intern-Part-Time-KS-67226/1430648900/"
   ],
   [
    "Legence",
@@ -107,14 +172,9 @@
    "https://motorolasolutions.wd5.myworkdayjobs.com/Careers/job/Missouri-US-Offsite/Software-Engineer-Cybersecurity-Services---2027-Summer-Internship_R70364-1"
   ],
   [
-   "Northwell Health",
-   "Registered Nurse – Ambulatory Surgery, Student",
-   "https://eppr.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/201930"
-  ],
-  [
-   "Texas Instruments",
-   "Analog IC Design (AI/ML) Engineering, Intern",
-   "https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25020320"
+   "Atlantic Health System",
+   "Pediatric Orthopedic, Intern",
+   "https://erqh.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/35118"
   ],
   [
    "Sea Alaska",
@@ -177,14 +237,14 @@
    "https://thermofisher.wd5.myworkdayjobs.com/ThermoFisherCareers/job/Hillsboro-Oregon-USA/Sr-Co-op--Research---Development_R-01366577-1"
   ],
   [
-   "Mayo Clinic",
-   "HTM, Intern",
-   "https://fa-euwp-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/396592"
+   "Planet",
+   "Spacecraft Systems Engineering, Intern",
+   "https://job-boards.greenhouse.io/planetlabs/jobs/8458229"
   ],
   [
-   "S&C Electric Company",
-   "Health & Safety, Intern",
-   "https://ejia.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/107376"
+   "Intuitive Surgical",
+   "Mechanical Engineering, Intern",
+   "https://jobs.smartrecruiters.com/Intuitive/744000166040699-mechanical-engineering-intern-intuitive-foundation"
   ],
   [
    "Sea Alaska",
@@ -302,14 +362,59 @@
    "https://jobs.dayforcehcm.com/en-US/ggg/genesishospitalitycareersite/jobs/16035"
   ],
   [
+   "Westinghouse Electric",
+   "Control System Platforms & Standards, Intern",
+   "https://careers.westinghousenuclear.com/job/Warrendale-Summer-Intern-Control-System-Platforms-&-Standards-PA-15086/1438866400/"
+  ],
+  [
+   "Hubbell",
+   "Marketing – Events, Intern",
+   "https://careers.hubbell.com/job/St_-Louis-2027-Summer-Intern-Marketing-Events-MO-63146/1427563400/"
+  ],
+  [
+   "Hubbell",
+   "Quality Engineering, Intern",
+   "https://careers.hubbell.com/job/St_-Louis-2027-Summer-Intern-Quality-Engineering-MO-63146/1427561800/"
+  ],
+  [
+   "Podium Automation",
+   "Sales & Marketing, Intern",
+   "https://jobs.ashbyhq.com/podium-automation/4a3dcaeb-a406-4942-922c-692c4fa346a0"
+  ],
+  [
+   "Podium Automation",
+   "Electrical Engineer, Intern",
+   "https://jobs.ashbyhq.com/podium-automation/3350ce06-fbc8-41ad-9d72-06ee67929e0b"
+  ],
+  [
    "Performance Contracting Group",
    "Internal Audit, Intern",
    "https://jobs.dayforcehcm.com/en-US/pcg/candidateportal/jobs/11562"
   ],
   [
-   "Amplify",
-   "Finance, Intern",
-   "https://jobs.ashbyhq.com/amplify/57fd7a69-c4d7-49c1-83e8-27414ab7f853"
+   "Kiewit",
+   "Field Engineer – Power Delivery, Intern",
+   "https://kiewitcareers.kiewit.com/job/Lenexa-Field-Engineer-Intern-Kiewit-Power-Delivery-KS/1427294100/"
+  ],
+  [
+   "Democratic Governors Association",
+   "Communications, Intern",
+   "https://jobs.lever.co/dga/3fca420b-be84-4f05-95e9-15e702ff7120"
+  ],
+  [
+   "AECOM",
+   "Civil Engineering – Remediation, Co-op",
+   "https://jobs.smartrecruiters.com/AECOM2/744000164869300-civil-engineering-co-op-remediation"
+  ],
+  [
+   "Wabtec",
+   "3D Modeling/Drafting, Co-op",
+   "https://jobs.smartrecruiters.com/Wabtec/3743990017190056-spring-2027-3d-modeling-drafting-co-op"
+  ],
+  [
+   "Centurum",
+   "Computer Help Desk Technician, Intern",
+   "https://centurum.applytojob.com/apply/OacU8ginsT"
   ],
   [
    "Sea Alaska",
@@ -352,14 +457,24 @@
    "https://jobs.dayforcehcm.com/en-US/sealaska/woocheen/jobs/8515"
   ],
   [
-   "Kiewit",
-   "Field Engineer – Power Market, Intern",
-   "https://kiewitcareers.kiewit.com/job/Lenexa-Field-Engineer-Intern-Power-Market-%28Summer-2027%29-KS/1415759600/"
+   "Dewberry",
+   "Civil Engineering, Intern",
+   "https://careers-dewberry.icims.com/jobs/16258/job"
   ],
   [
-   "CHAOS Industries",
-   "Hardware Systems Engineer, Intern",
-   "https://job-boards.greenhouse.io/chaosindustries/jobs/5306893007"
+   "SCOR",
+   "Data Science, Intern",
+   "https://fa-errt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/5393"
+  ],
+  [
+   "Kimley-Horn",
+   "Information Technology, Intern",
+   "https://jobs-kimley-horn.icims.com/jobs/30067/job"
+  ],
+  [
+   "Hubbell",
+   "Product Marketing – UX Design, Intern",
+   "https://careers.hubbell.com/job/St_-Louis-2027-Summer-Intern-Product-Marketing-UX-Design-MO-63146/1426304700/"
   ],
   [
    "York Space Systems",
@@ -472,6 +587,21 @@
    "https://jobs.dayforcehcm.com/en-US/asrcfh/candidateportal/jobs/31969"
   ],
   [
+   "Galaxy",
+   "FP&A, Intern",
+   "https://job-boards.greenhouse.io/galaxydigitalservices/jobs/6267160004"
+  ],
+  [
+   "Black & Veatch",
+   "Mechanical Engineer – Conventional Power Systems, Intern",
+   "https://careers.bv.com/job/Jacksonville-Mechanical-Engineer-Intern-Conventional-Power-Systems-%28Jacksonville%29-FL-32099/1459339633/"
+  ],
+  [
+   "Westinghouse Electric",
+   "Instrumentation and Controls Engineering, Intern",
+   "https://careers.westinghousenuclear.com/job/Hopkins-Summer-Intern-Instrumentation-and-Controls-Engineering-SC-29061/1442814300/"
+  ],
+  [
    "TouchTunes",
    "MBA, Intern",
    "https://jobs.dayforcehcm.com/en-US/octavegroup/CANDIDATEPORTAL/jobs/2450"
@@ -480,6 +610,11 @@
    "Performance Contracting Group",
    "IT Software Development, Intern",
    "https://jobs.dayforcehcm.com/en-US/pcg/candidateportal/jobs/11345"
+  ],
+  [
+   "Covenant Health of East Tennessee",
+   "Student Nurse Associate",
+   "https://careers-covenanthealth.icims.com/jobs/78011/job"
   ],
   [
    "Interactive Brokers",
@@ -517,9 +652,19 @@
    "https://jmp-sas.icims.com/jobs/47455/job"
   ],
   [
-   "McCormick",
-   "R&D – Sensory & Consumer Science, Intern",
-   "https://careers.mccormick.com/job/HUNT-VALLEY-R&D-Intern-Sensory-&-Consumer-Science-MD-21031/1433718600/"
+   "Progressive Option Support Services",
+   "Behavior Technician – Autism, Student",
+   "https://progressiveoptionsupportservices.applytojob.com/apply/dSsonI8VE2"
+  ],
+  [
+   "Texas Instruments",
+   "Product Engineering Failure Analysis, Intern",
+   "https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/job/25016015"
+  ],
+  [
+   "Syngenta",
+   "Crop Protection Field Development, Intern",
+   "https://jobs.smartrecruiters.com/SyngentaGroup/744000158041095-crop-protection-field-development-intern"
   ],
   [
    "Ensign Energy Services",
@@ -527,14 +672,34 @@
    "https://jobs.dayforcehcm.com/en-US/ensignenergy/CANDIDATEPORTAL/jobs/1421"
   ],
   [
-   "Astera Labs",
-   "Signal Integrity Solutions Architect, Intern",
-   "https://job-boards.greenhouse.io/asteraearlycareer2027/jobs/4746899005"
-  ],
-  [
    "ERCO Worldwide",
    "Laboratory, Intern",
    "https://jobs.dayforcehcm.com/en-US/ercoworldwide/CANDIDATEPORTAL/jobs/3072"
+  ],
+  [
+   "McCormick",
+   "Product Development, Intern",
+   "https://careers.mccormick.com/job/HUNT-VALLEY-Product-Development%2C-Intern-MD-21031/1430750300/"
+  ],
+  [
+   "WSP",
+   "Civil Engineering (OH T-Lines), Intern",
+   "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/97112"
+  ],
+  [
+   "McCormick",
+   "Sales, Intern",
+   "https://careers.mccormick.com/job/HUNT-VALLEY-Sales-Intern-MD-21031/1429682700/"
+  ],
+  [
+   "Stantec",
+   "Civil/Geotechnical Engineering – Energy & Resources, Intern",
+   "https://hdhl.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/1008075"
+  ],
+  [
+   "AECOM",
+   "Traffic and ITS Engineering, Intern",
+   "https://jobs.smartrecruiters.com/AECOM2/744000145516669-traffic-and-its-engineering-intern-"
   ],
   [
    "Interactive Brokers",
@@ -557,6 +722,46 @@
    "https://simoncomputing.applicantpro.com/jobs/4115690"
   ],
   [
+   "TikTok",
+   "Backend Software Engineer Intern - Innovative Growth",
+   "https://lifeattiktok.com/search/7667934860750063925"
+  ],
+  [
+   "TikTok",
+   "Backend Software Engineer Intern - Digital Content Center",
+   "https://lifeattiktok.com/search/7667934302872537397"
+  ],
+  [
+   "TikTok",
+   "Software Engineer Intern - Social Friending",
+   "https://lifeattiktok.com/search/7667935399050692917"
+  ],
+  [
+   "TikTok",
+   "Machine Learning Scientist Intern",
+   "https://lifeattiktok.com/search/7667934169444485429"
+  ],
+  [
+   "TikTok",
+   "Software Engineer Intern - Agentic Creation-Effect Platform",
+   "https://lifeattiktok.com/search/7668445566565321013"
+  ],
+  [
+   "TikTok",
+   "Frontend Software Engineer Intern - Ads Measurement Signal and Privacy",
+   "https://lifeattiktok.com/search/7668584161852229893"
+  ],
+  [
+   "TikTok",
+   "Backend Software Engineer Intern - Product Infrastructure",
+   "https://lifeattiktok.com/search/7667935633764370741"
+  ],
+  [
+   "TikTok",
+   "Research Engineer Intern - Agentic Systems & AI Infrastructure - Generalized Architecture",
+   "https://lifeattiktok.com/search/7667934792727906565"
+  ],
+  [
    "Intuit",
    "Software Engineer Intern - Full Stack",
    "https://jobs.intuit.com/job/mountain-view/summer-2027-software-engineering-intern-full-stack/27595/99856180864"
@@ -567,9 +772,19 @@
    "https://jobs.dayforcehcm.com/en-US/twentysixd/KMCAREERSITE/jobs/8496"
   ],
   [
+   "Garmin",
+   "Cyber Security Engineer Intern",
+   "https://careers.garmin.com/jobs/20420"
+  ],
+  [
    "Axiom Consultants",
    "AI Developer Intern",
    "https://axiomconsultants.applicantpro.com/jobs/4268287"
+  ],
+  [
+   "Kiewit",
+   "Machine Learning Intern, Kiewit Data Services",
+   "https://kiewitcareers.kiewit.com/job/Omaha-Machine-Learning-Intern-Kiewit-Data-Services-%28Summer-2027%29-NE-68046/1449066200"
   ],
   [
    "Allianz",
@@ -578,214 +793,200 @@
   ]
  ],
  "unsure_by_site": {
-  "jobs.ashbyhq.com": 265,
-  "hpe.wd5.myworkdayjobs.com": 86,
-  "alliance.wd3.myworkdayjobs.com": 61,
+  "jobs.ashbyhq.com": 269,
+  "hpe.wd5.myworkdayjobs.com": 79,
   "generalmotors.wd5.myworkdayjobs.com": 36,
-  "kla.wd1.myworkdayjobs.com": 35,
-  "marmon.wd501.myworkdayjobs.com": 33,
-  "wattswater.wd5.myworkdayjobs.com": 33,
-  "entegris.wd1.myworkdayjobs.com": 33,
-  "globalhr.wd5.myworkdayjobs.com": 32,
-  "nvidia.wd5.myworkdayjobs.com": 31,
-  "marvell.wd1.myworkdayjobs.com": 30,
-  "rockwellautomation.wd1.myworkdayjobs.com": 26,
-  "walmart.wd504.myworkdayjobs.com": 26,
+  "nvidia.wd5.myworkdayjobs.com": 34,
+  "globalhr.wd5.myworkdayjobs.com": 33,
+  "marvell.wd1.myworkdayjobs.com": 32,
+  "wattswater.wd5.myworkdayjobs.com": 31,
+  "walmart.wd504.myworkdayjobs.com": 31,
   "www.tesla.com": 25,
-  "abb.wd3.myworkdayjobs.com": 25,
-  "livenation.wd503.myworkdayjobs.com": 24,
-  "hp.wd5.myworkdayjobs.com": 23,
+  "hp.wd5.myworkdayjobs.com": 24,
+  "entegris.wd1.myworkdayjobs.com": 24,
+  "abb.wd3.myworkdayjobs.com": 23,
+  "globalfoundries.wd1.myworkdayjobs.com": 23,
   "careers.withwaymo.com": 22,
   "danaher.wd1.myworkdayjobs.com": 22,
-  "aoins.wd5.myworkdayjobs.com": 22,
   "fireflyspace.wd115.myworkdayjobs.com": 22,
-  "motorolasolutions.wd5.myworkdayjobs.com": 21,
   "parsons.wd5.myworkdayjobs.com": 21,
+  "rb.wd5.myworkdayjobs.com": 21,
+  "jpmc.fa.oraclecloud.com": 20,
   "adobe.wd5.myworkdayjobs.com": 20,
-  "jobs.smartrecruiters.com": 18,
+  "rockwellautomation.wd1.myworkdayjobs.com": 19,
+  "ttc.wd1.myworkdayjobs.com": 19,
+  "intuitivemachines.wd115.myworkdayjobs.com": 19,
+  "gdit.wd5.myworkdayjobs.com": 18,
+  "motorolasolutions.wd5.myworkdayjobs.com": 18,
+  "livenation.wd503.myworkdayjobs.com": 18,
   "zekelman.wd12.myworkdayjobs.com": 18,
-  "vanguard.wd5.myworkdayjobs.com": 18,
-  "bmo.wd3.myworkdayjobs.com": 17,
-  "modernatx.wd1.myworkdayjobs.com": 17,
   "aptiv.wd5.myworkdayjobs.com": 17,
   "prologis.wd5.myworkdayjobs.com": 17,
-  "bristolmyerssquibb.wd5.myworkdayjobs.com": 17,
-  "gaig.wd1.myworkdayjobs.com": 16,
-  "takeda.wd502.myworkdayjobs.com": 16,
-  "intel.wd1.myworkdayjobs.com": 16,
+  "bmo.wd3.myworkdayjobs.com": 16,
   "travelers.wd5.myworkdayjobs.com": 16,
-  "tranetechnologies.wd12.myworkdayjobs.com": 15,
-  "my7elevenhr.wd12.myworkdayjobs.com": 15,
-  "racetrac.wd5.myworkdayjobs.com": 15,
+  "bah.wd1.myworkdayjobs.com": 16,
+  "baird.wd1.myworkdayjobs.com": 16,
+  "sec.wd3.myworkdayjobs.com": 16,
+  "modernatx.wd1.myworkdayjobs.com": 15,
+  "aoins.wd5.myworkdayjobs.com": 15,
+  "qtsdatacenters.wd5.myworkdayjobs.com": 15,
+  "alliance.wd3.myworkdayjobs.com": 15,
+  "mtb.wd5.myworkdayjobs.com": 15,
+  "signetjewelers.wd1.myworkdayjobs.com": 14,
+  "symbotic.wd504.myworkdayjobs.com": 14,
   "selinc.wd1.myworkdayjobs.com": 14,
+  "intel.wd1.myworkdayjobs.com": 14,
   "elkay.wd1.myworkdayjobs.com": 14,
-  "martinmarietta.wd5.myworkdayjobs.com": 14,
-  "intuitivemachines.wd115.myworkdayjobs.com": 14,
-  "vizient.wd1.myworkdayjobs.com": 13,
+  "ptc.wd1.myworkdayjobs.com": 13,
   "cboe.wd1.myworkdayjobs.com": 13,
-  "baird.wd1.myworkdayjobs.com": 13,
+  "avav.wd1.myworkdayjobs.com": 13,
+  "kla.wd1.myworkdayjobs.com": 13,
+  "ttmtech.wd5.myworkdayjobs.com": 13,
+  "vrtx.wd501.myworkdayjobs.com": 13,
+  "simonsfoundation.wd1.myworkdayjobs.com": 13,
+  "racetrac.wd5.myworkdayjobs.com": 12,
   "zoetis.wd5.myworkdayjobs.com": 12,
+  "my7elevenhr.wd12.myworkdayjobs.com": 12,
   "thermofisher.wd5.myworkdayjobs.com": 12,
   "draper.wd5.myworkdayjobs.com": 12,
-  "ttmtech.wd5.myworkdayjobs.com": 12,
   "copart.wd12.myworkdayjobs.com": 12,
   "leidos.wd5.myworkdayjobs.com": 12,
-  "gevernova.wd5.myworkdayjobs.com": 11,
-  "lilly.wd115.myworkdayjobs.com": 11,
-  "ferrovial.wd3.myworkdayjobs.com": 11,
+  "tranetechnologies.wd12.myworkdayjobs.com": 11,
   "pimco.wd1.myworkdayjobs.com": 11,
+  "marmon.wd501.myworkdayjobs.com": 11,
+  "oshkoshcorporation.wd5.myworkdayjobs.com": 11,
+  "gaig.wd1.myworkdayjobs.com": 10,
+  "zebra.wd501.myworkdayjobs.com": 10,
   "cisco.wd5.myworkdayjobs.com": 10,
-  "proofpoint.wd5.myworkdayjobs.com": 10,
   "cadence.wd1.myworkdayjobs.com": 10,
-  "nelnet.wd1.myworkdayjobs.com": 10,
+  "chrobinson.wd5.myworkdayjobs.com": 10,
   "cir.wd108.myworkdayjobs.com": 10,
-  "bah.wd1.myworkdayjobs.com": 9,
-  "zebra.wd501.myworkdayjobs.com": 9,
-  "ingredion.wd1.myworkdayjobs.com": 9,
-  "hubinternational.wd1.myworkdayjobs.com": 9,
+  "bristolmyerssquibb.wd5.myworkdayjobs.com": 10,
+  "lifeattiktok.com": 9,
+  "ferrovial.wd3.myworkdayjobs.com": 9,
+  "gevernova.wd5.myworkdayjobs.com": 9,
+  "nelnet.wd1.myworkdayjobs.com": 9,
   "rehlko.wd12.myworkdayjobs.com": 9,
-  "symbotic.wd504.myworkdayjobs.com": 9,
-  "trinzic.wd115.myworkdayjobs.com": 9,
-  "tmobile.wd1.myworkdayjobs.com": 8,
-  "dow.wd1.myworkdayjobs.com": 8,
-  "sonyglobal.wd1.myworkdayjobs.com": 8,
-  "heidelbergmaterials.wd3.myworkdayjobs.com": 8,
-  "pg.wd5.myworkdayjobs.com": 8,
-  "q2ebanking.wd5.myworkdayjobs.com": 8,
+  "iatinsurancegroup.wd1.myworkdayjobs.com": 9,
+  "cbrands.wd5.myworkdayjobs.com": 9,
+  "umb.wd1.myworkdayjobs.com": 9,
+  "rbc.wd3.myworkdayjobs.com": 8,
+  "statestreet.wd1.myworkdayjobs.com": 8,
+  "hubinternational.wd1.myworkdayjobs.com": 8,
+  "psu.wd1.myworkdayjobs.com": 8,
   "cmu.wd115.myworkdayjobs.com": 8,
-  "roche.wd3.myworkdayjobs.com": 7,
+  "martinmarietta.wd5.myworkdayjobs.com": 8,
+  "trinzic.wd115.myworkdayjobs.com": 8,
+  "takeda.wd502.myworkdayjobs.com": 8,
+  "xboxgaming.wd1.myworkdayjobs.com": 7,
+  "highmarkhealth.wd1.myworkdayjobs.com": 7,
   "sanofi.wd3.myworkdayjobs.com": 7,
-  "analogdevices.wd1.myworkdayjobs.com": 7,
-  "ryan.wd1.myworkdayjobs.com": 7,
-  "verdantas.wd108.myworkdayjobs.com": 7,
   "andersen.wd12.myworkdayjobs.com": 7,
+  "lilly.wd115.myworkdayjobs.com": 7,
+  "sonyglobal.wd1.myworkdayjobs.com": 7,
   "lumentum.wd5.myworkdayjobs.com": 7,
+  "dow.wd1.myworkdayjobs.com": 7,
+  "heidelbergmaterials.wd3.myworkdayjobs.com": 7,
   "ecolab.wd1.myworkdayjobs.com": 7,
   "inmar.wd1.myworkdayjobs.com": 7,
+  "amat.wd1.myworkdayjobs.com": 7,
   "micron.wd1.myworkdayjobs.com": 7,
-  "rbc.wd3.myworkdayjobs.com": 6,
-  "asml.wd3.myworkdayjobs.com": 6,
-  "philips.wd3.myworkdayjobs.com": 6,
+  "spgi.wd5.myworkdayjobs.com": 7,
+  "icf.wd5.myworkdayjobs.com": 6,
+  "ryan.wd1.myworkdayjobs.com": 6,
+  "plains.wd1.myworkdayjobs.com": 6,
   "flir.wd1.myworkdayjobs.com": 6,
+  "vanguard.wd5.myworkdayjobs.com": 6,
+  "citi.wd5.myworkdayjobs.com": 6,
+  "swbc.wd1.myworkdayjobs.com": 6,
   "ucar.wd5.myworkdayjobs.com": 6,
-  "gdit.wd5.myworkdayjobs.com": 6,
-  "servco.wd5.myworkdayjobs.com": 6,
-  "umb.wd1.myworkdayjobs.com": 6,
   "centene.wd5.myworkdayjobs.com": 6,
   "boseallaboutme.wd503.myworkdayjobs.com": 6,
-  "global.wd1.myworkdayjobs.com": 6,
-  "avav.wd1.myworkdayjobs.com": 5,
+  "stbancorp.wd5.myworkdayjobs.com": 6,
   "sallie-mae.wd5.myworkdayjobs.com": 5,
-  "caci.wd1.myworkdayjobs.com": 5,
-  "aero.wd5.myworkdayjobs.com": 5,
-  "imh.wd108.myworkdayjobs.com": 5,
-  "charlottenc.wd12.myworkdayjobs.com": 5,
-  "jbtm.wd108.myworkdayjobs.com": 5,
-  "capitalone.wd12.myworkdayjobs.com": 5,
-  "interdigital.wd5.myworkdayjobs.com": 5,
-  "brookfield.wd5.myworkdayjobs.com": 5,
+  "roche.wd3.myworkdayjobs.com": 5,
+  "philips.wd3.myworkdayjobs.com": 5,
   "acciona.wd3.myworkdayjobs.com": 5,
   "rbi.wd3.myworkdayjobs.com": 5,
   "swib.wd12.myworkdayjobs.com": 5,
   "michelinhr.wd3.myworkdayjobs.com": 5,
-  "plains.wd1.myworkdayjobs.com": 5,
   "lplfinancial.wd1.myworkdayjobs.com": 5,
   "blueorigin.wd5.myworkdayjobs.com": 5,
-  "highmarkhealth.wd1.myworkdayjobs.com": 5,
-  "cbrands.wd5.myworkdayjobs.com": 5,
+  "asml.wd3.myworkdayjobs.com": 5,
+  "fhlbc.wd1.myworkdayjobs.com": 5,
   "trimble.wd1.myworkdayjobs.com": 5,
-  "ptc.wd1.myworkdayjobs.com": 4,
-  "ttc.wd1.myworkdayjobs.com": 4,
-  "globalfoundries.wd1.myworkdayjobs.com": 4,
-  "icf.wd5.myworkdayjobs.com": 4,
-  "gentex.wd5.myworkdayjobs.com": 4,
-  "tapestry.wd108.myworkdayjobs.com": 4,
-  "statestreet.wd1.myworkdayjobs.com": 4,
+  "michaels.wd5.myworkdayjobs.com": 5,
+  "baxter.wd1.myworkdayjobs.com": 4,
+  "imh.wd108.myworkdayjobs.com": 4,
+  "capitalone.wd12.myworkdayjobs.com": 4,
   "colliers.wd3.myworkdayjobs.com": 4,
   "iko.wd3.myworkdayjobs.com": 4,
   "expedia.wd108.myworkdayjobs.com": 4,
+  "interdigital.wd5.myworkdayjobs.com": 4,
   "thyssenkruppmaterialsna.wd12.myworkdayjobs.com": 4,
-  "transunion.wd5.myworkdayjobs.com": 4,
   "menasha.wd12.myworkdayjobs.com": 4,
+  "brookfield.wd5.myworkdayjobs.com": 4,
   "salesforce.wd12.myworkdayjobs.com": 4,
   "ssrmining.wd108.myworkdayjobs.com": 4,
-  "chrobinson.wd5.myworkdayjobs.com": 4,
   "richardson.wd3.myworkdayjobs.com": 4,
-  "oshkoshcorporation.wd5.myworkdayjobs.com": 4,
+  "caci.wd1.myworkdayjobs.com": 4,
+  "aero.wd5.myworkdayjobs.com": 4,
   "dfwairport.wd5.myworkdayjobs.com": 4,
+  "q2ebanking.wd5.myworkdayjobs.com": 4,
   "radiancetech.wd12.myworkdayjobs.com": 4,
-  "psu.wd1.myworkdayjobs.com": 4,
   "amfam.wd1.myworkdayjobs.com": 4,
   "allegion.wd5.myworkdayjobs.com": 4,
-  "sec.wd3.myworkdayjobs.com": 4,
+  "jobs.smartrecruiters.com": 4,
+  "cat.wd5.myworkdayjobs.com": 4,
+  "cmegroup.wd1.myworkdayjobs.com": 4,
   "carmax.wd1.myworkdayjobs.com": 4,
-  "lifeattiktok.com": 3,
-  "amat.wd1.myworkdayjobs.com": 3,
-  "geaerospace.wd5.myworkdayjobs.com": 3,
-  "msd.wd5.myworkdayjobs.com": 3,
-  "astrazeneca.wd3.myworkdayjobs.com": 3,
-  "monolithicpower.wd12.myworkdayjobs.com": 3,
-  "workday.wd5.myworkdayjobs.com": 3,
-  "conocophillips.wd1.myworkdayjobs.com": 3,
-  "veradigm.wd12.myworkdayjobs.com": 3,
-  "canadiansolar.wd5.myworkdayjobs.com": 3,
+  "cvshealth.wd1.myworkdayjobs.com": 3,
+  "campingworld.wd5.myworkdayjobs.com": 3,
+  "eversource.wd1.myworkdayjobs.com": 3,
+  "archgroup.wd1.myworkdayjobs.com": 3,
+  "charlottenc.wd12.myworkdayjobs.com": 3,
+  "transunion.wd5.myworkdayjobs.com": 3,
   "epicgames.com": 3,
+  "msd.wd5.myworkdayjobs.com": 3,
   "synnex.wd5.myworkdayjobs.com": 3,
   "www.hudsonrivertrading.com": 3,
-  "iatinsurancegroup.wd1.myworkdayjobs.com": 3,
+  "pg.wd5.myworkdayjobs.com": 3,
   "drivetime.wd1.myworkdayjobs.com": 3,
   "hcmportal.wd5.myworkdayjobs.com": 3,
-  "qtsdatacenters.wd5.myworkdayjobs.com": 3,
   "aspentech.wd5.myworkdayjobs.com": 3,
-  "rb.wd5.myworkdayjobs.com": 3,
-  "fhlbc.wd1.myworkdayjobs.com": 3,
   "lifefitness.wd1.myworkdayjobs.com": 3,
   "hcsc.wd1.myworkdayjobs.com": 3,
-  "swbc.wd1.myworkdayjobs.com": 3,
+  "formfactor.wd1.myworkdayjobs.com": 3,
   "tencent.wd1.myworkdayjobs.com": 3,
   "bloomenergy.wd1.myworkdayjobs.com": 3,
   "firstpremier.wd503.myworkdayjobs.com": 3,
-  "cmegroup.wd1.myworkdayjobs.com": 3,
-  "jci.wd5.myworkdayjobs.com": 3,
-  "baxter.wd1.myworkdayjobs.com": 3,
-  "michaels.wd5.myworkdayjobs.com": 3,
-  "revelyst.wd1.myworkdayjobs.com": 3,
+  "jabil.wd5.myworkdayjobs.com": 3,
+  "tmobile.wd1.myworkdayjobs.com": 3,
+  "geaerospace.wd5.myworkdayjobs.com": 3,
   "oclc.wd1.myworkdayjobs.com": 2,
-  "signetjewelers.wd1.myworkdayjobs.com": 2,
-  "cat.wd5.myworkdayjobs.com": 2,
+  "snapchat.wd1.myworkdayjobs.com": 2,
   "osv-edf.wd5.myworkdayjobs.com": 2,
-  "eversource.wd1.myworkdayjobs.com": 2,
-  "campingworld.wd5.myworkdayjobs.com": 2,
-  "draftkings.wd1.myworkdayjobs.com": 2,
-  "uline.wd1.myworkdayjobs.com": 2,
-  "kiongroup.wd3.myworkdayjobs.com": 2,
-  "realtyincome.wd108.myworkdayjobs.com": 2,
-  "moffitt.wd108.myworkdayjobs.com": 2,
-  "theclearinghouse.wd108.myworkdayjobs.com": 2,
-  "cibc.wd3.myworkdayjobs.com": 2,
-  "athene.wd5.myworkdayjobs.com": 2,
-  "meredith.wd5.myworkdayjobs.com": 2,
-  "huntington.wd12.myworkdayjobs.com": 2,
-  "morningstar.wd5.myworkdayjobs.com": 2,
+  "vizient.wd1.myworkdayjobs.com": 2,
+  "dimensional.wd5.myworkdayjobs.com": 2,
+  "ciena.wd5.myworkdayjobs.com": 2,
   "novoco.wd108.myworkdayjobs.com": 2,
+  "kiongroup.wd3.myworkdayjobs.com": 2,
   "cdw.wd5.myworkdayjobs.com": 2,
   "rfcuny.wd108.myworkdayjobs.com": 2,
-  "amesconstruction.wd12.myworkdayjobs.com": 2,
+  "mmc.wd1.myworkdayjobs.com": 2,
   "nwis.wd12.myworkdayjobs.com": 2,
   "kenvue.wd5.myworkdayjobs.com": 2,
-  "archgroup.wd1.myworkdayjobs.com": 2,
+  "gentex.wd5.myworkdayjobs.com": 2,
   "thinkbrg.wd5.myworkdayjobs.com": 2,
   "rockwoolgroup.wd3.myworkdayjobs.com": 2,
   "wmg.wd1.myworkdayjobs.com": 2,
+  "conocophillips.wd1.myworkdayjobs.com": 2,
   "tcenergy.wd3.myworkdayjobs.com": 2,
-  "arrowstreetcapital.wd5.myworkdayjobs.com": 2,
-  "jobs.bytedance.com": 2,
-  "dimensional.wd5.myworkdayjobs.com": 2,
   "brunswick.wd1.myworkdayjobs.com": 2,
   "homedepot.wd5.myworkdayjobs.com": 2,
   "clarios.wd5.myworkdayjobs.com": 2,
-  "momentive.wd1.myworkdayjobs.com": 2,
   "dickssportinggoods.wd1.myworkdayjobs.com": 2,
+  "momentive.wd1.myworkdayjobs.com": 2,
   "gnw.wd1.myworkdayjobs.com": 2,
   "pacificlife.wd1.myworkdayjobs.com": 2,
   "thrivent.wd5.myworkdayjobs.com": 2,
@@ -793,11 +994,9 @@
   "assurant.wd1.myworkdayjobs.com": 2,
   "bracco.wd103.myworkdayjobs.com": 2,
   "insperity.wd12.myworkdayjobs.com": 2,
-  "citi.wd5.myworkdayjobs.com": 2,
   "ffive.wd5.myworkdayjobs.com": 2,
   "badgermeter.wd5.myworkdayjobs.com": 2,
   "talentmanagementsolution.wd3.myworkdayjobs.com": 2,
-  "formfactor.wd1.myworkdayjobs.com": 2,
   "axos.wd5.myworkdayjobs.com": 2,
   "cai.wd5.myworkdayjobs.com": 2,
   "clearwateranalytics.wd1.myworkdayjobs.com": 2,
@@ -806,39 +1005,42 @@
   "ncratleos.wd1.myworkdayjobs.com": 2,
   "viavisolutions.wd1.myworkdayjobs.com": 2,
   "bloomberg.wd1.myworkdayjobs.com": 2,
-  "xboxgaming.wd1.myworkdayjobs.com": 2,
   "vibrantz.wd503.myworkdayjobs.com": 2,
   "pipersandler.wd501.myworkdayjobs.com": 2,
-  "jabil.wd5.myworkdayjobs.com": 2,
   "zoll.wd5.myworkdayjobs.com": 2,
+  "analogdevices.wd1.myworkdayjobs.com": 2,
   "arkbluecross.wd1.myworkdayjobs.com": 2,
   "bcbsks.wd1.myworkdayjobs.com": 2,
+  "proofpoint.wd5.myworkdayjobs.com": 2,
   "genpt.wd1.myworkdayjobs.com": 2,
   "invenergyllc.wd1.myworkdayjobs.com": 2,
-  "cooperstandard.wd1.myworkdayjobs.com": 1,
+  "caresource.wd1.myworkdayjobs.com": 2,
+  "chathamfinancial.wd501.myworkdayjobs.com": 2,
+  "cardinalhealth.wd1.myworkdayjobs.com": 1,
+  "www.mongodb.com": 1,
+  "iheartmedia.wd5.myworkdayjobs.com": 1,
+  "soti.wd3.myworkdayjobs.com": 1,
   "vhr-epri.wd1.myworkdayjobs.com": 1,
   "amgen.wd1.myworkdayjobs.com": 1,
-  "ejwl.fa.us2.oraclecloud.com": 1,
-  "td.wd3.myworkdayjobs.com": 1,
+  "starfish.wd501.myworkdayjobs.com": 1,
+  "hitachi.wd1.myworkdayjobs.com": 1,
   "toppan.wd108.myworkdayjobs.com": 1,
   "mckesson.wd3.myworkdayjobs.com": 1,
   "www.sentinelone.com": 1,
-  "astemo.wd102.myworkdayjobs.com": 1,
-  "axalta.wd1.myworkdayjobs.com": 1,
-  "kencogroup.wd12.myworkdayjobs.com": 1,
-  "ms.wd5.myworkdayjobs.com": 1,
-  "uhyus.wd12.myworkdayjobs.com": 1,
-  "erickson.wd108.myworkdayjobs.com": 1,
-  "littelfuse.wd1.myworkdayjobs.com": 1,
-  "empower.wd12.myworkdayjobs.com": 1,
-  "son.wd108.myworkdayjobs.com": 1,
-  "williammary.wd12.myworkdayjobs.com": 1,
-  "alcon.wd5.myworkdayjobs.com": 1,
   "jobs.boehringer-ingelheim.com": 1,
-  "texascapitalbank.wd12.myworkdayjobs.com": 1,
+  "career.skf.com": 1,
+  "axalta.wd1.myworkdayjobs.com": 1,
+  "ms.wd5.myworkdayjobs.com": 1,
+  "littelfuse.wd1.myworkdayjobs.com": 1,
+  "morningstar.wd5.myworkdayjobs.com": 1,
   "slrconsulting.wd103.myworkdayjobs.com": 1,
+  "verdantas.wd108.myworkdayjobs.com": 1,
   "ankura.wd5.myworkdayjobs.com": 1,
+  "costar.wd1.myworkdayjobs.com": 1,
   "ledcor.wd3.myworkdayjobs.com": 1,
+  "theclearinghouse.wd108.myworkdayjobs.com": 1,
+  "moffitt.wd108.myworkdayjobs.com": 1,
+  "athene.wd5.myworkdayjobs.com": 1,
   "aveva.wd3.myworkdayjobs.com": 1,
   "mars.wd3.myworkdayjobs.com": 1,
   "withum.wd108.myworkdayjobs.com": 1,
@@ -849,6 +1051,7 @@
   "factset.wd108.myworkdayjobs.com": 1,
   "heidrick.wd1.myworkdayjobs.com": 1,
   "sunlife.wd3.myworkdayjobs.com": 1,
+  "cibc.wd3.myworkdayjobs.com": 1,
   "bpinternational.wd3.myworkdayjobs.com": 1,
   "alcoa.wd5.myworkdayjobs.com": 1,
   "bbinsurance.wd1.myworkdayjobs.com": 1,
@@ -856,19 +1059,22 @@
   "abbott.wd5.myworkdayjobs.com": 1,
   "cae.wd3.myworkdayjobs.com": 1,
   "mosaic.wd5.myworkdayjobs.com": 1,
-  "ciena.wd5.myworkdayjobs.com": 1,
   "cityofvancouver.wd5.myworkdayjobs.com": 1,
   "kimberlyclark.wd1.myworkdayjobs.com": 1,
   "wgl.wd5.myworkdayjobs.com": 1,
+  "workday.wd5.myworkdayjobs.com": 1,
+  "canadiansolar.wd5.myworkdayjobs.com": 1,
   "churchdwight.wd1.myworkdayjobs.com": 1,
   "equifax.wd5.myworkdayjobs.com": 1,
   "dexcom.wd1.myworkdayjobs.com": 1,
   "multimatic.wd10.myworkdayjobs.com": 1,
   "shell.wd3.myworkdayjobs.com": 1,
   "genmills.wd1.myworkdayjobs.com": 1,
+  "arrowstreetcapital.wd5.myworkdayjobs.com": 1,
   "ntst.wd1.myworkdayjobs.com": 1,
   "fanniemae.wd1.myworkdayjobs.com": 1,
   "medline.wd5.myworkdayjobs.com": 1,
+  "draftkings.wd1.myworkdayjobs.com": 1,
   "vermeer.wd5.myworkdayjobs.com": 1,
   "trwd.wd1.myworkdayjobs.com": 1,
   "fnbcorp.wd501.myworkdayjobs.com": 1,
@@ -888,20 +1094,19 @@
   "peak6group.wd1.myworkdayjobs.com": 1,
   "www.citadel.com": 1,
   "boeing.wd1.myworkdayjobs.com": 1,
-  "mmc.wd1.myworkdayjobs.com": 1,
   "maryfreebed.wd12.myworkdayjobs.com": 1,
   "astreya.wd5.myworkdayjobs.com": 1,
-  "snapchat.wd1.myworkdayjobs.com": 1,
   "ardian.wd103.myworkdayjobs.com": 1,
   "generac.wd5.myworkdayjobs.com": 1,
-  "mtb.wd5.myworkdayjobs.com": 1,
-  "cvshealth.wd1.myworkdayjobs.com": 1,
+  "uline.wd1.myworkdayjobs.com": 1,
   "ambarella.wd108.myworkdayjobs.com": 1,
   "unitytech.wd1.myworkdayjobs.com": 1,
   "nrel.wd5.myworkdayjobs.com": 1,
   "firstnational.wd12.myworkdayjobs.com": 1,
+  "meredith.wd5.myworkdayjobs.com": 1,
   "silabs.wd1.myworkdayjobs.com": 1,
   "insulet.wd5.myworkdayjobs.com": 1,
+  "realtyincome.wd108.myworkdayjobs.com": 1,
   "campbellsoup.wd5.myworkdayjobs.com": 1,
   "cisive.wd108.myworkdayjobs.com": 1,
   "rhsc.wd5.myworkdayjobs.com": 1,
@@ -915,6 +1120,7 @@
   "cna.wd1.myworkdayjobs.com": 1,
   "graco.wd501.myworkdayjobs.com": 1,
   "newrez.wd1.myworkdayjobs.com": 1,
+  "ingredion.wd1.myworkdayjobs.com": 1,
   "azmag.wd108.myworkdayjobs.com": 1,
   "emcins.wd5.myworkdayjobs.com": 1,
   "dmainc.wd5.myworkdayjobs.com": 1,
@@ -923,7 +1129,6 @@
   "corpartners.wd5.myworkdayjobs.com": 1,
   "llbean.wd1.myworkdayjobs.com": 1,
   "careers.upstart.com": 1,
-  "kiewitcareers.kiewit.com": 1,
   "argonne.wd1.myworkdayjobs.com": 1,
   "austalusa.wd1.myworkdayjobs.com": 1,
   "originbank.wd1.myworkdayjobs.com": 1,
@@ -935,11 +1140,11 @@
   "tdwilliamson.wd1.myworkdayjobs.com": 1,
   "labcorp.wd1.myworkdayjobs.com": 1,
   "saabusa.wd1.myworkdayjobs.com": 1,
+  "servco.wd5.myworkdayjobs.com": 1,
   "nasdaq.wd1.myworkdayjobs.com": 1,
   "elevancehealth.wd1.myworkdayjobs.com": 1,
   "revvity.wd103.myworkdayjobs.com": 1,
   "onehealthineers.wd3.myworkdayjobs.com": 1,
-  "vrtx.wd501.myworkdayjobs.com": 1,
   "barclays.wd3.myworkdayjobs.com": 1,
   "pae.wd1.myworkdayjobs.com": 1,
   "dairynet.wd1.myworkdayjobs.com": 1,
@@ -948,8 +1153,8 @@
   "tmnas.wd5.myworkdayjobs.com": 1,
   "pwc.wd3.myworkdayjobs.com": 1,
   "cranecompany.wd5.myworkdayjobs.com": 1,
-  "simonsfoundation.wd1.myworkdayjobs.com": 1,
   "flybreeze.wd503.myworkdayjobs.com": 1,
+  "tapestry.wd108.myworkdayjobs.com": 1,
   "wf.wd1.myworkdayjobs.com": 1,
   "godirect.wd5.myworkdayjobs.com": 1,
   "copeland.wd5.myworkdayjobs.com": 1,
@@ -964,10 +1169,12 @@
   "ncr.wd1.myworkdayjobs.com": 1,
   "ngc.wd1.myworkdayjobs.com": 1,
   "ally.wd1.myworkdayjobs.com": 1,
+  "jci.wd5.myworkdayjobs.com": 1,
   "wgu.wd5.myworkdayjobs.com": 1,
   "venerable.wd5.myworkdayjobs.com": 1,
   "uasys.wd5.myworkdayjobs.com": 1,
-  "chathamfinancial.wd501.myworkdayjobs.com": 1,
-  "manulife.wd3.myworkdayjobs.com": 1
+  "jbtm.wd108.myworkdayjobs.com": 1,
+  "global.wd1.myworkdayjobs.com": 1,
+  "jj.wd5.myworkdayjobs.com": 1
  }
 }
