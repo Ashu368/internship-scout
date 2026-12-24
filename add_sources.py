@@ -400,6 +400,9 @@ now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H")
 for b in sorted(read, key=turn):
     last_read[name_of(b)] = now
     for co, title, locs, url, posted, extra in read[b]:
+        # Palantir or Neuralink keep the same undated posting up for years; from an unknown company it is usually forgotten
+        if "2027" not in title and posted and TODAY - posted > timedelta(days=365) and companies.rank(co) < 2:
+            continue
         add(co, title, locs, cat_of(title), grad_flag(title), url, posted,
             {**extra, **({} if "2027" in title else {"ns": 1}), "bd": TODAY.isoformat()}, source="employer job boards")
 

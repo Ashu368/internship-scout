@@ -1,26 +1,31 @@
 {
- "when": "2026-12-24T13:01:40.899Z",
- "list": "Loading open roles…",
+ "when": "2026-12-24T16:54:03.614Z",
+ "list": "10649 open roles · list updated Dec 24",
  "summary": {
   "people": 100,
   "errors": [],
   "noResults": [],
   "fewResults": [],
-  "avgRelevantTop10": 9.1,
-  "avgRelevantTop10WithType": 9.6,
+  "avgRelevantTop10": 8.9,
+  "avgRelevantTop10WithType": 9.5,
   "weakRelevance": [
-   "44 financial analyst: 5/10",
+   "44 financial analyst: 3/10",
    "81 chemistry: 4/10",
-   "85 public health: 4/10",
-   "87 pre med: 5/10",
-   "89 neuroscience: 2/10"
+   "85 public health: 3/10",
+   "87 pre med: 4/10",
+   "89 neuroscience: 2/10",
+   "97 hospitality: 3/10"
   ],
-  "onlyElsewhere": 7,
+  "onlyElsewhere": 6,
   "weakLocation": [
-   "51 private equity @ Philadelphia: 2/3 near"
+   "48 tax @ Philadelphia: 2/3 near",
+   "51 private equity @ Philadelphia: 3/4 near"
   ],
-  "withIssues": 1,
-  "slowestMs": 37
+  "withIssues": 0,
+  "topShare": 1,
+  "topRoles": 2709,
+  "startupRoles": 1179,
+  "slowestMs": 59
  },
  "sweep": {
   "searches": 3000,
@@ -30,13 +35,13 @@
   "notNearby": 0,
   "notNearbyList": [],
   "slowSearches": 0,
-  "slowestMs": 30,
+  "slowestMs": 70,
   "avgRelevantTop10": 9.4,
   "weakJobs": [
    "hospitality 0.7/10",
-   "film 3.7/10",
-   "sports management 5/10",
-   "neuroscience 5.9/10"
+   "film 2.3/10",
+   "public health 4.6/10",
+   "sports management 4.7/10"
   ]
  },
  "features": [
@@ -157,6 +162,61 @@
   },
   {
    "name": "unticking \"only roles I qualify for\" shows the hidden ones with a reason",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the first page leads with top companies and startups",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no company fills the first page",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Top companies shows only those",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Startups shows only startups, each labelled",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the number on the button matches the list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Well known shows only well known employers",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the choice is kept for the next visit",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "All companies brings everyone back",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping a company shows only its roles",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "tapping it again shows everyone",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Indiana is in the US",
    "ok": true,
    "detail": ""
   },
@@ -310,8 +370,8 @@
   },
   {
    "name": "no rule breaks (citizenship, visa, year, work style, abroad)",
-   "ok": false,
-   "why": "1 students saw roles they should not"
+   "ok": true,
+   "why": ""
   },
   {
    "name": "top 10 is on target (7.5 of 10 on average)",
@@ -324,7 +384,12 @@
    "why": ""
   },
   {
-   "name": "every feature works (50 checks, on a laptop and a phone)",
+   "name": "top companies and startups are listed (Best match leads with them)",
+   "ok": true,
+   "why": ""
+  },
+  {
+   "name": "every feature works (61 checks, on a laptop and a phone)",
    "ok": true,
    "why": ""
   },
@@ -353,10 +418,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 114,
-   "local": 114,
+   "count": 117,
+   "local": 117,
    "far": 0,
-   "ms": 37,
+   "ms": 59,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -365,14 +430,14 @@
    "note": "",
    "empty": false,
    "headline": "Software engineering intern internships near Atlanta, GA",
-   "hidden": "near Atlanta, GA · hiding 1 for US citizens only, 5 for citizens and green card holders only, 7 that don't sponsor visas, 9 for other graduation years, 9 for grad students, 101 outside the US",
+   "hidden": "near Atlanta, GA · hiding 1 for US citizens only, 5 for citizens and green card holders only, 7 that don't sponsor visas, 8 for other graduation years, 9 for grad students, 82 outside the US",
    "issues": [],
    "top5": [
-    "Lifeway | Software Engineer Intern - Full Stack - Back-End | Remote in USA | 100Strong match",
-    "GE Vernova | Software Test Engineer – GridOS, Intern | Atlanta, GA | 90Strong match",
-    "RaceTrac | Software Developer Intern | Atlanta, GA | 90Strong match",
-    "Hive Financial Systems | Software Engineer Intern | Atlanta, GA | 90Strong match",
-    "SoloPulse | Software Engineer, Co-op | Peachtree Corners, GA | 90Strong match"
+    "Intuit | Software Engineer Intern - Full Stack | Atlanta, GA | 100Strong match",
+    "TikTok | Software Engineer Intern - Video-on-Demand Algorithm | San Jose, CA | 90Strong match",
+    "Salesforce | Software Engineer, Intern | Atlanta, GA | 90Strong match",
+    "Hermeus | Flight Software & GNC, Intern | Atlanta, GA | 90Strong match",
+    "GE Vernova | Software Test Engineer – GridOS, Intern | Atlanta, GA | 90Strong match"
    ]
   },
   {
@@ -383,10 +448,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 126,
-   "local": 126,
+   "count": 128,
+   "local": 128,
    "far": 0,
-   "ms": 24,
+   "ms": 36,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -395,14 +460,14 @@
    "note": "",
    "empty": false,
    "headline": "Software engineer internships near atlanta",
-   "hidden": "near Atlanta, GA · hiding 1 for US citizens only, 5 for other graduation years, 9 for grad students, 101 outside the US",
+   "hidden": "near Atlanta, GA · hiding 1 for US citizens only, 5 for other graduation years, 9 for grad students, 82 outside the US",
    "issues": [],
    "top5": [
-    "Lifeway | Software Engineer Intern - Full Stack - Back-End | Remote in USA | 100Strong match",
-    "Hive Financial Systems | Software Engineer Intern | Atlanta, GA | 90Strong match",
-    "SoloPulse | Software Engineer, Co-op | Peachtree Corners, GA | 90Strong match",
-    "Macy's | Software Engineer Intern | Johns Creek, GA | 90Strong match",
-    "Assurant | Software Engineer Intern | Miami, FL | 90Strong match"
+    "Intuit | Software Engineer Intern - Full Stack | Atlanta, GA | 100Strong match",
+    "Anduril | Software Engineer, Intern | Atlanta, GA | 90Strong match",
+    "TikTok | Software Engineer Intern - Video-on-Demand Algorithm | San Jose, CA | 90Strong match",
+    "Pinterest | Software Engineer Intern | Remote in USA | 90Strong match",
+    "Salesforce | Software Engineer, Intern | Atlanta, GA | 90Strong match"
    ]
   },
   {
@@ -413,26 +478,26 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 185,
-   "local": 185,
+   "count": 208,
+   "local": 208,
    "far": 0,
-   "ms": 29,
+   "ms": 43,
    "rel": 10,
    "relCat": 10,
-   "near": 19,
+   "near": 20,
    "top": 20,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "SWE internships near NYC",
-   "hidden": "near New York, NY · hiding 5 for US citizens only, 2 for citizens and green card holders only, 9 that don't sponsor visas, 9 for other graduation years, 8 for grad students, 101 outside the US",
+   "hidden": "near New York, NY · hiding 10 for US citizens only, 2 for citizens and green card holders only, 10 that don't sponsor visas, 13 for other graduation years, 11 for grad students, 82 outside the US",
    "issues": [],
    "top5": [
-    "Lifeway | Software Engineer Intern - Full Stack - Back-End | Remote in USA | 100Strong match",
-    "Illinois Tool Works | Software Development Intern | Pennsylvania | 90Strong match",
-    "Amazon | Junior Software Development Engineer Intern - Jr. Developer Program | NYC | 90Strong match",
-    "Schonfeld | Software Engineer Intern | Greenwich, CT | 90Strong match",
-    "Winklevoss Capital | Software Engineer Intern | NYC | 90Strong match"
+    "Amazon | Junior Software Development Engineer Intern - Jr. Developer Program | New York, NY | 90Strong match",
+    "Notion | Software Engineer Intern - iOS | New York, NY | 90Strong match",
+    "Simons Foundation | Software Engineer Intern | New York, NY | 90Strong match",
+    "Intuit | Software Engineer Intern - Full Stack | New York, NY | 100Strong match",
+    "Microsoft | Software Engineer Intern - CoreAI | New York, NY | 80Strong match"
    ]
   },
   {
@@ -443,10 +508,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 29,
-   "local": 29,
+   "count": 31,
+   "local": 31,
    "far": 0,
-   "ms": 18,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -455,14 +520,14 @@
    "note": "",
    "empty": false,
    "headline": "Backend internships near New York",
-   "hidden": "near New York, NY · hiding 2 for other graduation years, 3 for grad students, 4 outside the US",
+   "hidden": "near New York, NY · hiding 3 for other graduation years, 3 for grad students, 3 outside the US",
    "issues": [],
    "top5": [
     "Tapestry Energy | Software Engineering – Backend, Intern | New York City, NY | 80Strong match",
+    "TikTok | Backend Software Engineer Intern - Global E-Commerce | San Jose, CA | 80Strong match",
+    "TikTok | Backend Software Engineer Intern - LIVE Foundation Governance Engineering | San Jose, CA | 80Strong match",
     "Eulerity | Backend Developer, Intern | New York City, NY | 80Strong match",
-    "ByteDance | Backend Development Engineer Intern, Infrastructure Platform Delivery | San Jose, CA | 80Strong match",
-    "Bask Health | Backend Engineer Intern | Remote in USA | 80Strong match",
-    "TikTok | Backend Software Engineer Intern - Global E-Commerce | San Jose, CA | 80Strong match"
+    "ByteDance | Backend Development Engineer Intern, Infrastructure Platform Delivery | San Jose, CA | 80Strong match"
    ]
   },
   {
@@ -476,7 +541,7 @@
    "count": 47,
    "local": 7,
    "far": 40,
-   "ms": 14,
+   "ms": 15,
    "rel": 9,
    "relCat": 10,
    "near": 7,
@@ -488,11 +553,11 @@
    "hidden": "near New York, NY, plus 40 in other places (7 say remote) · hiding 1 outside the US",
    "issues": [],
    "top5": [
-    "BlinqLABS | Java Web Development Intern | Remote in USA | 100Strong match",
-    "Lifeway | Front-End Engineer Intern | Nashville, TN | 90Strong match",
-    "Bask Health | Frontend Engineer Intern, Frontend Engineering | Remote in USA | 80Strong match",
     "TikTok | Frontend Engineer Intern - Open Platform | San Jose, CA | 80Strong match",
-    "TikTok | Frontend Engineer Intern - Global CRM | San Jose, CA | 80Strong match"
+    "TikTok | Frontend Engineer Intern - Global CRM | San Jose, CA | 80Strong match",
+    "BlinqLABS | Java Web Development Intern | Remote in USA | 100Strong match",
+    "TikTok | Frontend Engineer Intern - Ads Interface | San Jose, CA | 80Strong match",
+    "Bask Health | Frontend Engineer Intern - Frontend Engineering | Remote in USA | 80Strong match"
    ]
   },
   {
@@ -506,7 +571,7 @@
    "count": 99,
    "local": 99,
    "far": 0,
-   "ms": 15,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -515,14 +580,14 @@
    "note": "",
    "empty": false,
    "headline": "Full stack internships near Chicago",
-   "hidden": "near Chicago, IL · hiding 2 for US citizens only, 3 for other graduation years, 5 for grad students, 65 outside the US",
+   "hidden": "near Chicago, IL · hiding 3 for US citizens only, 3 for other graduation years, 6 for grad students, 50 outside the US",
    "issues": [],
    "top5": [
+    "AbbVie | Business Technology Solutions Intern - Data & Software Engineering, Undergraduate | North Chicago, IL | 80Strong match",
     "Lifeway | Software Engineer Intern - Full Stack - Back-End | Remote in USA | 100Strong match",
-    "BlinqLABS | Java Web Development Intern | Remote in USA | 100Strong match",
-    "NinjaHoldings | Software Engineer Intern | Chicago, IL | 90Strong match",
-    "Illinois Housing Development Authority | Software Engineer Intern | Chicago, IL | 90Strong match",
-    "Zebra Technologies | Software Engineer, Intern | Lincolnshire, IL | 90Strong match"
+    "TikTok | Software Engineer Intern - Video-on-Demand Algorithm | San Jose, CA | 90Strong match",
+    "Pinterest | Software Engineer Intern | Remote in USA | 90Strong match",
+    "Chicago Trading Company | Software Engineering, Intern | Chicago, IL | 90Strong match"
    ]
   },
   {
@@ -533,10 +598,10 @@
    "auth": "cit",
    "mode": "h",
    "resume": true,
-   "count": 21,
+   "count": 20,
    "local": 3,
-   "far": 18,
-   "ms": 9,
+   "far": 17,
+   "ms": 10,
    "rel": 10,
    "relCat": 10,
    "near": 3,
@@ -545,14 +610,14 @@
    "note": "",
    "empty": false,
    "headline": "Mobile app developer internships near Chicago, IL",
-   "hidden": "near Chicago, IL, plus 18 in other places (1 say hybrid, the rest don't say)",
+   "hidden": "near Chicago, IL, plus 17 in other places (1 say hybrid, the rest don't say)",
    "issues": [],
    "top5": [
-    "PayPal | Mobile Engineer Intern | Austin, TX | 100Strong match",
-    "Life Fitness | Android Software Engineer Intern | Schaumburg, IL | 90Strong match",
+    "PayPal | Mobile Engineer Intern | Chicago, IL | 100Strong match",
     "Motorola Solutions | Android Platform Software Engineer Intern | Schaumburg, IL | 80Strong match",
+    "Life Fitness | Android Software Engineer Intern | Schaumburg, IL | 90Strong match",
     "Skydio | Mobile Software Engineer, Intern | San Mateo, CA | 100Strong match",
-    "Tesla | Mobile Applications Intern - Automated Diagnostics | Palo Alto, CA | 100Strong match"
+    "Rivian and Volkswagen Group Technologies | Software Engineer Intern - Applications - Infotainment & Mobile | Palo Alto, CA | 90Strong match"
    ]
   },
   {
@@ -563,10 +628,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 89,
-   "local": 89,
+   "count": 88,
+   "local": 88,
    "far": 0,
-   "ms": 13,
+   "ms": 20,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -575,14 +640,14 @@
    "note": "",
    "empty": false,
    "headline": "Machine learning internships near Dallas",
-   "hidden": "near Dallas, TX · hiding 2 for US citizens only, 1 for citizens and green card holders only, 9 that don't sponsor visas, 2 for other graduation years, 36 for grad students, 42 outside the US",
+   "hidden": "near Dallas, TX · hiding 2 for US citizens only, 1 for citizens and green card holders only, 9 that don't sponsor visas, 2 for other graduation years, 40 for grad students, 32 outside the US",
    "issues": [],
    "top5": [
-    "Crowe | Machine Learning, Intern | Chicago, IL",
     "TikTok | Machine Learning Engineer Project Intern - Global Monetization Product and Technology | San Jose, CA",
     "TikTok | Machine Learning Engineer Intern | San Jose, CA",
+    "Crowe | Machine Learning, Intern | Dallas, TX",
     "ByteDance | Machine Learning Engineer Intern, AML-Engine-Orchestration | San Jose, CA",
-    "ByteDance | Visual Generation & Multimodal Evaluation Machine Learning Engineer Intern, AML-Ark-US | Seattle, WA"
+    "TikTok | Machine Learning Engineer Intern - Ads Signal & Measurement | San Jose, CA"
    ]
   },
   {
@@ -596,7 +661,7 @@
    "count": 86,
    "local": 86,
    "far": 0,
-   "ms": 32,
+   "ms": 22,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -605,14 +670,14 @@
    "note": "",
    "empty": false,
    "headline": "AI intern internships near Houston TX",
-   "hidden": "near Houston, TX · hiding 3 for other graduation years, 32 for grad students, 42 outside the US",
+   "hidden": "near Houston, TX · hiding 3 for other graduation years, 36 for grad students, 32 outside the US",
    "issues": [],
    "top5": [
-    "Crowe | Machine Learning, Intern | Chicago, IL | 100Strong match",
+    "Accenture | AI/ML Computational Scientist, Intern | Houston, TX | 80Strong match",
     "TikTok | Machine Learning Engineer Intern | San Jose, CA | 100Strong match",
-    "TikTok | Machine Learning Engineer Intern, TikTok-Data-Search-Local Service | San Jose, CA | 100Strong match",
-    "TikTok | Machine Learning Engineer Intern, TikTok-Data-Search-Basic Ranking | San Jose, CA | 100Strong match",
-    "TikTok | Machine Learning Engineer Intern, Visual Search | San Jose, CA | 100Strong match"
+    "Lockheed Martin | AI Factory Apps Intern | Remote in USA | 80Strong match",
+    "Bristol Myers Squibb | Agentic AI & Enterprise Workflow Automation Intern | Remote in USA | 80Strong match",
+    "Amgen | Undergrad – AI-Enabled Staff Allocation, Intern | United States | 80Strong match"
    ]
   },
   {
@@ -623,10 +688,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 116,
-   "local": 116,
+   "count": 122,
+   "local": 122,
    "far": 0,
-   "ms": 12,
+   "ms": 13,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -635,14 +700,14 @@
    "note": "",
    "empty": false,
    "headline": "Data science internships near Austin",
-   "hidden": "near Austin, TX · hiding 79 outside the US",
+   "hidden": "near Austin, TX · hiding 60 outside the US",
    "issues": [],
    "top5": [
-    "John Deere | Part-Time Student Intern, Data Science and Analytics | Urbandale, IA",
-    "John Deere | Data Science and Analytics, Student | Austin, TX",
     "Applied Materials | Data Scientist Intern | Austin, TX",
-    "Integra FEC | Data Scientist, Intern | Austin, TX",
-    "Google | Business Data Scientist Intern | Palo Alto, CA"
+    "Instacart | Data Science PhD, Intern | United States",
+    "Google | Business Data Scientist Intern | Austin, TX",
+    "Bristol Myers Squibb | Data Science, Intern | United States",
+    "Google | Data Scientist Research Intern - PhD | Austin, TX"
    ]
   },
   {
@@ -656,7 +721,7 @@
    "count": 89,
    "local": 9,
    "far": 80,
-   "ms": 18,
+   "ms": 20,
    "rel": 10,
    "relCat": 10,
    "near": 9,
@@ -665,14 +730,14 @@
    "note": "",
    "empty": false,
    "headline": "Data analyst internships near Seattle",
-   "hidden": "near Seattle, WA, plus 80 in other places (0 say on site, the rest don't say) · hiding 56 outside the US",
+   "hidden": "near Seattle, WA, plus 80 in other places (0 say on site, the rest don't say) · hiding 44 outside the US",
    "issues": [],
    "top5": [
-    "WSP | Transportation Data Analyst, Intern | Seattle, WA | 100Strong match",
     "Boeing | Data Analytics Intern | Everett, WA | 90Strong match",
+    "WSP | Transportation Data Analyst, Intern | Seattle, WA | 100Strong match",
     "Amazon | Business Intelligence Engineer Intern | Seattle, WA | 90Strong match",
-    "Amazon | Business Analyst Intern | Bellevue, WA | 90Strong match",
-    "Microsoft | Software Engineer Intern, Data Platform/Analytics | Redmond, WA | 87Strong match"
+    "Microsoft | Software Engineer Intern, Data Platform/Analytics | Redmond, WA | 87Strong match",
+    "Amazon | Business Analyst Intern | Bellevue, WA | 90Strong match"
    ]
   },
   {
@@ -683,10 +748,10 @@
    "auth": "cit",
    "mode": "o",
    "resume": true,
-   "count": 41,
-   "local": 41,
+   "count": 36,
+   "local": 36,
    "far": 0,
-   "ms": 12,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -695,14 +760,14 @@
    "note": "",
    "empty": false,
    "headline": "Data analytics internships near San Francisco",
-   "hidden": "near SF Bay Area, CA (9 say on site, the rest don't say) · hiding 7 for other graduation years, 5 for grad students, 56 outside the US",
+   "hidden": "near SF Bay Area, CA (4 say on site, the rest don't say) · hiding 6 for other graduation years, 5 for grad students, 44 outside the US",
    "issues": [],
    "top5": [
     "Simbe Robotics | Data Analytics & Data Science, Intern | San Francisco, CA | 90Strong match",
-    "Corsair | HR Data Analytics Intern | Milpitas, CA | 90Strong match",
-    "Corsair | E-commerce Data Analytics Intern | Milpitas, CA | 90Strong match",
-    "Astera Labs | Data Analytics, Intern | San Jose, CA | 90Strong match",
-    "Lanteris Space | Data Analytics and Automation, Intern | Palo Alto, CA | 87Strong match"
+    "Pika | Growth Analytics Intern, Applied AI | Palo Alto, CA | 80Strong match",
+    "Meta | Optical Engineering AI and Data Analytics Intern | Sunnyvale, CA | 87Strong match",
+    "Lanteris Space | Data Analytics and Automation, Intern | Palo Alto, CA | 87Strong match",
+    "Illumio | Security and Compliance Analyst, Intern | Sunnyvale, CA | 35Stretch"
    ]
   },
   {
@@ -713,26 +778,26 @@
    "auth": "visa",
    "mode": "hr",
    "resume": true,
-   "count": 15,
-   "local": 15,
-   "far": 0,
-   "ms": 9,
+   "count": 85,
+   "local": 14,
+   "far": 71,
+   "ms": 20,
    "rel": 10,
    "relCat": 10,
-   "near": 15,
-   "top": 15,
-   "farOk": 0,
+   "near": 14,
+   "top": 14,
+   "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Data engineering internships near Bay Area",
-   "hidden": "near SF Bay Area, CA (9 say hybrid or remote, the rest don't say) · hiding 1 for US citizens only, 1 that don't sponsor visas, 4 outside the US",
+   "hidden": "near SF Bay Area, CA, plus 71 in other places (9 say hybrid or remote, the rest don't say) · hiding 1 for US citizens only, 1 that don't sponsor visas, 3 outside the US",
    "issues": [],
    "top5": [
-    "Barracuda Networks | Data Engineer Intern | Campbell, CA | 100Strong match",
+    "TikTok | Data Engineer Intern, Data Platform TikTok BP | San Jose, CA | 90Strong match",
     "TikTok | Data Engineer Intern - Monetization Data | San Jose, CA | 100Strong match",
-    "University of Phoenix | Data Engineer Intern | Remote in USA | 100Strong match",
-    "Angi | Data Engineering, Intern | United States | 100Strong match",
-    "Wurl | Data Engineering, Intern | United States | 100Strong match"
+    "TikTok | Data Engineer Intern - Data Platform Global Live | San Jose, CA | 90Strong match",
+    "Wurl | Data Engineering, Intern | United States | 100Strong match",
+    "Barracuda Networks | Data Engineer Intern | Campbell, CA | 100Strong match"
    ]
   },
   {
@@ -746,7 +811,7 @@
    "count": 22,
    "local": 22,
    "far": 0,
-   "ms": 12,
+   "ms": 15,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -758,11 +823,11 @@
    "hidden": "near Los Angeles, CA · hiding 2 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
+    "General Matter | Information Security Engineer, Intern | Los Angeles, CA | 100Strong match",
+    "Varda Space | Cybersecurity, Intern | El Segundo, CA | 100Strong match",
     "Trace3 | Security, Intern | Irvine, CA | 100Strong match",
-    "EP Wealth Advisors | Cybersecurity, Intern | Torrance, CA | 100Strong match",
-    "Tevora | Cybersecurity – Threat, Intern | Irvine, CA | 100Strong match",
-    "Tevora | Cybersecurity – Solutions, Intern | Irvine, CA | 100Strong match",
-    "Tevora | Cybersecurity – Systems and Organizations Controls (SOC), Intern | Irvine, CA | 100Strong match"
+    "Labelbox | Cyber Security Intern (contract)  | Remote in USA | 100Strong match",
+    "General Dynamics Mission Systems | Cybersecurity Defense and Resilience, Intern | Scottsdale, AZ | 100Strong match"
    ]
   },
   {
@@ -773,26 +838,26 @@
    "auth": "cit",
    "mode": "r",
    "resume": true,
-   "count": 11,
-   "local": 11,
+   "count": 10,
+   "local": 10,
    "far": 0,
-   "ms": 11,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
-   "near": 11,
-   "top": 11,
+   "near": 10,
+   "top": 10,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Cyber security analyst internships near Boston",
-   "hidden": "near Boston, MA (11 say remote) · hiding 1 outside the US",
+   "hidden": "near Boston, MA (10 say remote) · hiding 1 outside the US",
    "issues": [],
    "top5": [
+    "Labelbox | Cyber Security Intern (contract)  | Remote in USA | 100Strong match",
     "General Dynamics Mission Systems | Cybersecurity Defense and Resilience, Intern | Scottsdale, AZ | 100Strong match",
-    "Centene Corporation | Undergraduate Firewall Security Engineer Intern | Remote in USA | 100Strong match",
     "AT&T | Cybersecurity, Intern | Middletown, NJ | 100Strong match",
     "CACI | Cybersecurity Intern | Remote in USA | 100Strong match",
-    "ibotta | Information Security Intern | Remote in USA | 100Strong match"
+    "TikTok | Machine Learning Engineer Intern - TikTok Privacy and Security | San Jose, CA | 45Stretch"
    ]
   },
   {
@@ -803,11 +868,11 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 37,
-   "local": 37,
+   "count": 38,
+   "local": 38,
    "far": 0,
-   "ms": 13,
-   "rel": 10,
+   "ms": 16,
+   "rel": 8,
    "relCat": 10,
    "near": 20,
    "top": 20,
@@ -815,14 +880,14 @@
    "note": "",
    "empty": false,
    "headline": "IT intern internships near Washington DC",
-   "hidden": "near Washington, DC · hiding 5 for US citizens only, 3 that don't sponsor visas, 7 for other graduation years, 4 outside the US",
+   "hidden": "near Washington, DC · hiding 6 for US citizens only, 3 that don't sponsor visas, 7 for other graduation years, 1 outside the US",
    "issues": [],
    "top5": [
-    "Strada Education Foundation | Information Technology, Intern | Indianapolis, IN | 90Strong match",
+    "Procter & Gamble | Site Digital IT Manager, Intern | Alexandria, VA | 90Strong match",
+    "Strada Education Foundation | Information Technology, Intern | Washington, DC | 90Strong match",
     "Peraton | Business Information Technology, Intern | Reston, VA | 45Stretch",
-    "Leidos | Network Site Design Intern | Remote in USA | 90Strong match",
-    "General Dynamics Mission Systems | Network Developer, Intern | Scottsdale, AZ | 49Stretch",
-    "ByteDance | Network Software Development Engineer Intern, Network Observation | San Jose, CA | 49Stretch"
+    "Amgen | Commercialization Technology – Decision Support, Intern | United States | 45Stretch",
+    "Leidos | Network Site Design Intern | Remote in USA | 90Strong match"
    ]
   },
   {
@@ -833,11 +898,11 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 44,
-   "local": 44,
+   "count": 46,
+   "local": 46,
    "far": 0,
-   "ms": 13,
-   "rel": 10,
+   "ms": 17,
+   "rel": 8,
    "relCat": 10,
    "near": 20,
    "top": 20,
@@ -845,14 +910,14 @@
    "note": "",
    "empty": false,
    "headline": "Information systems internships near DC",
-   "hidden": "near Washington, DC · hiding 7 for other graduation years, 4 outside the US",
+   "hidden": "near Washington, DC · hiding 7 for other graduation years, 1 outside the US",
    "issues": [],
    "top5": [
-    "Strada Education Foundation | Information Technology, Intern | Indianapolis, IN | 90Strong match",
+    "Procter & Gamble | Site Digital IT Manager, Intern | Alexandria, VA | 90Strong match",
+    "Lockheed Martin | AI Intern, IT Health Digital Solutions | Arlington, VA | 35Stretch",
+    "Strada Education Foundation | Information Technology, Intern | Washington, DC | 90Strong match",
     "Peraton | Business Information Technology, Intern | Reston, VA | 45Stretch",
-    "Lockheed Martin | AI Intern, IT Health Digital Solutions | Fort Worth, TX | 35Stretch",
-    "Leidos | Network Site Design Intern | Remote in USA | 90Strong match",
-    "General Dynamics Mission Systems | Network Developer, Intern | Scottsdale, AZ | 49Stretch"
+    "Amgen | Commercialization Technology – Decision Support, Intern | United States | 45Stretch"
    ]
   },
   {
@@ -863,10 +928,10 @@
    "auth": "pr",
    "mode": "r",
    "resume": true,
-   "count": 33,
-   "local": 33,
+   "count": 34,
+   "local": 34,
    "far": 0,
-   "ms": 10,
+   "ms": 12,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -875,14 +940,14 @@
    "note": "",
    "empty": false,
    "headline": "Cloud internships near Denver",
-   "hidden": "near Denver, CO (33 say remote) · hiding 1 for other graduation years, 4 for grad students, 3 outside the US",
+   "hidden": "near Denver, CO (34 say remote) · hiding 1 for other graduation years, 4 for grad students, 2 outside the US",
    "issues": [],
    "top5": [
     "Trace3 | Cloud FinOps Consulting Intern | Remote in USA | 43Stretch",
-    "DotDash Meredith | Cloud Platform Engineering Intern | Remote in USA | 35Stretch",
-    "Impact Advisors | Cloud ERP Implementation, Intern | United States | 35Stretch",
+    "Dotdash Meredith | Cloud Platform Engineering Intern | Remote in USA | 35Stretch",
+    "TikTok | Software Engineer Intern, Ads Infrastructure | San Jose, CA | 80Strong match",
     "TikTok | Site Reliability Engineer Intern, Global SRE | San Jose, CA | 90Strong match",
-    "ByteDance | Software Engineer Intern - Global Payment Infra and SRE | San Jose, CA | 90Strong match"
+    "ByteDance | Software Engineer Intern, Traffic Infrastructure | San Jose, CA | 80Strong match"
    ]
   },
   {
@@ -896,7 +961,7 @@
    "count": 81,
    "local": 1,
    "far": 80,
-   "ms": 12,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 1,
@@ -905,14 +970,14 @@
    "note": "",
    "empty": false,
    "headline": "Devops internships near Phoenix",
-   "hidden": "near Phoenix, AZ, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 3 outside the US",
+   "hidden": "near Phoenix, AZ, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 2 outside the US",
    "issues": [],
    "top5": [
-    "CVS Health | Software Engineer Intern - Platform & Applications | Dallas, TX | 80Strong match",
+    "CVS Health | Software Engineer Intern - Platform & Applications | Scottsdale, AZ | 80Strong match",
     "Salesforce | DevOps Engineer – Security & Government, Intern | San Francisco, CA | 80Strong match",
-    "The Clearing House | Technology DevOps, Intern | New York City, NY | 80Strong match",
-    "Minitab | DevOps Software Engineering, Intern | State College, PA | 80Strong match",
-    "Lunar Outpost | DevOps, Intern | Golden, CO | 80Strong match"
+    "Lawrence Livermore National Laboratory | Computing Undergraduate Intern - DevOps | Livermore, CA | 80Strong match",
+    "Corning | HPC DevOps Engineer Intern, Science & Technology | Corning, NY | 80Strong match",
+    "Cboe Global Markets | DevOps Intern | Overland Park, KS | 80Strong match"
    ]
   },
   {
@@ -923,10 +988,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 25,
-   "local": 25,
+   "count": 29,
+   "local": 29,
    "far": 0,
-   "ms": 9,
+   "ms": 12,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -939,10 +1004,10 @@
    "issues": [],
    "top5": [
     "TikTok | AI Product Manager Intern | San Jose, CA",
+    "Microsoft | Product Manager Intern | Remote in USA",
     "TikTok | GEO Content Product Manager Intern | San Jose, CA",
     "TikTok | POI Content Product Manager Intern | San Jose, CA",
-    "TikTok | Recommendation Product Manager Intern - Content Ecosystem | San Jose, CA",
-    "TikTok | Strategy Product Manager Intern - Platform Responsibility | San Jose, CA"
+    "TikTok | Recommendation Product Manager Intern - Content Ecosystem | San Jose, CA"
    ]
   },
   {
@@ -956,7 +1021,7 @@
    "count": 82,
    "local": 2,
    "far": 80,
-   "ms": 11,
+   "ms": 16,
    "rel": 10,
    "relCat": 10,
    "near": 2,
@@ -968,11 +1033,11 @@
    "hidden": "near Charlotte, NC, plus 80 in other places (0 say on site, the rest don't say) · hiding 5 outside the US",
    "issues": [],
    "top5": [
-    "Vanguard | Technical Product Manager Intern | Dallas, TX | 100Strong match",
-    "Vanguard | College to Corporate IT Internship - Technical Product Manager | Malvern, PA | 55Possible",
-    "Arch Insurance | Digital Product Management UI/UX, Intern | Greensboro, NC | 100Strong match",
+    "Vanguard | Technical Product Manager Intern | Charlotte, NC | 100Strong match",
+    "Vanguard | College to Corporate IT Internship - Technical Product Manager | Charlotte, NC | 55Possible",
     "NetApp | Product Manager Intern | Morrisville, NC | 100Strong match",
-    "APEX Analytix | Product Management Intern | Greensboro, NC | 100Strong match"
+    "Skyworks Solutions | Product Management, Intern | Greensboro, NC | 100Strong match",
+    "HPE | Product Management, Intern | Spring, TX | 100Strong match"
    ]
   },
   {
@@ -986,23 +1051,23 @@
    "count": 46,
    "local": 6,
    "far": 40,
-   "ms": 14,
-   "rel": 6,
-   "relCat": 6,
+   "ms": 20,
+   "rel": 7,
+   "relCat": 7,
    "near": 6,
    "top": 6,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Ux design internships near Raleigh",
-   "hidden": "near Raleigh and Durham, NC, plus 40 in other places (6 say remote) · hiding 2 for grad students, 1 outside the US",
+   "hidden": "near Raleigh and Durham, NC, plus 40 in other places (6 say remote) · hiding 2 for grad students",
    "issues": [],
    "top5": [
-    "Live Nation | Creative Social, Intern | Pennsylvania | 75Good match",
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA | 60Possible",
+    "Intel | Research Scientist – Graphics, ML, Intern | United States | 45Stretch",
+    "Bask Health | Creative Engineering Intern | Remote in USA | 45Stretch",
     "Lifeway | Graphic Designer, Intern | United States | 60Possible",
-    "TikTok | Software Engineer Intern - Creative Intelligence and Brand Innovation | San Jose, CA | 55Possible",
-    "Lifeway | Graphic Designer – Books Marketing, Intern | United States | 50Possible",
-    "Bask Health | Creative Engineering Intern | Remote in USA | 45Stretch"
+    "TikTok | Software Engineer Intern - Creative Intelligence and Brand Innovation | San Jose, CA | 55Possible"
    ]
   },
   {
@@ -1016,8 +1081,8 @@
    "count": 89,
    "local": 9,
    "far": 80,
-   "ms": 13,
-   "rel": 10,
+   "ms": 19,
+   "rel": 9,
    "relCat": 10,
    "near": 9,
    "top": 9,
@@ -1025,14 +1090,14 @@
    "note": "",
    "empty": false,
    "headline": "Graphic design internships near Detroit",
-   "hidden": "near Detroit, MI, plus 80 in other places · hiding 1 for other graduation years, 2 for grad students, 1 outside the US",
+   "hidden": "near Detroit, MI, plus 80 in other places · hiding 1 for other graduation years, 2 for grad students",
    "issues": [],
    "top5": [
-    "Lifeway | Graphic Designer – Books Marketing, Intern | United States",
-    "Lifeway | Graphic Designer, Intern | United States",
     "Duolingo | Motion Designer Thrive, Intern | Detroit, MI",
-    "Schweitzer Engineering Laboratories | Designer, Intern | Plano, TX",
-    "Zekelman Industries (Atlas Tube) | MEP Designer, Intern | Troy, MI"
+    "Lifeway | Graphic Designer – Books Marketing, Intern | United States",
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA",
+    "Intel | Research Scientist – Graphics, ML, Intern | United States",
+    "Lifeway | Graphic Designer, Intern | United States"
    ]
   },
   {
@@ -1046,7 +1111,7 @@
    "count": 11,
    "local": 2,
    "far": 9,
-   "ms": 9,
+   "ms": 15,
    "rel": 10,
    "relCat": 10,
    "near": 2,
@@ -1085,14 +1150,14 @@
    "note": "",
    "empty": false,
    "headline": "Robotics internships near Columbus, OH",
-   "hidden": "near Columbus, OH, plus 80 in other places · hiding 1 for grad students, 5 outside the US",
+   "hidden": "near Columbus, OH, plus 80 in other places · hiding 1 for grad students, 4 outside the US",
    "issues": [],
    "top5": [
-    "Varian | Research Intern, Computer Vision and Robotics for Interventional AI | United States",
-    "Collaborative Robotics | Robotics Engineer Intern | Santa Clara, CA",
-    "Collaborative Robotics | Robotics Integration Engineering, Intern | Santa Clara, CA",
+    "Siemens Healthineers | Research Intern, Computer Vision and Robotics for Interventional AI | United States",
     "Tesla | Software Engineer Intern - Robotaxi Experience | Palo Alto, CA",
-    "Collaborative Robotics | Software Engineer Intern - Rising Senior Undergraduate - Agentic Robotics | Santa Clara, CA"
+    "Toyota Research Institute | Robotics – Interactive Robot Policy Learning, Intern | Cambridge, MA",
+    "Tesla | Software Engineer Intern - Robotaxi | Austin, TX",
+    "Toyota Research Institute | Robotics – Research Transfer and Operations, Intern | Los Altos, CA"
    ]
   },
   {
@@ -1103,26 +1168,26 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 84,
-   "local": 4,
+   "count": 83,
+   "local": 3,
    "far": 80,
-   "ms": 9,
+   "ms": 10,
    "rel": 10,
    "relCat": 10,
-   "near": 4,
-   "top": 4,
+   "near": 3,
+   "top": 3,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Embedded systems internships near Pittsburgh",
-   "hidden": "near Pittsburgh, PA, plus 80 in other places · hiding 1 for grad students, 6 outside the US",
+   "hidden": "near Pittsburgh, PA, plus 80 in other places · hiding 2 for grad students, 5 outside the US",
    "issues": [],
    "top5": [
     "Applied Visions & Software Design Solutions | Embedded Systems Engineering Intern | Pittsburgh, PA | 100Strong match",
     "Bosch | AI for Embedded System, Intern | Pittsburgh, PA | 45Stretch",
-    "Gecko Robotics | Embedded Software Engineer Intern - RoboSPLAT - Field Infra | Pittsburgh, PA | 100Strong match",
     "Bosch | Scalable Firmware Update Systems, Intern | Pittsburgh, PA | 63Possible",
-    "Amazon | Software Engineer Intern - Embedded Systems | Redmond, WA | 100Strong match"
+    "Amazon | Software Engineer Intern - Embedded Systems | Redmond, WA | 100Strong match",
+    "Element Biosciences | Embedded Systems Intern | San Diego, CA | 100Strong match"
    ]
   },
   {
@@ -1136,7 +1201,7 @@
    "count": 43,
    "local": 3,
    "far": 40,
-   "ms": 13,
+   "ms": 15,
    "rel": 8,
    "relCat": 10,
    "near": 3,
@@ -1145,14 +1210,14 @@
    "note": "",
    "empty": false,
    "headline": "Hardware engineering internships near Nashville",
-   "hidden": "near Nashville, TN, plus 40 in other places (3 say remote) · hiding 25 outside the US",
+   "hidden": "near Nashville, TN, plus 40 in other places (3 say remote) · hiding 24 outside the US",
    "issues": [],
    "top5": [
     "ByteDance | ASIC Design Engineer Intern - Video Silicon IP | San Jose, CA",
     "ByteDance | Cloud Acceleration Research Intern - DPU & AI Infra | Seattle, WA",
     "ByteDance | Intelligent Sensing Intern - Global Frontier Tech Recruitment Program | San Jose, CA",
-    "Nokia | Quantum Optics and RF Hardware, Intern | United States",
-    "Boston Dynamics | Mechanical Engineer Co-op, Atlas Hardware- Head | United States"
+    "Boston Dynamics | Mechanical Engineer Co-op, Atlas Hardware- Head | United States",
+    "Apple | Hardware Technologies Engineering Intern | United States"
    ]
   },
   {
@@ -1166,7 +1231,7 @@
    "count": 85,
    "local": 5,
    "far": 80,
-   "ms": 12,
+   "ms": 16,
    "rel": 10,
    "relCat": 10,
    "near": 5,
@@ -1175,14 +1240,14 @@
    "note": "",
    "empty": false,
    "headline": "Electrical engineering internships near Salt Lake City",
-   "hidden": "near Salt Lake City, UT, plus 80 in other places · hiding 1 that don't sponsor visas, 1 for other graduation years, 8 outside the US",
+   "hidden": "near Salt Lake City, UT, plus 80 in other places · hiding 1 that don't sponsor visas, 1 for other graduation years, 6 outside the US",
    "issues": [],
    "top5": [
-    "Westinghouse Electric | Electrical Engineering, Intern | Cranberry Township, PA",
-    "Chevron | Facilities Engineering – Electrical Engineering, Intern | Houston, TX",
+    "Westinghouse Electric | Electrical Engineering, Intern | Ogden, UT",
+    "Chevron | Facilities Engineering – Electrical Engineering, Intern | Salt Lake City, UT",
     "L3Harris | Electrical Engineering, Intern | Salt Lake City, UT",
-    "Torus | Power Electrical Engineer, Intern | Salt Lake City, UT",
-    "SRI International | Electrical Engineering, Co-op | Princeton, NJ"
+    "SRI International | Electrical Engineering, Co-op | Princeton, NJ",
+    "Torus | Power Electrical Engineer, Intern | Salt Lake City, UT"
    ]
   },
   {
@@ -1193,11 +1258,11 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 87,
-   "local": 87,
+   "count": 82,
+   "local": 82,
    "far": 0,
-   "ms": 14,
-   "rel": 9,
+   "ms": 16,
+   "rel": 10,
    "relCat": 10,
    "near": 20,
    "top": 20,
@@ -1205,14 +1270,14 @@
    "note": "",
    "empty": false,
    "headline": "Computer engineering internships near Portland, OR",
-   "hidden": "near Portland, OR · hiding 2 for other graduation years, 15 for grad students, 85 outside the US",
+   "hidden": "near Portland, OR · hiding 2 for other graduation years, 16 for grad students, 68 outside the US",
    "issues": [],
    "top5": [
-    "Intel | Firmware Development Undergraduate Engineer Intern | Santa Clara, CA | 100Strong match",
-    "Ralliant | Silicon Photonics Engineer Intern | Beaverton, OR | 90Strong match",
-    "Ralliant | Hardware Engineer Intern | Beaverton, OR | 90Strong match",
-    "Ralliant | Software Design Engineer Intern | Beaverton, OR | 90Strong match",
-    "Ralliant | Software Engineer Intern | Beaverton, OR | 90Strong match"
+    "Intel | Firmware Development Undergraduate Engineer Intern | Hillsboro, OR | 100Strong match",
+    "Amazon | Junior Software Development Engineer Intern - Jr. Developer Program | Portland, OR | 49Stretch",
+    "TikTok | Software Engineer Intern - Video-on-Demand Algorithm | San Jose, CA | 49Stretch",
+    "Intel | Software Engineer Intern | Hillsboro, OR | 49Stretch",
+    "Pinterest | Software Engineer Intern | Remote in USA | 49Stretch"
    ]
   },
   {
@@ -1226,7 +1291,7 @@
    "count": 83,
    "local": 3,
    "far": 80,
-   "ms": 15,
+   "ms": 18,
    "rel": 10,
    "relCat": 10,
    "near": 3,
@@ -1235,14 +1300,14 @@
    "note": "",
    "empty": false,
    "headline": "Mechanical engineering intern internships near Philadelphia",
-   "hidden": "near Philadelphia, PA, plus 80 in other places · hiding 1 for other graduation years, 1 for grad students, 3 outside the US",
+   "hidden": "near Philadelphia, PA, plus 80 in other places · hiding 1 for other graduation years, 1 for grad students, 2 outside the US",
    "issues": [],
    "top5": [
-    "Trinzic | Defense & Intel – Mechanical Engineering, Intern | Chantilly, VA | 100Strong match",
+    "Trinzic | Defense & Intel – Mechanical Engineering, Intern | King of Prussia, PA | 100Strong match",
     "DLR Group | Mechanical Engineering, Intern | Chicago, IL | 100Strong match",
     "CN | Mechanical Locomotive, Intern | Homewood, IL | 55Possible",
-    "Legrand | Mechanical Engineer, Intern | Concord, NC | 100Strong match",
-    "Westinghouse Electric | Mechanical Engineering, Intern | Cranberry Township, PA | 100Strong match"
+    "Westinghouse Electric | Mechanical Engineering, Intern | Cranberry Township, PA | 100Strong match",
+    "Westinghouse Electric | Field Services Mechanical Engineering, Intern | Pennsylvania | 100Strong match"
    ]
   },
   {
@@ -1256,7 +1321,7 @@
    "count": 84,
    "local": 4,
    "far": 80,
-   "ms": 14,
+   "ms": 17,
    "rel": 10,
    "relCat": 10,
    "near": 4,
@@ -1265,12 +1330,12 @@
    "note": "",
    "empty": false,
    "headline": "Mechanical internships near San Diego",
-   "hidden": "near San Diego, CA, plus 80 in other places (1 say hybrid or remote, the rest don't say) · hiding 3 for citizens and green card holders only, 1 that don't sponsor visas, 1 for grad students, 3 outside the US",
+   "hidden": "near San Diego, CA, plus 80 in other places (1 say hybrid or remote, the rest don't say) · hiding 3 for citizens and green card holders only, 1 that don't sponsor visas, 1 for grad students, 2 outside the US",
    "issues": [],
    "top5": [
+    "RTX | Mechanical Engineering, Intern | Carlsbad, CA | 100Strong match",
     "CN | Mechanical Locomotive, Intern | Homewood, IL | 55Possible",
-    "RTX (Pratt & Whitney, Collins) | Mechanical Engineering, Intern | Carlsbad, CA | 100Strong match",
-    "Stantec | Mechanical Engineering – Buildings, Intern | Seattle, WA | 100Strong match",
+    "Stantec | Mechanical Engineering – Buildings, Intern | San Diego, CA | 100Strong match",
     "Sensata | Mechanical Engineer – Aerospace, Intern | Vista, CA | 100Strong match",
     "Lightmatter | Packaging Thermal and Mechanical Analysis, Intern | Mountain View, CA | 100Strong match"
    ]
@@ -1283,26 +1348,26 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 93,
-   "local": 13,
+   "count": 94,
+   "local": 14,
    "far": 80,
-   "ms": 12,
+   "ms": 17,
    "rel": 10,
    "relCat": 10,
-   "near": 13,
-   "top": 13,
+   "near": 14,
+   "top": 14,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Civil engineering internships near Orlando",
-   "hidden": "near Orlando, FL, plus 80 in other places · hiding 3 outside the US",
+   "hidden": "near Orlando, FL, plus 80 in other places",
    "issues": [],
    "top5": [
+    "Stantec | Civil Engineering – Water, Intern | Orlando, FL",
     "MHI RJ Aviation | Engineering Associate – Civil & Structural, Intern | Lake Mary, FL",
     "AVCON | Civil Engineering – Airports, Intern | Melbourne, FL",
-    "Stantec | Civil Engineering – Water, Intern | Phoenix, AZ",
-    "Gannett Fleming | Construction Management, Intern | New York City, NY",
-    "Langan | Geotechnical Engineering, Co-op | Milwaukee, WI"
+    "Thomas & Hutton | Civil Design Intern | Orlando, FL",
+    "Trane Technologies | Construction Project Management, Intern | Maitland, FL"
    ]
   },
   {
@@ -1316,7 +1381,7 @@
    "count": 91,
    "local": 11,
    "far": 80,
-   "ms": 14,
+   "ms": 17,
    "rel": 6,
    "relCat": 9,
    "near": 11,
@@ -1325,14 +1390,14 @@
    "note": "",
    "empty": false,
    "headline": "Structural engineering internships near St. Louis",
-   "hidden": "near St. Louis, MO, plus 80 in other places · hiding 2 for other graduation years, 3 outside the US",
+   "hidden": "near St. Louis, MO, plus 80 in other places · hiding 2 for other graduation years",
    "issues": [],
    "top5": [
     "HOK | Structural Engineering, Intern | St. Louis, MO | 90Strong match",
-    "Vestal | Structural Engineering, Intern | San Antonio, TX | 90Strong match",
+    "Vestal | Structural Engineering, Intern | St. Louis, MO | 90Strong match",
     "DLR Group | Structural Engineering, Intern | Chicago, IL | 90Strong match",
     "Stantec | Civil/Geotechnical Engineering – Water, Intern | St. Louis, MO | 100Strong match",
-    "Vestal | Civil Engineer, Intern | St. Louis, MO | 100Strong match"
+    "RPM International | Construction Program, Intern | Coeur d'Alene, ID | 90Strong match"
    ]
   },
   {
@@ -1344,27 +1409,25 @@
    "mode": "any",
    "resume": false,
    "count": 58,
-   "local": 2,
-   "far": 56,
-   "ms": 8,
+   "local": 1,
+   "far": 57,
+   "ms": 11,
    "rel": 10,
    "relCat": 10,
-   "near": 2,
-   "top": 2,
+   "near": 1,
+   "top": 1,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Chemical engineering internships near Indianapolis",
-   "hidden": "near Indianapolis, IN, plus 56 in other places",
-   "issues": [
-    "role abroad shown: Dana Incorporated | Indiana"
-   ],
+   "hidden": "near Indianapolis, IN, plus 57 in other places",
+   "issues": [],
    "top5": [
-    "Ingredion | Process Engineer, Intern | Salem, OR",
-    "Mondelez | Manufacturing – Process Engineering, Intern | East Hanover, NJ",
+    "Mondelez | Manufacturing – Process Engineering, Intern | Indianapolis, IN",
     "Cummins | Chemical Systems, Intern | Columbus, IN",
-    "Westinghouse Electric | Chemical Engineering, Intern | Cranberry Township, PA",
-    "Freudenberg Group | Chemical Regulations, Intern | Howell, MI"
+    "RTX | Chemical Analysis, Intern | Tucson, AZ",
+    "Lawrence Livermore National Laboratory | Graduate – Nuclear and Chemical Sciences Division, Intern | Livermore, CA",
+    "Lawrence Livermore National Laboratory | Nuclear & Chemical Sciences Division Undergraduate, Intern | Livermore, CA"
    ]
   },
   {
@@ -1375,10 +1438,10 @@
    "auth": "cit",
    "mode": "hr",
    "resume": false,
-   "count": 55,
+   "count": 49,
    "local": 0,
-   "far": 55,
-   "ms": 10,
+   "far": 49,
+   "ms": 13,
    "rel": 10,
    "relCat": 10,
    "near": 0,
@@ -1387,14 +1450,14 @@
    "note": "",
    "empty": false,
    "headline": "Aerospace engineering internships near Cincinnati",
-   "hidden": "near Cincinnati, OH, plus 55 in other places",
+   "hidden": "near Cincinnati, OH, plus 49 in other places",
    "issues": [],
    "top5": [
     "Divergent Technologies | Business Development – Aerospace & Defense, Intern | Washington, DC",
-    "Koch Industries | Product Management Intern - Aerospace & Defense Solutions | Georgetown, TX",
-    "Sensata | Mechanical Engineer – Aerospace, Intern | Vista, CA",
     "Mach Industries | Summer 2027 Engineering Internship, Aerospace | Huntington Beach, CA",
-    "Planet | Space Operations – Collection Planning, Intern | San Francisco, CA"
+    "Vast | Emerging Talent - Mechanical/Aerospace Engineering Internship | Long Beach, CA",
+    "Koch Industries | Product Management Intern - Aerospace & Defense Solutions | Georgetown, TX",
+    "Sensata | Mechanical Engineer – Aerospace, Intern | Vista, CA"
    ]
   },
   {
@@ -1405,26 +1468,26 @@
    "auth": "cit",
    "mode": "o",
    "resume": false,
-   "count": 89,
-   "local": 9,
+   "count": 90,
+   "local": 10,
    "far": 80,
-   "ms": 12,
+   "ms": 16,
    "rel": 10,
    "relCat": 10,
-   "near": 9,
-   "top": 9,
+   "near": 10,
+   "top": 10,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Industrial engineering internships near Athens, GA",
-   "hidden": "near Athens, GA, plus 80 in other places (3 say on site, the rest don't say) · hiding 2 for other graduation years, 5 outside the US",
+   "hidden": "near Athens, GA, plus 80 in other places (4 say on site, the rest don't say) · hiding 2 for other graduation years, 3 outside the US",
    "issues": [],
    "top5": [
-    "Corsair | Industrial and Systems Engineering, Intern | Atlanta, GA",
     "Hermeus | Avionics Manufacturing Engineering, Intern | Atlanta, GA",
-    "Hermeus | Manufacturing Engineering, Intern | Los Angeles, CA",
-    "General Mills | Manufacturing & Engineering Associate, Intern | Belvidere, IL",
-    "ANDRITZ | Quality, Intern | Griffin, GA"
+    "Hermeus | Manufacturing Engineering, Intern | Atlanta, GA",
+    "Hermeus | Manufacturing Engineering Intern - Spring/Summer 2027 | Atlanta, GA",
+    "General Mills | Manufacturing & Engineering Associate, Intern | Covington, GA",
+    "Corsair | Industrial and Systems Engineering, Intern | Atlanta, GA"
    ]
   },
   {
@@ -1435,26 +1498,26 @@
    "auth": "pr",
    "mode": "any",
    "resume": false,
-   "count": 24,
-   "local": 24,
+   "count": 23,
+   "local": 23,
    "far": 0,
-   "ms": 10,
+   "ms": 11,
    "rel": 9,
-   "relCat": 10,
+   "relCat": 9,
    "near": 20,
    "top": 20,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Manufacturing engineer internships near State College, PA",
-   "hidden": "near State College, PA · hiding 5 outside the US",
+   "hidden": "near State College, PA · hiding 3 outside the US",
    "issues": [],
    "top5": [
     "Integer Holdings | Manufacturing Engineer, Intern | Quakertown, PA",
+    "Merck | Manufacturing and Reliability Engineering, Co-op | Pennsylvania",
     "Legrand | Manufacturing Engineering, Intern | Canonsburg, PA",
     "Arconic | Manufacturing Engineering, Intern | Cranberry Township, PA",
-    "Merck | Manufacturing and Reliability Engineering, Co-op | Pennsylvania",
-    "Tenaris | Engineering & Industrial Functions, Intern | Houston, TX"
+    "Amgen | Chemistry Statistician – Product Quality, Intern | United States"
    ]
   },
   {
@@ -1465,26 +1528,26 @@
    "auth": "pr",
    "mode": "any",
    "resume": false,
-   "count": 87,
-   "local": 7,
+   "count": 86,
+   "local": 6,
    "far": 80,
-   "ms": 13,
+   "ms": 15,
    "rel": 10,
    "relCat": 10,
-   "near": 7,
-   "top": 7,
+   "near": 6,
+   "top": 6,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Biomedical engineering internships near Georgia",
-   "hidden": "near Georgia, plus 80 in other places · hiding 2 outside the US",
+   "hidden": "near Georgia, plus 80 in other places · hiding 1 outside the US",
    "issues": [],
    "top5": [
-    "Keysight Technologies | R&D Software Engineer Intern | Santa Rosa, CA",
-    "Novelis | Mechanical Engineering R&D, Co-op | Kennesaw, GA",
-    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
     "Amgen | R&D Local Safety Officer, Intern | United States",
-    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States"
+    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States",
+    "Amgen | Grad – R&D Strategy & Performance Excellence (SPx), Intern | United States",
+    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
+    "OneEthos | R&D, Intern | United States"
    ]
   },
   {
@@ -1498,22 +1561,22 @@
    "count": 45,
    "local": 5,
    "far": 40,
-   "ms": 13,
+   "ms": 17,
    "rel": 7,
    "relCat": 7,
    "near": 5,
    "top": 5,
-   "farOk": 10,
+   "farOk": 8,
    "note": "",
    "empty": false,
    "headline": "Environmental engineering internships near Texas",
-   "hidden": "near Texas, plus 40 in other places (5 say remote) · hiding 1 outside the US",
+   "hidden": "near Texas, plus 40 in other places (5 say remote)",
    "issues": [],
    "top5": [
+    "EPRI | Energy Supply Student Internship: Data Analytics and Data Science Intern | Remote in USA | 35Stretch",
     "Environmental Defense Fund | Climate Resilience & Mental Health, Intern | United States | 53Possible",
     "CN | Environmental Assessment and Impact, Intern | Homewood, IL | 53Possible",
     "Great American Insurance Company | Environmental, Intern | Ohio | 53Possible",
-    "EPRI | Energy Supply Student Internship: Data Analytics and Data Science Intern | Remote in USA | 35Stretch",
     "Environmental Defense Fund | Consumer Energy Analytics Intern | Remote in USA | 35Stretch"
    ]
   },
@@ -1525,10 +1588,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 79,
-   "local": 79,
+   "count": 84,
+   "local": 84,
    "far": 0,
-   "ms": 11,
+   "ms": 18,
    "rel": 9,
    "relCat": 10,
    "near": 20,
@@ -1537,14 +1600,14 @@
    "note": "",
    "empty": false,
    "headline": "Quality engineering internships near California",
-   "hidden": "near California · hiding 5 for grad students, 4 outside the US",
+   "hidden": "near California · hiding 6 for grad students, 3 outside the US",
    "issues": [],
    "top5": [
+    "Anduril | Quality & Test Engineer, Intern | Costa Mesa, CA | 90Strong match",
     "Pivotal Aero | Quality, Intern | Palo Alto, CA | 90Strong match",
-    "Rocket Lab | Quality Engineering, Intern | Long Beach, CA | 90Strong match",
-    "Anduril | Quality & Test Engineer, Intern | Ashville, OH | 90Strong match",
+    "Meta | Quality and Reliability Engineer Intern | Sunnyvale, CA | 53Possible",
     "Astera Labs | Product Quality Engineer, Intern | San Jose, CA | 80Strong match",
-    "Telix Pharmaceuticals | Supplier Quality, Intern | Fishers, IN | 60Possible"
+    "TikTok | Machine Learning Engineer Intern - Search Quality | San Jose, CA | 35Stretch"
    ]
   },
   {
@@ -1555,10 +1618,10 @@
    "auth": "pr",
    "mode": "hr",
    "resume": false,
-   "count": 623,
-   "local": 623,
+   "count": 630,
+   "local": 630,
    "far": 0,
-   "ms": 16,
+   "ms": 35,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -1567,14 +1630,14 @@
    "note": "",
    "empty": false,
    "headline": "Finance intern internships, Summer 2027",
-   "hidden": "(93 say hybrid or remote, the rest don't say) · hiding 2 for US citizens only, 21 for other graduation years, 43 for grad students, 35 outside the US",
+   "hidden": "(94 say hybrid or remote, the rest don't say) · hiding 2 for US citizens only, 22 for other graduation years, 56 for grad students, 27 outside the US",
    "issues": [],
    "top5": [
-    "Marsh | Government Health Consulting Financial Intern | Seattle, WA",
     "Tapestry Energy | Business Operations – Finance & Operations, Intern | Mountain View, CA",
-    "A.N. Publishing | Business and Finance Journalist, Intern | New York City, NY",
-    "Planet | Finance & Accounting, Intern | San Francisco, CA",
-    "Kroll Bond Rating Agency | Financial Institutions, Intern | Frederick, MD"
+    "Hasbro | Finance, Intern | Boston, MA",
+    "Starfish Space | Finance, Intern | Tukwila, WA",
+    "Duetti | Finance, Intern | New York City, NY",
+    "Amgen | Finance & Strategy Leadership Development Program, Intern | United States"
    ]
   },
   {
@@ -1585,10 +1648,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 671,
-   "local": 671,
+   "count": 647,
+   "local": 647,
    "far": 0,
-   "ms": 21,
+   "ms": 58,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -1597,14 +1660,14 @@
    "note": "",
    "empty": false,
    "headline": "Finance internships, Summer 2027",
-   "hidden": "hiding 94 for other graduation years, 46 for grad students, 35 outside the US",
+   "hidden": "hiding 98 for other graduation years, 59 for grad students, 27 outside the US",
    "issues": [],
    "top5": [
-    "Cowboy Space | Finance Manager, Intern | Kent, WA | 100Strong match",
-    "Howmet Aerospace | Finance, Intern | La Porte, IN | 100Strong match",
-    "NASA Jet Propulsion Laboratory (JPL) | Financial Strategy, Planning & Analysis, Intern | United States | 100Strong match",
+    "Stripe | Finance & Strategy, Intern | New York City, NY | 100Strong match",
+    "NASA | Financial Strategy, Planning & Analysis, Intern | United States | 100Strong match",
     "Nestlé | Finance Internal Controls, Intern | New York City, NY | 100Strong match",
-    "RBC | Municipal Finance Summer Analyst – Capital Markets | New York City, NY | 100Strong match"
+    "Houlihan Lokey | Investment Banking Summer Financial Analyst | Atlanta, GA | 100Strong match",
+    "MongoDB | Finance, Intern | San Francisco, CA | 100Strong match"
    ]
   },
   {
@@ -1615,10 +1678,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 64,
-   "local": 64,
+   "count": 32,
+   "local": 32,
    "far": 0,
-   "ms": 10,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -1627,14 +1690,14 @@
    "note": "",
    "empty": false,
    "headline": "Investment banking internships, Summer 2027",
-   "hidden": "hiding 5 that don't sponsor visas, 1 for other graduation years, 9 outside the US",
+   "hidden": "hiding 5 that don't sponsor visas, 9 outside the US",
    "issues": [],
    "top5": [
+    "Houlihan Lokey | Investment Banking Summer Financial Analyst | Atlanta, GA | 100Strong match",
+    "Goldman Sachs | Investment Banking Summer Associate | Houston, TX | 100Strong match",
     "Scotiabank | Investment Banking Summer Analyst – Energy | Houston, TX | 100Strong match",
-    "Scotiabank | Investment Banking Summer Analyst – Power & Utilities | Houston, TX | 100Strong match",
-    "CIBC | Investment Banking Summer Analyst – Industrials | New York City, NY | 100Strong match",
-    "MUFG | Investment Banking Summer Analyst | Los Angeles, CA | 100Strong match",
-    "TD | Summer Analyst Program – Investment Banking, Consumer | San Francisco, CA | 100Strong match"
+    "Cantor Fitzgerald | Investment Banking – Real Estate, Intern | New York City, NY | 100Strong match",
+    "Bank of Montreal | Investment Banking Summer Associate | New York City, NY | 100Strong match"
    ]
   },
   {
@@ -1645,26 +1708,26 @@
    "auth": "cit",
    "mode": "h",
    "resume": true,
-   "count": 86,
-   "local": 6,
+   "count": 88,
+   "local": 8,
    "far": 80,
-   "ms": 22,
-   "rel": 5,
-   "relCat": 9,
-   "near": 6,
-   "top": 6,
-   "farOk": 10,
+   "ms": 58,
+   "rel": 3,
+   "relCat": 10,
+   "near": 8,
+   "top": 8,
+   "farOk": 6,
    "note": "",
    "empty": false,
    "headline": "Financial analyst internships near Phoenix",
-   "hidden": "near Phoenix, AZ, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 1 for other graduation years, 35 outside the US",
+   "hidden": "near Phoenix, AZ, plus 80 in other places (1 say hybrid, the rest don't say) · hiding 1 for other graduation years, 27 outside the US",
    "issues": [],
    "top5": [
+    "Shamrock Foods Company | Finance (Treasury), Intern | Phoenix, AZ | 100Strong match",
     "Realty Income | Asset Management, Intern | Phoenix, AZ | 90Strong match",
-    "First Solar (US) | Treasury Analyst, Intern | Phoenix, AZ | 90Strong match",
-    "Enterprise Bank & Trust | Credit, Intern | Creve Coeur, MO | 90Strong match",
-    "General Dynamics Mission Systems | Enterprise Software Asset Management Data Quality, Intern | Scottsdale, AZ | 35Stretch",
-    "W.R. Berkley | Underwriting, Intern | Chicago, IL | 90Strong match"
+    "Enterprise Bank & Trust | Credit, Intern | Chandler, AZ | 90Strong match",
+    "Blockhouse | Accounting Intern | Remote in USA | 80Strong match",
+    "W.R. Berkley | Underwriting, Intern | Scottsdale, AZ | 90Strong match"
    ]
   },
   {
@@ -1675,14 +1738,14 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 91,
-   "local": 11,
+   "count": 94,
+   "local": 14,
    "far": 80,
-   "ms": 13,
+   "ms": 18,
    "rel": 10,
    "relCat": 10,
-   "near": 11,
-   "top": 11,
+   "near": 14,
+   "top": 14,
    "farOk": 10,
    "note": "",
    "empty": false,
@@ -1691,10 +1754,10 @@
    "issues": [],
    "top5": [
     "Nestlé | Finance & Accounting, Intern | Arlington, VA | 90Strong match",
-    "AltaGas | Finance & Accounting, Intern | Washington, DC | 90Strong match",
     "OpenSesame | Accounting & Finance Internship - Summer 2027 | Remote in USA | 90Strong match",
-    "Crowe | Audit, Intern | Chicago, IL | 100Strong match",
-    "Withum | Audit, Intern | Princeton, FL | 100Strong match"
+    "Sea Alaska | Accounting, Intern | Falls Church, VA | 100Strong match",
+    "Woocheen | Accounting, Intern | Falls Church, VA | 100Strong match",
+    "AltaGas | Finance & Accounting, Intern | Washington, DC | 90Strong match"
    ]
   },
   {
@@ -1705,14 +1768,14 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 86,
-   "local": 6,
+   "count": 88,
+   "local": 8,
    "far": 80,
-   "ms": 13,
+   "ms": 18,
    "rel": 10,
    "relCat": 10,
-   "near": 6,
-   "top": 6,
+   "near": 8,
+   "top": 8,
    "farOk": 10,
    "note": "",
    "empty": false,
@@ -1720,11 +1783,11 @@
    "hidden": "near San Diego, CA, plus 80 in other places · hiding 1 for other graduation years, 2 outside the US",
    "issues": [],
    "top5": [
-    "Howden | Accounting, Intern | San Diego, CA | 100Strong match",
     "OpenSesame | Accounting & Finance Internship - Summer 2027 | Remote in USA | 90Strong match",
-    "Withum | Audit, Intern | Princeton, FL | 100Strong match",
-    "Withum | Tax, Intern | Princeton, FL | 100Strong match",
-    "CN | US Property Tax, Intern | Homewood, IL | 100Strong match"
+    "Howden | Accounting, Intern | San Diego, CA | 100Strong match",
+    "Blockhouse | Accounting Intern | Remote in USA | 100Strong match",
+    "Airbnb | Legal – Tax, Intern | United States | 45Stretch",
+    "Businessolver | Product Manager Intern - Accounting Majors | Remote in USA | 45Stretch"
    ]
   },
   {
@@ -1735,25 +1798,25 @@
    "auth": "visa",
    "mode": "r",
    "resume": false,
-   "count": 43,
-   "local": 3,
+   "count": 44,
+   "local": 4,
    "far": 40,
-   "ms": 12,
+   "ms": 25,
    "rel": 8,
    "relCat": 9,
-   "near": 3,
-   "top": 3,
+   "near": 4,
+   "top": 4,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Audit internships near Columbus, OH",
-   "hidden": "near Columbus, OH, plus 40 in other places (3 say remote) · hiding 2 outside the US",
+   "hidden": "near Columbus, OH, plus 40 in other places (4 say remote) · hiding 2 outside the US",
    "issues": [],
    "top5": [
     "Airbnb | Legal – Tax, Intern | United States",
-    "CN | US Property Tax, Intern | Homewood, IL",
     "OpenSesame | Accounting & Finance Internship - Summer 2027 | Remote in USA",
-    "Crowe | Audit, Intern | Chicago, IL",
+    "CN | US Property Tax, Intern | Homewood, IL",
+    "Businessolver | Product Manager Intern - Accounting Majors | Remote in USA",
     "First Financial Bank | Internal Audit, Intern | Cincinnati, OH"
    ]
   },
@@ -1765,26 +1828,26 @@
    "auth": "cit",
    "mode": "h",
    "resume": true,
-   "count": 82,
-   "local": 2,
+   "count": 83,
+   "local": 3,
    "far": 80,
-   "ms": 14,
-   "rel": 3,
+   "ms": 25,
+   "rel": 4,
    "relCat": 8,
-   "near": 1,
-   "top": 2,
-   "farOk": 2,
+   "near": 2,
+   "top": 3,
+   "farOk": 3,
    "note": "",
    "empty": false,
    "headline": "TAX internships near Philadelphia",
-   "hidden": "near Philadelphia, PA, plus 80 in other places (1 say hybrid, the rest don't say) · hiding 2 outside the US",
+   "hidden": "near Philadelphia, PA, plus 80 in other places (2 say hybrid, the rest don't say) · hiding 2 outside the US",
    "issues": [],
    "top5": [
     "Novogradac | Staff Accountant, Intern | Philadelphia, PA | 90Strong match",
     "Goldman Sachs | Summer Associate – Wealth Management, Tax and Trust Services | Wilmington, DE | 100Strong match",
+    "Blockhouse | Accounting Intern | Remote in USA | 100Strong match",
     "AMETEK | Accounting, Intern | Collegeville, PA | 100Strong match",
-    "Minitab | Accounting – Accounts Receivables, Intern | State College, PA | 100Strong match",
-    "Lutron | Tax, Intern | Coopersburg, PA | 100Strong match"
+    "Minitab | Accounting – Accounts Receivables, Intern | State College, PA | 100Strong match"
    ]
   },
   {
@@ -1795,10 +1858,10 @@
    "auth": "cit",
    "mode": "o",
    "resume": false,
-   "count": 32,
-   "local": 32,
+   "count": 38,
+   "local": 38,
    "far": 0,
-   "ms": 9,
+   "ms": 14,
    "rel": 9,
    "relCat": 10,
    "near": 20,
@@ -1810,8 +1873,8 @@
    "hidden": "(4 say on site, the rest don't say)",
    "issues": [],
    "top5": [
-    "Westfield | Actuarial, Intern | Chicago, IL",
     "Northwestern Mutual | Actuarial Summer Internship | Milwaukee, WI",
+    "Westfield | Actuarial, Intern | Chicago, IL",
     "Chubb | Actuarial, Intern | Philadelphia, PA",
     "National Life | Actuarial Systems, Intern | Addison, TX",
     "W.R. Berkley | Actuarial, Intern | Morristown, NJ"
@@ -1828,7 +1891,7 @@
    "count": 80,
    "local": 0,
    "far": 80,
-   "ms": 13,
+   "ms": 29,
    "rel": 10,
    "relCat": 10,
    "near": 0,
@@ -1837,14 +1900,14 @@
    "note": "",
    "empty": false,
    "headline": "Wealth management internships near Indianapolis",
-   "hidden": "near Indianapolis, IN, plus 80 in other places · hiding 9 outside the US",
+   "hidden": "near Indianapolis, IN, plus 80 in other places · hiding 1 for grad students, 8 outside the US",
    "issues": [],
    "top5": [
     "Baird | Internship – Private Wealth Management (Sioux City, IA Summer 2027) | United States | 90Strong match",
     "Baird | Internship – Private Wealth Management (Rockford, IL Summer 2027) | United States | 90Strong match",
-    "Baird | Internship – Private Wealth Management (Paducah, KY Summer 2027) | United States | 90Strong match",
-    "Baird | Internship – Private Wealth Management (Evansville, IN Summer 2027) | United States | 90Strong match",
-    "Baird | Internship – Private Wealth Management (Bowling Green, KY Summer 2027) | United States | 90Strong match"
+    "Baird | Internship – Private Wealth Management (Dayton, OH Summer 2027) | United States | 90Strong match",
+    "Baird | Internship – Private Wealth Management (Owensboro, KY Summer 2027) | United States | 90Strong match",
+    "Baird | Internship – Private Wealth Management (Paducah, KY Summer 2027) | United States | 90Strong match"
    ]
   },
   {
@@ -1855,26 +1918,26 @@
    "auth": "cit",
    "mode": "hr",
    "resume": false,
-   "count": 73,
-   "local": 3,
+   "count": 74,
+   "local": 4,
    "far": 70,
-   "ms": 10,
-   "rel": 4,
+   "ms": 29,
+   "rel": 6,
    "relCat": 8,
-   "near": 2,
-   "top": 3,
-   "farOk": 2,
+   "near": 3,
+   "top": 4,
+   "farOk": 3,
    "note": "",
    "empty": false,
    "headline": "Private equity internships near Philadelphia",
-   "hidden": "near Philadelphia, PA, plus 70 in other places (0 say hybrid or remote, the rest don't say) · hiding 1 for grad students, 9 outside the US",
+   "hidden": "near Philadelphia, PA, plus 70 in other places (0 say hybrid or remote, the rest don't say) · hiding 2 for grad students, 8 outside the US",
    "issues": [],
    "top5": [
     "Goldman Sachs | Summer Associate – Wealth Management, Tax and Trust Services | Wilmington, DE",
+    "Vanguard | Investment Management Fintech Strategies Intern | Malvern, PA",
     "Vanguard | College to Corporate Investment Systems Intern | Malvern, PA",
     "Vanguard | College to Corporate IT Internship-Investment Systems (PA) | Malvern, PA",
-    "Susquehanna International Group (SIG) | Venture Capital / Growth Equity, Co-op | Bala Cynwyd, PA",
-    "IJM | Fundraising Strategy & Operations, Intern | United States"
+    "StepStone Group | Private Equity Summer Analyst | La Jolla, CA"
    ]
   },
   {
@@ -1885,25 +1948,25 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 87,
-   "local": 7,
+   "count": 86,
+   "local": 6,
    "far": 80,
-   "ms": 11,
+   "ms": 26,
    "rel": 9,
    "relCat": 10,
-   "near": 7,
-   "top": 7,
+   "near": 6,
+   "top": 6,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Risk management internships near State College, PA",
-   "hidden": "near State College, PA, plus 80 in other places · hiding 2 that don't sponsor visas, 1 for grad students, 8 outside the US",
+   "hidden": "near State College, PA, plus 80 in other places · hiding 2 that don't sponsor visas, 1 for grad students, 3 outside the US",
    "issues": [],
    "top5": [
-    "Highmark Health | Cyber Risk Management Analyst Undergraduate Intern | Camp Hill, PA",
     "Vanguard | College to Corporate IT Internship-Risk & Security Engineer (PA) | Malvern, PA",
     "Amgen | Target Safety Risk Weighting – Evaluation Strategies, Intern | United States",
     "ByteDance | Software Engineer Intern, Global Payment - Risk & Compliance | San Jose, CA",
+    "Highmark Health | Cyber Risk Management Analyst Undergraduate Intern | Camp Hill, PA",
     "Westinghouse Electric | Compliance, Intern | Cranberry Township, PA"
    ]
   },
@@ -1918,7 +1981,7 @@
    "count": 80,
    "local": 0,
    "far": 80,
-   "ms": 11,
+   "ms": 15,
    "rel": 10,
    "relCat": 10,
    "near": 0,
@@ -1927,14 +1990,14 @@
    "note": "",
    "empty": false,
    "headline": "Quant internships near Columbus, OH",
-   "hidden": "near Columbus, OH, plus 80 in other places · hiding 20 outside the US",
+   "hidden": "near Columbus, OH, plus 80 in other places · hiding 15 outside the US",
    "issues": [],
    "top5": [
     "Nokia | Quantum Optics and RF Hardware, Intern | United States | 50Possible",
     "Nokia | Topological Quantum Computing, Intern | United States | 50Possible",
     "Zions Bank | Quantitative Modeling Analyst Intern - Corporate Quantitative Analytics | United States | 80Strong match",
-    "Scientech Research Capital | Quantitative Developer Intern | United States | 80Strong match",
-    "Base Power | Quantitative Developer, Intern | Austin, TX | 80Strong match"
+    "Base Power | Quantitative Developer, Intern | Austin, TX | 80Strong match",
+    "Eli Lilly | Quantum Computing Simulation – Advanced Intelligence, Intern | Indianapolis, IN | 50Possible"
    ]
   },
   {
@@ -1948,7 +2011,7 @@
    "count": 17,
    "local": 17,
    "far": 0,
-   "ms": 8,
+   "ms": 19,
    "rel": 10,
    "relCat": 10,
    "near": 17,
@@ -1957,14 +2020,14 @@
    "note": "",
    "empty": false,
    "headline": "Trading internships near Chicago",
-   "hidden": "near Chicago, IL (4 say hybrid or remote, the rest don't say) · hiding 4 for grad students, 20 outside the US",
+   "hidden": "near Chicago, IL (5 say hybrid or remote, the rest don't say) · hiding 5 for grad students, 15 outside the US",
    "issues": [],
    "top5": [
     "Voloridge | Quantitative Trading Intern 2027 | Jupiter, FL | 80Strong match",
     "Akuna Capital | Trading Sneak Peek Program, Intern | Chicago, IL | 90Strong match",
+    "AbbVie | QTAS – Quantitative, Translational & ADME Sciences, Intern | North Chicago, IL | 50Possible",
     "PEAK6 | Trading Intern | Chicago, IL | 90Strong match",
-    "Voloridge | Quantitative Research Intern | Jupiter, FL | 80Strong match",
-    "AbbVie | QTAS – Quantitative, Translational & ADME Sciences, Intern | North Chicago, IL | 50Possible"
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA | 35Stretch"
    ]
   },
   {
@@ -1975,26 +2038,26 @@
    "auth": "cit",
    "mode": "hr",
    "resume": false,
-   "count": 50,
-   "local": 9,
-   "far": 41,
-   "ms": 11,
+   "count": 53,
+   "local": 10,
+   "far": 43,
+   "ms": 16,
    "rel": 6,
    "relCat": 6,
-   "near": 9,
-   "top": 9,
+   "near": 10,
+   "top": 10,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Economics internships near Texas",
-   "hidden": "near Texas, plus 41 in other places (8 say hybrid or remote, the rest don't say) · hiding 1 for grad students",
+   "hidden": "near Texas, plus 43 in other places (9 say hybrid or remote, the rest don't say) · hiding 2 for grad students",
    "issues": [],
    "top5": [
-    "AT&T | External & Legislative Affairs – State Policy, Intern | Dallas, TX",
     "Airbnb | Legal – Policy, Intern | United States",
-    "A.N. Publishing | Creator Economy and Gaming Journalist, Intern | Los Angeles, CA",
     "Amgen | Grad – Global Regulatory Policy, Intern | United States",
-    "National Immigrant Justice Center | Policy and Litigation, Intern | Chicago, IL"
+    "AT&T | External & Legislative Affairs – State Policy, Intern | Dallas, TX",
+    "A.N. Publishing | Creator Economy and Gaming Journalist, Intern | Los Angeles, CA",
+    "ArchWell Health | Medical Economics, Intern | Nashville, TN"
    ]
   },
   {
@@ -2005,10 +2068,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 37,
-   "local": 37,
+   "count": 35,
+   "local": 35,
    "far": 0,
-   "ms": 16,
+   "ms": 33,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2017,14 +2080,14 @@
    "note": "",
    "empty": false,
    "headline": "Marketing intern internships near Phoenix",
-   "hidden": "near Phoenix, AZ · hiding 4 for other graduation years, 7 outside the US",
+   "hidden": "near Phoenix, AZ · hiding 4 for other graduation years, 1 outside the US",
    "issues": [],
    "top5": [
-    "PCL Construction | Marketing, Intern | Phoenix, AZ",
-    "Live Nation | Marketing, Intern | Las Vegas, NV",
-    "StandardAero | Marketing, Intern | Scottsdale, AZ",
-    "Varian (Siemens Healthineers) | Marketing, Intern | United States",
-    "Unanet | Marketing Operations Intern | Remote in USA"
+    "Siemens Healthineers | Marketing, Intern | United States",
+    "Bloom Nutrition | Influencer Marketing – Vertical Program, Intern | California",
+    "OpenSesame | Marketing Internship - Summer 2027 | Remote in USA",
+    "Reedsy | Growth Marketing – Discovery, Intern | United States",
+    "Veeam Software | Launch Strategy Marketing, Intern | Georgia"
    ]
   },
   {
@@ -2035,10 +2098,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 515,
-   "local": 515,
+   "count": 520,
+   "local": 520,
    "far": 0,
-   "ms": 19,
+   "ms": 44,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2047,14 +2110,14 @@
    "note": "",
    "empty": false,
    "headline": "Marketing internships, Summer 2027",
-   "hidden": "hiding 32 for other graduation years, 11 for grad students, 7 outside the US",
+   "hidden": "hiding 32 for other graduation years, 13 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
-    "Cummins | Marketing, Intern | Columbus, IN",
     "NVIDIA | Technical Marketing Engineer Intern - Physical AI | Santa Clara, CA",
-    "Henry Ford Health | Marketing Operations, Intern | Troy, MI",
-    "Henry Ford Health | College Intern Marketing Brand Coordinator (Hybrid in Troy, MI) - Health Alliance Plan | Troy, MI",
-    "Henry Ford Health | College Intern Marketing Operations (Hybrid in Troy, MI) - Health Alliance Plan | Troy, MI"
+    "AstraZeneca | Summer 2027 Patient Marketing Intern, Hypophosphatasia, HCP | United States",
+    "Red Bull | Youth Programs Marketing, Intern | Harrison, NJ",
+    "Anduril | Product Marketing, Intern | Costa Mesa, CA",
+    "Samsung | Mobile Networks Marketing & Strategy, Intern | Plano, TX"
    ]
   },
   {
@@ -2065,11 +2128,11 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 37,
-   "local": 37,
+   "count": 35,
+   "local": 35,
    "far": 0,
-   "ms": 17,
-   "rel": 10,
+   "ms": 22,
+   "rel": 8,
    "relCat": 10,
    "near": 20,
    "top": 20,
@@ -2077,13 +2140,13 @@
    "note": "",
    "empty": false,
    "headline": "Digital marketing internships near Seattle",
-   "hidden": "near Seattle, WA · hiding 4 that don't sponsor visas, 7 outside the US",
+   "hidden": "near Seattle, WA · hiding 4 that don't sponsor visas, 1 outside the US",
    "issues": [],
    "top5": [
+    "Adobe | Design Program Manager – Internal Communications, Intern | Seattle, WA | 90Strong match",
     "LAXIR | Internship For Fintech Startup - Digital marketing & Social media | Remote in USA | 90Strong match",
-    "Fortive | AI Enablement – Marketing, Intern | Everett, WA | 100Strong match",
-    "Varian (Siemens Healthineers) | Marketing, Intern | United States | 100Strong match",
-    "TTM Technologies | Marketing, Intern | United States | 100Strong match",
+    "Smartsheet | Communications, Intern | Bellevue, WA | 90Strong match",
+    "Siemens Healthineers | Marketing, Intern | United States | 100Strong match",
     "Bloom Nutrition | Influencer Marketing – Vertical Program, Intern | California | 100Strong match"
    ]
   },
@@ -2095,10 +2158,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 41,
-   "local": 41,
+   "count": 39,
+   "local": 39,
    "far": 0,
-   "ms": 15,
+   "ms": 29,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2107,14 +2170,14 @@
    "note": "",
    "empty": false,
    "headline": "Social media internships near Austin",
-   "hidden": "near Austin, TX · hiding 5 that don't sponsor visas, 4 for other graduation years, 7 outside the US",
+   "hidden": "near Austin, TX · hiding 5 that don't sponsor visas, 4 for other graduation years, 1 outside the US",
    "issues": [],
    "top5": [
     "Champion Homes | Social Media, Intern | United States | 90Strong match",
     "LAXIR | Internship For Fintech Startup - Digital marketing & Social media | Remote in USA | 90Strong match",
-    "HUB International | Marketing, Intern | Austin, TX | 100Strong match",
     "Firefly Aerospace | Marketing, Intern | Cedar Park, TX | 100Strong match",
-    "Four Hands | Marketing, Intern | Austin, TX | 100Strong match"
+    "Siemens Healthineers | Marketing, Intern | United States | 100Strong match",
+    "Bloom Nutrition | Influencer Marketing – Vertical Program, Intern | California | 100Strong match"
    ]
   },
   {
@@ -2125,10 +2188,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": false,
-   "count": 42,
-   "local": 42,
+   "count": 40,
+   "local": 40,
    "far": 0,
-   "ms": 14,
+   "ms": 23,
    "rel": 9,
    "relCat": 9,
    "near": 20,
@@ -2137,14 +2200,14 @@
    "note": "",
    "empty": false,
    "headline": "Brand management internships near Minneapolis",
-   "hidden": "near Minneapolis, MN · hiding 3 for other graduation years, 2 for grad students, 7 outside the US",
+   "hidden": "near Minneapolis, MN · hiding 3 for other graduation years, 2 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
-    "Donaldson | Marketing – Mobile Solutions Aftermarket, Intern | Bloomington, MN",
-    "Trane Technologies | Marketing, Intern | Davidson, NC",
-    "Tactile Medical | Product Marketing, Intern | Minneapolis, MN",
-    "Live Nation | Marketing, Intern | Las Vegas, NV",
-    "The Toro Company | Parts Business Operations & Marketing, Intern | Bloomington, MN"
+    "Trane Technologies | Marketing, Intern | Minneapolis, MN",
+    "The Toro Company | Parts Business Operations & Marketing, Intern | Bloomington, MN",
+    "Siemens Healthineers | Marketing, Intern | United States",
+    "General Mills | Associate Brand Manager, Intern | Minneapolis, MN",
+    "Bloom Nutrition | Influencer Marketing – Vertical Program, Intern | California"
    ]
   },
   {
@@ -2155,10 +2218,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 186,
-   "local": 186,
+   "count": 193,
+   "local": 193,
    "far": 0,
-   "ms": 12,
+   "ms": 25,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2167,14 +2230,14 @@
    "note": "",
    "empty": false,
    "headline": "Communications internships, Summer 2027",
-   "hidden": "hiding 2 for US citizens only, 1 for other graduation years",
+   "hidden": "hiding 2 for US citizens only, 1 for other graduation years, 1 for grad students",
    "issues": [],
    "top5": [
-    "Rodriguez Services | Internal Communications, Intern | San Francisco, CA | 90Strong match",
+    "Tiffany & Co. | Internal Communications, Intern | New York City, NY | 90Strong match",
+    "Adobe | Design Program Manager – Internal Communications, Intern | Seattle, WA | 90Strong match",
+    "Robinhood | Internal Communications, Intern | New York City, NY | 90Strong match",
     "Antares Nuclear | Communications, Intern | District of Columbia | 90Strong match",
-    "Tools for Humanity | Communications, Intern | New York City, NY | 90Strong match",
-    "City of New York | Communications Intern | New York City, NY | 90Strong match",
-    "Ohiohealth | Communications, Intern | United States | 90Strong match"
+    "Tools for Humanity | Communications, Intern | New York City, NY | 90Strong match"
    ]
   },
   {
@@ -2185,14 +2248,14 @@
    "auth": "visa",
    "mode": "h",
    "resume": true,
-   "count": 87,
-   "local": 7,
+   "count": 88,
+   "local": 8,
    "far": 80,
-   "ms": 18,
+   "ms": 23,
    "rel": 9,
    "relCat": 10,
-   "near": 7,
-   "top": 7,
+   "near": 8,
+   "top": 8,
    "farOk": 10,
    "note": "",
    "empty": false,
@@ -2202,9 +2265,9 @@
    "top5": [
     "Navy Federal | Summer Associate – Internal Communications, Intern | Vienna, VA | 90Strong match",
     "Navy Federal | Summer Associate – Social Media Strategist, Influencer Program | Vienna, VA | 90Strong match",
-    "Environmental Defense Fund | Strategic Communications, Intern | Washington, DC | 90Strong match",
-    "FGS Global | Social Media & Digital Strategy, Intern | Washington, DC | 90Strong match",
-    "CNH Industrial | Risk Communications, Co-op | Washington, DC | 90Strong match"
+    "Center for Strategic and International Studies | Communications, Intern | Washington, DC | 90Strong match",
+    "Investment Company Institute | Strategic Communications, Intern | Washington, DC | 90Strong match",
+    "Environmental Defense Fund | Strategic Communications, Intern | Washington, DC | 90Strong match"
    ]
   },
   {
@@ -2215,26 +2278,26 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 17,
-   "local": 17,
+   "count": 18,
+   "local": 18,
    "far": 0,
-   "ms": 11,
+   "ms": 24,
    "rel": 10,
    "relCat": 10,
-   "near": 17,
-   "top": 17,
+   "near": 18,
+   "top": 18,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Journalism internships near Seattle",
-   "hidden": "near Seattle, WA · hiding 1 for grad students",
+   "hidden": "near Seattle, WA · hiding 2 for grad students",
    "issues": [],
    "top5": [
     "Adobe | Design Program Manager – Internal Communications, Intern | Seattle, WA",
+    "TikTok | GEO Content Product Manager Intern | San Jose, CA",
+    "TikTok | POI Content Product Manager Intern | San Jose, CA",
     "Smartsheet | Communications, Intern | Bellevue, WA",
-    "Champion Homes | Social Media, Intern | United States",
-    "Nokia | Technical Documentation Writer, Intern | United States",
-    "Go Fish Digital | Paid Media, Intern | United States"
+    "Nokia | Technical Documentation Writer, Intern | United States"
    ]
   },
   {
@@ -2248,7 +2311,7 @@
    "count": 84,
    "local": 4,
    "far": 80,
-   "ms": 14,
+   "ms": 36,
    "rel": 9,
    "relCat": 10,
    "near": 4,
@@ -2257,14 +2320,14 @@
    "note": "",
    "empty": false,
    "headline": "Sales internships near Philadelphia",
-   "hidden": "near Philadelphia, PA, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 3 outside the US",
+   "hidden": "near Philadelphia, PA, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 2 outside the US",
    "issues": [],
    "top5": [
-    "Uline | Outside Sales, Intern | Portland, OR | 100Strong match",
+    "Uline | Outside Sales, Intern | Philadelphia, PA | 100Strong match",
     "ParetoHealth | Sales Associate Summer Intern | Philadelphia, PA | 100Strong match",
-    "Esri | Global Business Development, Intern | Charlotte, NC | 90Strong match",
+    "Esri | Global Business Development, Intern | Philadelphia, PA | 90Strong match",
     "SKF | Customer Engagement, Intern | Blue Bell, PA | 90Strong match",
-    "Grainger | On-Campus Sales, Intern | Riverside, CA | 100Strong match"
+    "Hershey | Sales Strategy & Planning, Intern | Hershey, PA | 100Strong match"
    ]
   },
   {
@@ -2275,10 +2338,10 @@
    "auth": "pr",
    "mode": "o",
    "resume": true,
-   "count": 230,
-   "local": 230,
+   "count": 237,
+   "local": 237,
    "far": 0,
-   "ms": 13,
+   "ms": 21,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2287,14 +2350,14 @@
    "note": "",
    "empty": false,
    "headline": "Sales intern internships, Summer 2027",
-   "hidden": "(57 say on site, the rest don't say) · hiding 1 for US citizens only, 7 for other graduation years, 2 for grad students, 3 outside the US",
+   "hidden": "(56 say on site, the rest don't say) · hiding 1 for US citizens only, 7 for other graduation years, 3 for grad students, 2 outside the US",
    "issues": [],
    "top5": [
-    "Heartland Business Systems | Sales Associate, Intern | Little Chute, WI | 100Strong match",
-    "Crane | Inside Sales Engineer, Intern | Saddle Brook, NJ | 100Strong match",
     "Red Bull | Sales and Service, Intern | Harrison, NJ | 100Strong match",
-    "ZURU | Sales – Toys, Intern | Bentonville, AR | 100Strong match",
-    "thyssenkrupp Materials NA | Sales, Intern | South Carolina | 100Strong match"
+    "Snowflake | Sales Development Representative, Intern | Atlanta, GA | 100Strong match",
+    "NBCUniversal | NBC Telemundo Sales, Intern | Hartford, CT | 100Strong match",
+    "Qualcomm | Sales & Business Development, Intern | San Diego, CA | 100Strong match",
+    "NBCUniversal | NBC Telemundo Connecticut Sales Intern - Summer 2027 | Hartford, CT | 100Strong match"
    ]
   },
   {
@@ -2305,10 +2368,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 36,
-   "local": 36,
+   "count": 39,
+   "local": 39,
    "far": 0,
-   "ms": 11,
+   "ms": 29,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2317,14 +2380,14 @@
    "note": "",
    "empty": false,
    "headline": "Business development internships near Chicago",
-   "hidden": "near Chicago, IL · hiding 4 for other graduation years, 2 for grad students, 3 outside the US",
+   "hidden": "near Chicago, IL · hiding 4 for other graduation years, 2 for grad students, 2 outside the US",
    "issues": [],
    "top5": [
-    "Sherwin-Williams | Management and Sales, Intern | Honolulu, HI | 100Strong match",
-    "Uline | Outside Sales, Intern | Portland, OR | 100Strong match",
-    "Sourcebooks | Sales, Intern | Naperville, IL | 100Strong match",
-    "Fortune Brands | Inside Sales, Intern | North Olmsted, OH | 100Strong match",
-    "Morningstar | Sales, Intern | Chicago, IL | 100Strong match"
+    "Procter & Gamble | Sales, Intern | Chicago, IL | 100Strong match",
+    "Cisco | Field Sales, Intern | North Carolina | 100Strong match",
+    "Eli Lilly | Campus Sales, Intern | United States | 100Strong match",
+    "Morningstar | Sales, Intern | Chicago, IL | 100Strong match",
+    "Bosch | Sales, Intern | Vernon Hills, IL | 100Strong match"
    ]
   },
   {
@@ -2335,26 +2398,26 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 15,
-   "local": 15,
-   "far": 0,
-   "ms": 8,
+   "count": 92,
+   "local": 12,
+   "far": 80,
+   "ms": 13,
    "rel": 10,
    "relCat": 10,
-   "near": 15,
-   "top": 15,
-   "farOk": 0,
+   "near": 12,
+   "top": 12,
+   "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Consulting internships near Portland, OR",
-   "hidden": "near Portland, OR · hiding 1 that don't sponsor visas, 1 for other graduation years, 8 outside the US",
+   "hidden": "near Portland, OR, plus 80 in other places · hiding 1 that don't sponsor visas, 1 for other graduation years, 7 outside the US",
    "issues": [],
    "top5": [
     "Rockwell Automation | Consulting Analyst, Intern | Columbus, OH | 100Strong match",
     "Trace3 | Cloud FinOps Consulting Intern | Remote in USA | 90Strong match",
+    "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States | 90Strong match",
     "HireVue | Integrations Consultant Intern | Fully Remote USA | Remote in USA | 90Strong match",
-    "ProArch | Cybersecurity – Security Consulting, Intern | Atlanta, GA | 45Stretch",
-    "HireVue | Integrations Consultant, Intern | Sandy, UT | 45Stretch"
+    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States | 100Strong match"
    ]
   },
   {
@@ -2365,26 +2428,26 @@
    "auth": "cit",
    "mode": "r",
    "resume": false,
-   "count": 15,
-   "local": 15,
+   "count": 12,
+   "local": 12,
    "far": 0,
-   "ms": 7,
+   "ms": 13,
    "rel": 10,
    "relCat": 10,
-   "near": 15,
-   "top": 15,
+   "near": 12,
+   "top": 12,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Management consulting internships near San Diego",
-   "hidden": "near San Diego, CA (15 say remote) · hiding 1 for other graduation years, 8 outside the US",
+   "hidden": "near San Diego, CA (12 say remote) · hiding 1 for other graduation years, 7 outside the US",
    "issues": [],
    "top5": [
     "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States",
-    "Unanet | AI Data Strategy Intern | Remote in USA",
-    "ProArch | Cybersecurity – Security Consulting, Intern | Atlanta, GA",
-    "HireVue | Integrations Consultant, Intern | Sandy, UT",
-    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States"
+    "TikTok | Strategy Product Manager Intern - Platform Responsibility | San Jose, CA",
+    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States",
+    "Amgen | Grad – R&D Strategy & Performance Excellence (SPx), Intern | United States",
+    "Rockwell Automation | Consulting Analyst, Intern | Columbus, OH"
    ]
   },
   {
@@ -2395,10 +2458,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 35,
-   "local": 35,
+   "count": 34,
+   "local": 34,
    "far": 0,
-   "ms": 10,
+   "ms": 31,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2407,14 +2470,14 @@
    "note": "",
    "empty": false,
    "headline": "Business analyst internships near Miami",
-   "hidden": "near Miami, FL · hiding 6 for grad students, 17 outside the US",
+   "hidden": "near Miami, FL · hiding 1 for US citizens only, 6 for grad students, 13 outside the US",
    "issues": [],
    "top5": [
-    "Mariner Finance | Branch Operations, Intern | Brownsville, TX | 100Strong match",
-    "Restaurant Brands International | Operations Leadership Development Program, Intern | Jacksonville, FL | 100Strong match",
-    "Schonfeld | Core Operations, Intern | Miami, FL | 100Strong match",
-    "Clera | Operations Intern | Remote in USA | 100Strong match",
-    "Amgen | Undergrad Operations – Global Supply Chain, Intern | United States | 100Strong match"
+    "Amgen | Undergrad Operations – Global Supply Chain, Intern | United States | 100Strong match",
+    "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States | 90Strong match",
+    "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States | 100Strong match",
+    "TikTok | Data Operations Intern | Los Angeles, CA | 67Good match",
+    "Schonfeld | Core Operations, Intern | Miami, FL | 100Strong match"
    ]
   },
   {
@@ -2428,7 +2491,7 @@
    "count": 28,
    "local": 28,
    "far": 0,
-   "ms": 10,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2437,14 +2500,14 @@
    "note": "",
    "empty": false,
    "headline": "Operations internships near Columbus, OH",
-   "hidden": "near Columbus, OH (28 say remote) · hiding 1 for other graduation years, 6 for grad students, 17 outside the US",
+   "hidden": "near Columbus, OH (28 say remote) · hiding 1 for US citizens only, 1 for other graduation years, 6 for grad students, 13 outside the US",
    "issues": [],
    "top5": [
-    "Clera | Operations Intern | Remote in USA | 100Strong match",
     "Amgen | Undergrad Operations – Global Supply Chain, Intern | United States | 100Strong match",
-    "Corsair | Elgato Operations, Intern | United States | 100Strong match",
     "Amgen | Graduate – R&D Execution, Operations & Strategy, Intern | United States | 100Strong match",
-    "IJM | Field Operations – Field Office Deployment, Intern | United States | 100Strong match"
+    "TikTok | Data Operations Intern | Los Angeles, CA | 67Good match",
+    "ICF | 2027 Summer Intern, Program Operations (New York, NY; Boston, MA) | Albany, NY | 100Strong match",
+    "Clera | Operations Intern | Remote in USA | 100Strong match"
    ]
   },
   {
@@ -2458,7 +2521,7 @@
    "count": 82,
    "local": 2,
    "far": 80,
-   "ms": 12,
+   "ms": 35,
    "rel": 10,
    "relCat": 10,
    "near": 2,
@@ -2467,12 +2530,12 @@
    "note": "",
    "empty": false,
    "headline": "Supply chain internships near Salt Lake City",
-   "hidden": "near Salt Lake City, UT, plus 80 in other places (2 say hybrid or remote) · hiding 1 for other graduation years, 1 for grad students, 4 outside the US",
+   "hidden": "near Salt Lake City, UT, plus 80 in other places (2 say hybrid or remote) · hiding 1 for other graduation years, 1 for grad students, 3 outside the US",
    "issues": [],
    "top5": [
     "Amgen | Undergrad Operations – Global Supply Chain, Intern | United States",
     "TikTok | Machine Learning Engineer Intern - E-Commerce Supply Chain & Logistics-LLM / Agent | Seattle, WA",
-    "Varian (Siemens Healthineers) | Strategic Procurement, Co-op | United States",
+    "Siemens Healthineers | Strategic Procurement, Co-op | United States",
     "Humana | Supply Chain & Business Intelligence Intern | United States",
     "Walmart | Summer 2027 Intern: Field Supply Chain - Process Engineer | United States"
    ]
@@ -2488,7 +2551,7 @@
    "count": 92,
    "local": 12,
    "far": 80,
-   "ms": 12,
+   "ms": 23,
    "rel": 9,
    "relCat": 10,
    "near": 12,
@@ -2497,13 +2560,13 @@
    "note": "",
    "empty": false,
    "headline": "Logistics internships near NYC",
-   "hidden": "near New York, NY, plus 80 in other places · hiding 1 for grad students, 4 outside the US",
+   "hidden": "near New York, NY, plus 80 in other places · hiding 1 for grad students, 3 outside the US",
    "issues": [],
    "top5": [
-    "Brookfield Properties | Logistics, Intern | Chicago, IL",
-    "WW | Service Desk Logistics, Intern | New York City, NY",
     "TikTok | Machine Learning Engineer Intern - E-Commerce Supply Chain & Logistics-LLM / Agent | Seattle, WA",
     "Nestlé | Supply Chain Planning Rotational, Intern | New York City, NY",
+    "Brookfield Properties | Logistics, Intern | New York City, NY",
+    "WW | Service Desk Logistics, Intern | New York City, NY",
     "Simons Foundation | Distribution, Intern | New York City, NY"
    ]
   },
@@ -2515,14 +2578,14 @@
    "auth": "visa",
    "mode": "o",
    "resume": false,
-   "count": 86,
-   "local": 6,
+   "count": 89,
+   "local": 9,
    "far": 80,
-   "ms": 10,
+   "ms": 21,
    "rel": 10,
    "relCat": 10,
-   "near": 6,
-   "top": 6,
+   "near": 9,
+   "top": 9,
    "farOk": 10,
    "note": "",
    "empty": false,
@@ -2530,11 +2593,11 @@
    "hidden": "near Chicago, IL, plus 80 in other places (2 say on site, the rest don't say) · hiding 1 outside the US",
    "issues": [],
    "top5": [
-    "Ledcor | Project Coordinator, Intern | Broken Arrow, OK",
+    "Northwestern Medicine | Program Coordinator, Intern | Chicago, IL",
     "Vizient | 2027 Summer Internship - Strategy Analytics Project | Chicago, IL",
     "Northwestern Medicine | Assistant Summer Program Coordinator, Intern | Chicago, IL",
-    "Northwestern Medicine | Program Coordinator, Intern | Chicago, IL",
-    "Constellation Energy | PMO/Data Analyst Intern | Chicago, IL"
+    "Ledcor | Project Coordinator, Intern | Chicago, IL",
+    "Welltower | Capital Projects, Intern | Chicago, IL"
    ]
   },
   {
@@ -2545,26 +2608,26 @@
    "auth": "pr",
    "mode": "any",
    "resume": false,
-   "count": 93,
-   "local": 13,
+   "count": 92,
+   "local": 12,
    "far": 80,
-   "ms": 11,
-   "rel": 9,
+   "ms": 17,
+   "rel": 8,
    "relCat": 10,
-   "near": 13,
-   "top": 13,
-   "farOk": 10,
+   "near": 12,
+   "top": 12,
+   "farOk": 9,
    "note": "",
    "empty": false,
    "headline": "Human resources internships near Atlanta, GA",
-   "hidden": "near Atlanta, GA, plus 80 in other places · hiding 2 outside the US",
+   "hidden": "near Atlanta, GA, plus 80 in other places · hiding 1 for US citizens only, 1 outside the US",
    "issues": [],
    "top5": [
     "Secretariat | Human Resources, Intern | Atlanta, GA",
     "WTW | Health and Benefits, Intern | Atlanta, GA",
-    "JINGDONG | Young Talent Acquisition, Intern | New Brunswick, NJ",
-    "Unanet | Talent Development Intern | Remote in USA",
-    "J.S. Held | Talent Development, Intern | New York City, NY"
+    "OpenSesame | People Team Internship - Summer 2027 | Remote in USA",
+    "ByteDance | Intelligent Sensing Intern - Global Frontier Tech Recruitment Program | San Jose, CA",
+    "JINGDONG | Young Talent Acquisition, Intern | Atlanta, GA"
    ]
   },
   {
@@ -2575,25 +2638,25 @@
    "auth": "visa",
    "mode": "r",
    "resume": true,
-   "count": 46,
-   "local": 6,
+   "count": 45,
+   "local": 5,
    "far": 40,
-   "ms": 14,
+   "ms": 21,
    "rel": 8,
    "relCat": 10,
-   "near": 6,
-   "top": 6,
+   "near": 5,
+   "top": 5,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "HR intern internships near Chicago, IL",
-   "hidden": "near Chicago, IL, plus 40 in other places (6 say remote) · hiding 2 for grad students, 2 outside the US",
+   "hidden": "near Chicago, IL, plus 40 in other places (5 say remote) · hiding 1 for US citizens only, 2 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
     "OpenSesame | People Team Internship - Summer 2027 | Remote in USA | 90Strong match",
-    "Unanet | Talent Development Intern | Remote in USA | 90Strong match",
     "J.S. Held | Talent Development, Intern | New York City, NY | 90Strong match",
-    "Reedsy | Talent Acquisition Intern - Remote Europe | Remote in USA | 90Strong match",
+    "Amgen | Change Readiness and Organization Effectiveness, Intern | United States | 90Strong match",
+    "Think Academy International Education | Recruiting Intern | Remote in USA | 100Strong match",
     "Lifeway | OD & AI Enablement, Intern | United States | 100Strong match"
    ]
   },
@@ -2608,7 +2671,7 @@
    "count": 86,
    "local": 6,
    "far": 80,
-   "ms": 12,
+   "ms": 18,
    "rel": 7,
    "relCat": 10,
    "near": 6,
@@ -2617,14 +2680,14 @@
    "note": "",
    "empty": false,
    "headline": "Recruiting internships near Indianapolis",
-   "hidden": "near Indianapolis, IN, plus 80 in other places · hiding 2 for grad students, 2 outside the US",
+   "hidden": "near Indianapolis, IN, plus 80 in other places · hiding 1 for US citizens only, 2 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
-    "Unanet | Talent Development Intern | Remote in USA | 90Strong match",
-    "J.S. Held | Talent Development, Intern | New York City, NY | 90Strong match",
+    "Think Academy International Education | Recruiting Intern | Remote in USA | 100Strong match",
     "OpenSesame | People Team Internship - Summer 2027 | Remote in USA | 90Strong match",
-    "Reedsy | Talent Acquisition Intern - Remote Europe | Remote in USA | 90Strong match",
-    "Lifeway | OD & AI Enablement, Intern | United States | 100Strong match"
+    "Barnes & Thornburg | RISE – Human Resources, Intern | Indianapolis, IN | 100Strong match",
+    "J.S. Held | Talent Development, Intern | New York City, NY | 90Strong match",
+    "Amgen | Change Readiness and Organization Effectiveness, Intern | United States | 90Strong match"
    ]
   },
   {
@@ -2635,10 +2698,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": true,
-   "count": 56,
-   "local": 56,
+   "count": 58,
+   "local": 58,
    "far": 0,
-   "ms": 11,
+   "ms": 19,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2647,14 +2710,14 @@
    "note": "",
    "empty": false,
    "headline": "Business administration internships near Chicago, IL",
-   "hidden": "near Chicago, IL · hiding 1 that don't sponsor visas, 7 for grad students, 17 outside the US",
+   "hidden": "near Chicago, IL · hiding 1 for US citizens only, 2 that don't sponsor visas, 7 for grad students, 13 outside the US",
    "issues": [],
    "top5": [
-    "TransUnion | Business Operations, Intern | Chicago, IL | 100Strong match",
+    "Amgen | Undergrad Operations – Global Supply Chain, Intern | United States | 100Strong match",
+    "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States | 90Strong match",
     "Crowe | MSFT AI Business Solutions Implementation, Intern | Chicago, IL | 100Strong match",
-    "Prologis | Real Estate Operations, Intern | Houston, TX | 100Strong match",
-    "CIBC | 2027 Summer Intern - Loan Operations | Chicago, IL | 100Strong match",
-    "Clera | Operations Intern | Remote in USA | 100Strong match"
+    "Prologis | Real Estate Operations, Intern | Chicago, IL | 100Strong match",
+    "Motorola Solutions | Public Safety Product Operations, Intern | Chicago, IL | 90Strong match"
    ]
   },
   {
@@ -2665,10 +2728,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 97,
-   "local": 97,
+   "count": 100,
+   "local": 100,
    "far": 0,
-   "ms": 17,
+   "ms": 23,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2677,14 +2740,14 @@
    "note": "Few roles are named after entrepreneurship, so this also shows close fits: business operations, product management, sales.",
    "empty": false,
    "headline": "Entrepreneurship internships near Atlanta, GA",
-   "hidden": "near Atlanta, GA · hiding 24 outside the US",
+   "hidden": "near Atlanta, GA · hiding 19 outside the US",
    "issues": [],
    "top5": [
-    "Acuity Brands | Data & Business Analyst, Intern | Atlanta, GA",
-    "CRH (Dufferin Construction) | Business Intelligence Data Analytics, Intern | Atlanta, GA",
-    "Salesforce | Finance Intern - Finance Operations Associate | Indianapolis, IN",
-    "Salesforce | Finance Intern - Finance Operations Associate | Indianapolis, IN",
-    "Crowe | MSFT AI Business Solutions Implementation, Intern | Chicago, IL"
+    "Salesforce | Finance Intern - Finance Operations Associate | Atlanta, GA",
+    "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States",
+    "TikTok | Product Operations Project Intern - Search Model Data | San Francisco, CA",
+    "Google | Business Data Scientist Intern | Atlanta, GA",
+    "Hermeus | Test and Operations Engineering, Intern | Atlanta, GA"
    ]
   },
   {
@@ -2695,26 +2758,26 @@
    "auth": "cit",
    "mode": "h",
    "resume": false,
-   "count": 80,
-   "local": 0,
+   "count": 81,
+   "local": 1,
    "far": 80,
-   "ms": 13,
+   "ms": 45,
    "rel": 10,
    "relCat": 10,
-   "near": 0,
-   "top": 0,
+   "near": 1,
+   "top": 1,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Biology internships near Portland, OR",
-   "hidden": "near Portland, OR, plus 80 in other places · hiding 1 outside the US",
+   "hidden": "near Portland, OR, plus 80 in other places (0 say hybrid, the rest don't say)",
    "issues": [],
    "top5": [
+    "Trillium Family Services | Graduate Clinical, Intern | Portland, OR",
     "Genentech | 2027 Summer Intern - Computational Biology and Medicine (CBM) - Neuroscience  | United States",
     "Genentech | 2027 Summer Intern - Computational Biology and Medicine (gRED) | United States",
     "Genentech | 2027 Summer Intern - Hybrid position in Computational Biology and Research Oncology | United States",
-    "AbbVie | Biologics Analytical Research & Development, Intern | North Chicago, IL",
-    "AbbVie | Biologics Analytical R&D – Data Science (AI/ML), Intern | North Chicago, IL"
+    "AbbVie | Biologics Analytical Research & Development, Intern | North Chicago, IL"
    ]
   },
   {
@@ -2725,10 +2788,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 22,
-   "local": 22,
+   "count": 23,
+   "local": 23,
    "far": 0,
-   "ms": 9,
+   "ms": 19,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2737,14 +2800,14 @@
    "note": "",
    "empty": false,
    "headline": "Biology research internships near St. Louis",
-   "hidden": "near St. Louis, MO · hiding 4 that don't sponsor visas, 23 for grad students, 21 outside the US",
+   "hidden": "near St. Louis, MO · hiding 4 that don't sponsor visas, 26 for grad students, 20 outside the US",
    "issues": [],
    "top5": [
-    "Accenture | AI/ML Computational Scientist, Intern | Mountain View, CA",
-    "BioMarin | AI Data Scientist Intern | Remote in USA",
-    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
-    "Marmon Holdings | Data Scientist, Intern | Hartselle, AL",
-    "William & Mary | Lab & Field, Intern | United States"
+    "Accenture | AI/ML Computational Scientist, Intern | St. Louis, MO",
+    "Sony | Research – Generative and Protective AI, Intern | California",
+    "Socket | Research, Intern | United States",
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA",
+    "Intel | Research Scientist – Graphics, ML, Intern | United States"
    ]
   },
   {
@@ -2758,7 +2821,7 @@
    "count": 90,
    "local": 10,
    "far": 80,
-   "ms": 16,
+   "ms": 23,
    "rel": 4,
    "relCat": 7,
    "near": 10,
@@ -2772,9 +2835,9 @@
    "top5": [
     "Amgen | Grad – Computational Chemistry, Intern | United States | 90Strong match",
     "Takeda | Manufacturing Science & Analytical Technology, Intern | Social Circle, GA | 52Possible",
-    "Takeda | 2027 Summer Internship Program: Manufacturing Science & Analytical Technology Intern | Brooklyn Park, MN | 52Possible",
     "Amgen | Chemistry Statistician – Product Quality, Intern | United States | 41Stretch",
-    "Select Medical | Pharmacy, Intern | Savannah, GA | 90Strong match"
+    "Takeda | 2027 Summer Internship Program: Manufacturing Science & Analytical Technology Intern | Social Circle - Hwy 278, GA | 52Possible",
+    "Vizient | 2027 Summer Internship – Pharmacy Commit | Alpharetta, GA | 90Strong match"
    ]
   },
   {
@@ -2785,10 +2848,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 42,
-   "local": 42,
+   "count": 46,
+   "local": 46,
    "far": 0,
-   "ms": 9,
+   "ms": 21,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2797,14 +2860,14 @@
    "note": "",
    "empty": false,
    "headline": "Lab research internships near Indianapolis",
-   "hidden": "near Indianapolis, IN · hiding 4 that don't sponsor visas, 3 for grad students, 21 outside the US",
+   "hidden": "near Indianapolis, IN · hiding 4 that don't sponsor visas, 3 for grad students, 20 outside the US",
    "issues": [],
    "top5": [
-    "Accenture | AI/ML Computational Scientist, Intern | Mountain View, CA",
-    "BioMarin | AI Data Scientist Intern | Remote in USA",
-    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
-    "Marmon Holdings | Data Scientist, Intern | Hartselle, AL",
-    "William & Mary | Lab & Field, Intern | United States"
+    "Accenture | AI/ML Computational Scientist, Intern | Carmel, IN",
+    "Sony | Research – Generative and Protective AI, Intern | California",
+    "TikTok | Research Engineer Intern | San Jose, CA",
+    "Socket | Research, Intern | United States",
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA"
    ]
   },
   {
@@ -2818,7 +2881,7 @@
    "count": 80,
    "local": 0,
    "far": 80,
-   "ms": 12,
+   "ms": 16,
    "rel": 10,
    "relCat": 10,
    "near": 0,
@@ -2827,14 +2890,14 @@
    "note": "",
    "empty": false,
    "headline": "Pharmaceutical internships near Pittsburgh",
-   "hidden": "near Pittsburgh, PA, plus 80 in other places · hiding 1 outside the US",
+   "hidden": "near Pittsburgh, PA, plus 80 in other places",
    "issues": [],
    "top5": [
     "Intermountain Healthcare | Hospital Pharmacy, Intern | United States",
+    "Genentech | 2027 Summer Intern - Synthesis Molecule Pharmaceutics | United States",
+    "Genentech | 2027 Summer Intern – Biotransformation Group, Drug Metabolism and Pharmacokinetics | United States",
     "CVS Health | Foreign Pharmacy Grad - International Pharmacy Intern | United States",
-    "Zoetis | Pharmaceutical Formulations Intern | United States",
-    "Intermountain Healthcare | Hospital Inpatient Pharmacy Intern | United States",
-    "Genentech | 2027 Summer Intern - Synthesis Molecule Pharmaceutics | United States"
+    "Zoetis | Pharmaceutical Formulations Intern | United States"
    ]
   },
   {
@@ -2845,26 +2908,26 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 16,
-   "local": 16,
+   "count": 18,
+   "local": 18,
    "far": 0,
-   "ms": 12,
+   "ms": 22,
    "rel": 8,
-   "relCat": 10,
-   "near": 16,
-   "top": 16,
+   "relCat": 9,
+   "near": 18,
+   "top": 18,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Nursing internships near Columbus, OH",
-   "hidden": "near Columbus, OH · hiding 1 for other graduation years, 2 outside the US",
+   "hidden": "near Columbus, OH · hiding 1 for other graduation years",
    "issues": [],
    "top5": [
-    "Select Medical | Pharmacy, Intern | Savannah, GA | 83Strong match",
-    "Comfort Keepers of North Georgia | Caregiver, Intern | Calhoun, GA | 83Strong match",
-    "Comfort Keepers of North Georgia | Caregiving Where Compassion Meets Career, Intern | Ellijay, GA | 83Strong match",
-    "Environmental Defense Fund | Climate Resilience & Mental Health, Intern | United States | 83Strong match",
-    "Amgen | Undergrad – Global Patient Safety, Intern | United States | 83Strong match"
+    "Amgen | Undergrad – Global Patient Safety, Intern | United States | 83Strong match",
+    "Amgen | Global Patient Safety, Intern | United States | 83Strong match",
+    "Amgen | Global Medical Affairs – Thoracic Oncology, Intern | United States | 73Good match",
+    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA | 67Good match",
+    "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States | 60Possible"
    ]
   },
   {
@@ -2875,26 +2938,26 @@
    "auth": "visa",
    "mode": "hr",
    "resume": false,
-   "count": 16,
-   "local": 16,
+   "count": 18,
+   "local": 18,
    "far": 0,
-   "ms": 11,
-   "rel": 4,
-   "relCat": 6,
-   "near": 16,
-   "top": 16,
+   "ms": 15,
+   "rel": 3,
+   "relCat": 5,
+   "near": 18,
+   "top": 18,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Public health internships near Seattle",
-   "hidden": "near Seattle, WA (15 say hybrid or remote, the rest don't say) · hiding 1 that don't sponsor visas, 2 for other graduation years, 2 outside the US",
+   "hidden": "near Seattle, WA (17 say hybrid or remote, the rest don't say) · hiding 1 that don't sponsor visas, 2 for other graduation years, 2 for grad students",
    "issues": [],
    "top5": [
     "Amgen | Patient Navigation & Case Management Strategy, Co-op | United States",
-    "CareSource | AI Healthcare Operations Intern | Remote in USA",
     "Amgen | Grad – Office of the Chief Medical Office, Intern | United States",
     "Amgen | Undergrad – Office of the Chief Medical Office, Intern | United States",
-    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA"
+    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
+    "Vizient | Pharmacy Aggregation Intern | Washington, DC"
    ]
   },
   {
@@ -2905,10 +2968,10 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 21,
-   "local": 21,
+   "count": 23,
+   "local": 23,
    "far": 0,
-   "ms": 12,
+   "ms": 16,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -2917,13 +2980,13 @@
    "note": "",
    "empty": false,
    "headline": "Healthcare administration internships near Los Angeles",
-   "hidden": "near Los Angeles, CA · hiding 1 that don't sponsor visas, 1 for other graduation years, 2 outside the US",
+   "hidden": "near Los Angeles, CA · hiding 1 for other graduation years, 1 for grad students",
    "issues": [],
    "top5": [
-    "The Wonderful Company | CSR Intern - Health and Wellness Data and Analytics | Shafter, CA",
     "Amgen | Environment, Health, Safety and Sustainability, Co-op | Thousand Oaks, CA",
+    "Analysis Group | Summer Analyst – Health Care, Intern | Los Angeles, CA",
     "Amgen | Undergrad – Inclusive Global Health and Impact, Intern | Thousand Oaks, CA",
-    "Analysis Group | Summer Analyst – Health Care, Intern | Boston, MA",
+    "The Wonderful Company | CSR Intern - Health and Wellness Data and Analytics | Los Angeles, CA",
     "Tevora | Cybersecurity – Healthcare, Intern | Irvine, CA"
    ]
   },
@@ -2935,25 +2998,25 @@
    "auth": "visa",
    "mode": "h",
    "resume": true,
-   "count": 152,
-   "local": 152,
+   "count": 153,
+   "local": 153,
    "far": 0,
-   "ms": 13,
-   "rel": 5,
-   "relCat": 10,
+   "ms": 19,
+   "rel": 4,
+   "relCat": 9,
    "near": 20,
    "top": 20,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Pre med internships, Summer 2027",
-   "hidden": "(24 say hybrid, the rest don't say) · hiding 1 for US citizens only, 1 for citizens and green card holders only, 9 that don't sponsor visas, 1 for other graduation years, 2 for grad students, 2 outside the US",
+   "hidden": "(23 say hybrid, the rest don't say) · hiding 1 for US citizens only, 1 for citizens and green card holders only, 8 that don't sponsor visas, 1 for other graduation years, 5 for grad students",
    "issues": [],
    "top5": [
-    "Henry Ford Health | Intern-Clinical - Physician Support  | Troy, MI | 93Strong match",
     "AbbVie | Health Economics and Outcomes Research (HEOR), Intern | Illinois | 93Strong match",
+    "Intuitive Surgical | Medical Education & Communication, Intern | Sunnyvale, CA | 83Strong match",
     "AbbVie | Clinical Pharmacology, Intern | North Chicago, IL | 93Strong match",
-    "Intermountain Healthcare | Hospital Pharmacy, Intern | United States | 83Strong match",
+    "Amgen | Grad – Quantitative Pharmacology, Intern | South San Francisco, CA | 73Good match",
     "AbbVie | Translational Safety Pharmacology – NAMs, Intern | North Chicago, IL | 83Strong match"
    ]
   },
@@ -2968,23 +3031,23 @@
    "count": 80,
    "local": 0,
    "far": 80,
-   "ms": 19,
+   "ms": 28,
    "rel": 3,
-   "relCat": 9,
+   "relCat": 7,
    "near": 0,
    "top": 0,
    "farOk": 3,
    "note": "Few roles are named after psychology, so this also shows close fits: human resources, healthcare, UX and design.",
    "empty": false,
    "headline": "Psychology internships near St. Louis",
-   "hidden": "near St. Louis, MO, plus 80 in other places · hiding 3 outside the US",
+   "hidden": "near St. Louis, MO, plus 80 in other places · hiding 1 outside the US",
    "issues": [],
    "top5": [
     "Bristol Myers Squibb | Early Talent Engagement, Co-op | United States | 53Possible",
     "Bunge | North America Emerging Talent Program, Intern | United States | 52Possible",
     "IJM | Human Resources, Intern | United States | 43Stretch",
     "Tools for Humanity | Recruitment and Internship Coordinator | New York City, NY | 53Possible",
-    "Hudson Pacific Properties | People and Culture, Intern | Los Angeles, CA | 53Possible"
+    "Tools for Humanity | Payroll Funding College Aide | New York City, NY | 50Possible"
    ]
   },
   {
@@ -2995,26 +3058,26 @@
    "auth": "visa",
    "mode": "any",
    "resume": false,
-   "count": 15,
-   "local": 15,
+   "count": 16,
+   "local": 16,
    "far": 0,
-   "ms": 18,
+   "ms": 25,
    "rel": 2,
    "relCat": 7,
-   "near": 15,
-   "top": 15,
+   "near": 16,
+   "top": 16,
    "farOk": 0,
    "note": "Few roles are named after neuroscience, so this also shows close fits: biology and life sciences, pharmaceutical and biotech, healthcare.",
    "empty": false,
    "headline": "Neuroscience internships near Athens, GA",
-   "hidden": "near Athens, GA · hiding 1 that don't sponsor visas, 2 for other graduation years, 1 for grad students, 1 outside the US",
+   "hidden": "near Athens, GA · hiding 1 that don't sponsor visas, 2 for other graduation years, 1 for grad students",
    "issues": [],
    "top5": [
-    "Select Medical | Pharmacy, Intern | Savannah, GA",
+    "Amgen | Graduate Computational Biology, Intern | United States",
     "Boehringer Ingelheim | Molecular Parasitology, Intern | Athens, GA",
-    "Vizient | Pharmacy Aggregation Intern | Washington, DC",
-    "Vizient | 2027 Summer Internship – Pharmacy Commit | Chicago, IL",
-    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA"
+    "Vizient | Pharmacy Aggregation Intern | Alpharetta, GA",
+    "Aevius Labs | Research – Applied Clinical Intelligence, Intern | San Francisco, CA",
+    "Vizient | 2027 Summer Internship – Pharmacy Commit | Alpharetta, GA"
    ]
   },
   {
@@ -3028,7 +3091,7 @@
    "count": 88,
    "local": 8,
    "far": 80,
-   "ms": 12,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 8,
@@ -3037,13 +3100,13 @@
    "note": "",
    "empty": false,
    "headline": "Environmental science internships near Georgia",
-   "hidden": "near Georgia, plus 80 in other places · hiding 1 outside the US",
+   "hidden": "near Georgia, plus 80 in other places",
    "issues": [],
    "top5": [
+    "EPRI | Energy Supply Student Internship: Data Analytics and Data Science Intern | Remote in USA",
     "Corsair | Sustainability & Environmental Affairs, Intern | Duluth, GA",
     "RaceTrac | Fuels and Energy Data and AI Intern | Atlanta, GA",
     "Brookfield Properties | Sustainability & ESG, Intern | Atlanta, GA",
-    "EPRI | Energy Supply Student Internship: Data Analytics and Data Science Intern | Remote in USA",
     "Environmental Defense Fund | Climate Resilience & Mental Health, Intern | United States"
    ]
   },
@@ -3058,7 +3121,7 @@
    "count": 85,
    "local": 5,
    "far": 80,
-   "ms": 11,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 5,
@@ -3067,14 +3130,14 @@
    "note": "",
    "empty": false,
    "headline": "Sustainability internships near St. Louis",
-   "hidden": "near St. Louis, MO, plus 80 in other places · hiding 1 outside the US",
+   "hidden": "near St. Louis, MO, plus 80 in other places",
    "issues": [],
    "top5": [
     "EPRI | Energy Supply Student Internship: Data Analytics and Data Science Intern | Remote in USA",
     "Environmental Defense Fund | Climate Resilience & Mental Health, Intern | United States",
     "CN | Environmental Assessment and Impact, Intern | Homewood, IL",
-    "Environmental Defense Fund | Consumer Energy Analytics Intern | Remote in USA",
-    "Great American Insurance Company | Environmental, Intern | Ohio"
+    "Great American Insurance Company | Environmental, Intern | Ohio",
+    "Environmental Defense Fund | Consumer Energy Analytics Intern | Remote in USA"
    ]
   },
   {
@@ -3085,26 +3148,26 @@
    "auth": "cit",
    "mode": "h",
    "resume": true,
-   "count": 85,
-   "local": 5,
+   "count": 87,
+   "local": 7,
    "far": 80,
-   "ms": 11,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
-   "near": 5,
-   "top": 5,
+   "near": 7,
+   "top": 7,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Legal internships near Denver",
-   "hidden": "near Denver, CO, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 1 outside the US",
+   "hidden": "near Denver, CO, plus 80 in other places (0 say hybrid, the rest don't say)",
    "issues": [],
    "top5": [
-    "Zayo | Legal, Intern | Denver, CO | 100Strong match",
-    "Environmental Defense Fund | 1L Legal, Intern | Washington, DC | 100Strong match",
-    "Environmental Defense Fund | Legal, Intern | Washington, DC | 100Strong match",
     "Prologis | Legal, Intern | Denver, CO | 100Strong match",
-    "International Rescue Committee (IRC) | Immigration Legal Intern (Unpaid) | United States | 90Strong match"
+    "Zayo | Legal, Intern | Denver, CO | 100Strong match",
+    "Environmental Defense Fund | 1L Legal, Intern | Boulder, CO | 100Strong match",
+    "International Rescue Committee (IRC) | Immigration Legal Intern (Unpaid) | Denver, CO | 90Strong match",
+    "Environmental Defense Fund | Legal, Intern | Boulder, CO | 100Strong match"
    ]
   },
   {
@@ -3115,26 +3178,26 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 46,
-   "local": 46,
+   "count": 44,
+   "local": 44,
    "far": 0,
-   "ms": 10,
+   "ms": 19,
    "rel": 10,
    "relCat": 10,
-   "near": 20,
+   "near": 19,
    "top": 20,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Paralegal internships near new york city",
-   "hidden": "near New York, NY · hiding 1 outside the US",
+   "hidden": "near New York, NY",
    "issues": [],
    "top5": [
-    "Children's Law Center | Paralegal, Intern | Brooklyn, NY | 100Strong match",
     "Weekday AI | Paralegal and Law School Students, Intern | United States | 100Strong match",
-    "Schroders | Legal, Intern | New York City, NY | 100Strong match",
-    "Kroll Bond Rating Agency | Legal, Intern | New York City, NY | 100Strong match",
-    "Stedi | 1L Legal, Intern | United States | 100Strong match"
+    "Airbnb | Legal – Policy, Intern | United States | 100Strong match",
+    "Sony Music | Business & Legal Affairs, Intern | New York City, NY | 90Strong match",
+    "Superhuman | Commercial Legal, Intern | New York City, NY | 100Strong match",
+    "Duetti | Legal, Intern | New York City, NY | 100Strong match"
    ]
   },
   {
@@ -3145,26 +3208,26 @@
    "auth": "pr",
    "mode": "hr",
    "resume": true,
-   "count": 18,
-   "local": 18,
+   "count": 15,
+   "local": 15,
    "far": 0,
-   "ms": 9,
+   "ms": 11,
    "rel": 10,
    "relCat": 10,
-   "near": 18,
-   "top": 18,
+   "near": 15,
+   "top": 15,
    "farOk": 0,
    "note": "",
    "empty": false,
    "headline": "Pre law internships near Phoenix",
-   "hidden": "near Phoenix, AZ (18 say hybrid or remote) · hiding 1 outside the US",
+   "hidden": "near Phoenix, AZ (15 say hybrid or remote)",
    "issues": [],
    "top5": [
     "Airbnb | Legal – Policy, Intern | United States | 100Strong match",
-    "Weekday AI | Paralegal and Law School Students, Intern | United States | 100Strong match",
     "Airbnb | Legal – Privacy, Intern | United States | 100Strong match",
+    "Muon Space | Legal Intern (Summer 2027) | Remote in USA | 100Strong match",
     "Airbnb | Legal – General Counsel, Intern | United States | 100Strong match",
-    "Stedi | 1L Legal, Intern | United States | 100Strong match"
+    "Weekday AI | Paralegal and Law School Students, Intern | United States | 100Strong match"
    ]
   },
   {
@@ -3175,26 +3238,26 @@
    "auth": "cit",
    "mode": "any",
    "resume": false,
-   "count": 64,
-   "local": 7,
-   "far": 57,
-   "ms": 9,
+   "count": 72,
+   "local": 9,
+   "far": 63,
+   "ms": 18,
    "rel": 10,
    "relCat": 10,
-   "near": 7,
-   "top": 7,
+   "near": 9,
+   "top": 9,
    "farOk": 10,
    "note": "",
    "empty": false,
    "headline": "Public policy internships near Pittsburgh",
-   "hidden": "near Pittsburgh, PA, plus 57 in other places",
+   "hidden": "near Pittsburgh, PA, plus 63 in other places",
    "issues": [],
    "top5": [
-    "Henry Ford Health | Product Operations Intern - Government Products | Remote in USA",
     "Airbnb | Legal – Policy, Intern | United States",
-    "A.N. Publishing | Creator Economy and Gaming Journalist, Intern | Los Angeles, CA",
-    "Renaissance | Government Affairs, Intern | United States",
-    "Amgen | Grad – Global Regulatory Policy, Intern | United States"
+    "Amgen | Grad – Global Regulatory Policy, Intern | United States",
+    "Instacart | Machine Learning PhD – Economics, Intern | United States",
+    "AT&T | External & Legislative Affairs – State Policy, Intern | Dallas, TX",
+    "Henry Ford Health | Product Operations Intern - Government Products | Remote in USA"
    ]
   },
   {
@@ -3205,10 +3268,10 @@
    "auth": "pr",
    "mode": "any",
    "resume": true,
-   "count": 19,
+   "count": 21,
    "local": 1,
-   "far": 18,
-   "ms": 8,
+   "far": 20,
+   "ms": 14,
    "rel": 10,
    "relCat": 10,
    "near": 1,
@@ -3217,14 +3280,14 @@
    "note": "",
    "empty": false,
    "headline": "Real estate internships near Salt Lake City",
-   "hidden": "near Salt Lake City, UT, plus 18 in other places · hiding 1 outside the US",
+   "hidden": "near Salt Lake City, UT, plus 20 in other places · hiding 1 outside the US",
    "issues": [],
    "top5": [
     "CN | US Property Tax, Intern | Homewood, IL | 80Strong match",
     "Self-Help Credit Union | Real Estate Construction Management Intern | United States | 53Possible",
-    "Greenwood Village South | Real Estate Investment, Co-op | Des Moines, IA | 100Strong match",
-    "Self-Help Credit Union | Real Estate Project Management, Intern | California | 90Strong match",
-    "Brookfield | Accounting – Real Estate, Intern | New York City, NY | 80Strong match"
+    "Brookfield | Accounting – Real Estate, Intern | New York City, NY | 80Strong match",
+    "Prologis | Real Estate Operations, Intern | Houston, TX | 50Possible",
+    "Self-Help Credit Union | Real Estate Project Management, Intern | California | 90Strong match"
    ]
   },
   {
@@ -3235,26 +3298,26 @@
    "auth": "cit",
    "mode": "h",
    "resume": false,
-   "count": 83,
-   "local": 3,
+   "count": 92,
+   "local": 12,
    "far": 80,
-   "ms": 21,
-   "rel": 7,
-   "relCat": 7,
-   "near": 3,
-   "top": 3,
-   "farOk": 8,
+   "ms": 34,
+   "rel": 3,
+   "relCat": 3,
+   "near": 12,
+   "top": 12,
+   "farOk": 10,
    "note": "Few roles are named after hospitality, so this also shows close fits: events and hospitality, marketing, sales.",
    "empty": false,
    "headline": "Hospitality internships near Indianapolis",
-   "hidden": "near Indianapolis, IN, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 8 outside the US",
+   "hidden": "near Indianapolis, IN, plus 80 in other places (0 say hybrid, the rest don't say) · hiding 3 outside the US",
    "issues": [],
    "top5": [
-    "Sherwin-Williams | Management and Sales, Intern | Honolulu, HI",
-    "The MJ Companies | Consultative Sales, Intern | Carmel, IN",
-    "Ecolab | Technical Sales – Food, Beverage, Dairy Sanitation, Intern | Grand Rapids, MI",
-    "IJM | Employee Experience & Events, Intern | United States",
-    "Wellmark | Event Planner, Intern | Des Moines, IA"
+    "Indianapolis Colts | Events Operations, Intern | Indianapolis, IN",
+    "Indianapolis Colts | Events, Intern | Indianapolis, IN",
+    "Sherwin-Williams | Management and Sales, Intern | Indianapolis, IN",
+    "Heidelberg Materials North America | Sales, Intern | Indianapolis, IN",
+    "The MJ Companies | Consultative Sales, Intern | Carmel, IN"
    ]
   },
   {
@@ -3265,26 +3328,26 @@
    "auth": "cit",
    "mode": "hr",
    "resume": false,
-   "count": 437,
-   "local": 437,
+   "count": 474,
+   "local": 474,
    "far": 0,
-   "ms": 24,
-   "rel": 9,
-   "relCat": 9,
+   "ms": 51,
+   "rel": 7,
+   "relCat": 7,
    "near": 20,
    "top": 20,
    "farOk": 0,
    "note": "Few roles are named after sports management, so this also shows close fits: sports and fitness, events and hospitality, marketing, sales.",
    "empty": false,
    "headline": "Sports management internships, Summer 2027",
-   "hidden": "(118 say hybrid or remote, the rest don't say) · hiding 2 for other graduation years, 8 outside the US",
+   "hidden": "(125 say hybrid or remote, the rest don't say) · hiding 2 for other graduation years, 3 outside the US",
    "issues": [],
    "top5": [
-    "Corsair | Esports Partnerships, Intern | United States",
-    "Nex | Software Engineer Intern - Sports & Fitness - Game Development | San Jose, CA",
-    "GoFundMe | College Athlete Engagement, Intern | San Diego, CA",
     "NBCUniversal | NBC Sports Bay Area & California - Sales & Digital Media Intern - Summer 2027 | San Francisco, CA",
-    "NBCUniversal | NBC Sports Bay Area & California - Programming Intern - Summer 2027 | San Francisco, CA"
+    "NBCUniversal | NBC Sports Bay Area & California - Programming Intern - Summer 2027 | San Francisco, CA",
+    "GoFundMe | College Athlete Engagement, Intern | San Diego, CA",
+    "Nex | Software Engineer Intern - Sports & Fitness - Game Development | San Jose, CA",
+    "Corsair | Esports Partnerships, Intern | United States"
    ]
   },
   {
@@ -3295,26 +3358,26 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 77,
-   "local": 77,
+   "count": 80,
+   "local": 80,
    "far": 0,
-   "ms": 23,
-   "rel": 7,
-   "relCat": 7,
+   "ms": 34,
+   "rel": 8,
+   "relCat": 8,
    "near": 20,
    "top": 20,
    "farOk": 0,
    "note": "Few roles are named after film, so this also shows close fits: media and entertainment, marketing, communications and PR, UX and design.",
    "empty": false,
    "headline": "Film internships near San Francisco",
-   "hidden": "near SF Bay Area, CA · hiding 4 for other graduation years, 6 for grad students, 4 outside the US",
+   "hidden": "near SF Bay Area, CA · hiding 4 for other graduation years, 8 for grad students, 1 outside the US",
    "issues": [],
    "top5": [
-    "NBCUniversal | News, Intern | San Jose, CA | 90Strong match",
-    "A.N. Publishing | Creator Economy and Gaming Journalist, Intern | Los Angeles, CA | 90Strong match",
-    "A.N. Publishing | Entertainment Journalist, Intern | Los Angeles, CA | 80Strong match",
-    "Corsair | Social Media Content Creator, Intern | Milpitas, CA | 53Possible",
-    "Live Nation | Creative Social, Intern | Pennsylvania | 53Possible"
+    "Intuitive Surgical | Brand and Creative Studio Editor, Intern | Sunnyvale, CA | 43Stretch",
+    "Adobe | Video Production, Intern | San Francisco, CA | 43Stretch",
+    "Western Digital | Electroplating & Thin-Film Materials, Intern | San Jose, CA | 52Possible",
+    "Periodic Labs | Research Intern, Thin Films | Menlo Park, CA | 35Stretch",
+    "Western Digital | Material Scientist / Thin Film Processes Engineer, Intern | Fremont, CA | 45Stretch"
    ]
   },
   {
@@ -3325,10 +3388,10 @@
    "auth": "cit",
    "mode": "any",
    "resume": true,
-   "count": 31,
-   "local": 31,
+   "count": 33,
+   "local": 33,
    "far": 0,
-   "ms": 15,
+   "ms": 20,
    "rel": 10,
    "relCat": 10,
    "near": 20,
@@ -3337,14 +3400,14 @@
    "note": "Few roles are named after math, so this also shows close fits: quant and trading, data science, actuarial and insurance.",
    "empty": false,
    "headline": "Math internships near Detroit",
-   "hidden": "near Detroit, MI · hiding 4 for grad students, 44 outside the US",
+   "hidden": "near Detroit, MI · hiding 5 for grad students, 31 outside the US",
    "issues": [],
    "top5": [
-    "Voloridge | Quantitative Trading Intern 2027 | Jupiter, FL | 80Strong match",
     "Voloridge | Quantitative Research Intern | Jupiter, FL | 80Strong match",
-    "Sygaldry Technologies | Quantum Hardware Program, Intern | Ann Arbor, MI | 50Possible",
-    "InfiniteQuant | Quantitative Developer, Intern | New York City, NY | 48Stretch",
-    "Sygaldry Technologies | Quantum Hardware Intern | Ann Arbor, MI | 35Stretch"
+    "Pinterest | UX Quantitative Research, Intern | San Francisco, CA | 35Stretch",
+    "Voloridge | Quantitative Trading Intern 2027 | Jupiter, FL | 80Strong match",
+    "Sygaldry Technologies | Quantum Hardware Intern | Ann Arbor, MI | 35Stretch",
+    "Biogen | Real World Data Analytics Intern | Remote in USA | 47Stretch"
    ]
   }
  ]

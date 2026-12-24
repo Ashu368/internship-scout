@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from check_open import analyze, other_season, remember  # noqa: E402
 from label_companies import fold, yc_match  # noqa: E402
-from scout_lib import Companies, board_of, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
+from scout_lib import Companies, board_of, city_list, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
 
 
 class Places(unittest.TestCase):
@@ -28,6 +28,13 @@ class Places(unittest.TestCase):
             self.assertEqual(us_loc(text), want, text)
         self.assertEqual(us_locs("San Francisco, New York"), ["San Francisco, CA", "New York, NY"])
 
+    def test_several_places_run_together(self):
+        self.assertEqual(us_locs("Chicago, Illinois, United States, Greenwich, Connecticut, United States, New York, NY, USA, Norwalk, CT"),
+                         ["Chicago, IL", "Greenwich, CT", "New York, NY", "Norwalk, CT"])
+        self.assertEqual(city_list("Alameda, CA, Albuquerque, NM"), ["Alameda, CA", "Albuquerque, NM"])
+        for text in ["Atlanta, GA", "2200 Ross Ave, Suite 2550, Dallas, TX", "Thornhill, Vaughan, ON, Canada", ""]:
+            self.assertEqual(city_list(text), [], text)
+
     def test_places_abroad(self):
         for text in ["Bangalore, IN", "Berlin, DE", "Toronto, CA", "Toronto, ON, Canada", "London, UK", "London", "Mexico City, Mexico", "Remote in Canada", "Remote - India", ""]:
             self.assertIsNone(us_loc(text), text)
@@ -39,6 +46,12 @@ class Titles(unittest.TestCase):
             self.assertTrue(wants(t), t)
         for t in ["Intern, Summer 2026", "Fall 2027 Intern", "Internship Program Manager", "Internal Auditor", "Part-time Intern", "Software Engineer, New Grad"]:
             self.assertFalse(wants(t), t)
+
+    def test_not_an_opening(self):
+        for t in ["SkillBridge Intern - Growth", "General Internship Application", "Aviation Design Intern - Expression of Interest", "Internship Inquiries", "Engineering Co-op (Jan '27 Start)"]:
+            self.assertFalse(wants(t), t)
+        for t in ["General Counsel Intern", "Talent Acquisition Intern", "General Accounting Intern"]:
+            self.assertTrue(wants(t), t)
 
     def test_same_role(self):
         self.assertEqual(title_words("Software Engineering Intern - Summer 2027"), title_words("Software Engineer, Internship"))

@@ -30,10 +30,14 @@ NOT_INTERN = re.compile(r"\bintern(ship)?s? (program )?(manager|coordinator|recr
 WRONG_TERM = re.compile(r"\b(spring|fall|autumn|winter)\b|\b20(2[0-6]|2[89])\b|\bnew grad|full[- ]time|\bpart[- ]time\b|year[- ]round", re.I)
 RIGHT_TERM = re.compile(r"summer[^a-z0-9]{0,3}(of )?(20|')?27\b|\b2027[^a-z0-9]{0,3}summer|\b(spring|fall|winter)\s*(/|&|and|or|,|-)\s*summer\b(?!.*\b202[0-6]\b)|\bsummer\s*(/|&|and|or|,|-)\s*fall\b(?!.*\b202[0-6]\b)", re.I)
 
+# Not an opening a student can apply to: talent pools, and SkillBridge, which is only for people leaving the military.
+NO_OPENING = re.compile(r"\bskill ?bridge\b|\bgeneral (interest|application|(internship|intern) application)\b|\bexpressions? of interest\b|\b(internship|intern) inquir(y|ies)\b|\btalent (pool|community|network|pipeline)\b", re.I)
+OTHER_START = re.compile(r"\b(jan(uary)?|sept?(ember)?|oct(ober)?|nov(ember)?)\.? ?(20|')2\d,? start\b", re.I)
+
 
 def wants(title):
     """Is this a Summer 2027 internship, going by its title?"""
-    if not INTERN.search(title) or NOT_INTERN.search(title):
+    if not INTERN.search(title) or NOT_INTERN.search(title) or NO_OPENING.search(title) or OTHER_START.search(title):
         return False
     return bool(RIGHT_TERM.search(title)) or not WRONG_TERM.search(title)
 
@@ -142,6 +146,21 @@ def us_loc(text):
     return None
 
 
+def city_list(text):
+    """'Alameda, CA, Albuquerque, NM' is two places written as one. Returns them apart, or [] when it is not such a list."""
+    bits = [b.strip() for b in (text or "").split(",")]
+    out, i = [], 0
+    while i + 1 < len(bits):
+        st = bits[i + 1] if bits[i + 1] in STATES else STATE_NAMES.get(bits[i + 1].lower())
+        if not bits[i] or not st or re.search(r"\d", bits[i]):
+            return []
+        out.append(tidy_loc(f"{bits[i]}, {st}"))
+        i += 2
+        if i < len(bits) and re.fullmatch(_US, bits[i]):
+            i += 1
+    return out if len(out) > 1 and i == len(bits) else []
+
+
 def us_locs(text):
     """Every US place in a job board's location line, such as 'San Francisco, New York' or 'NYC; Austin, TX'."""
     out = []
@@ -150,7 +169,7 @@ def us_locs(text):
         if len(bits) > 1 and all(b in CITY for b in bits):
             out += [CITY[b] for b in bits]
         else:
-            out.append(us_loc(part))
+            out += city_list(part) or [us_loc(part)]
     return [l for l in dict.fromkeys(out) if l]
 
 
