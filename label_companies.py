@@ -16,7 +16,7 @@ import sys
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scout_lib import Companies, board_of, city_list, company_key, tidy_loc, title_words  # noqa: E402
+from scout_lib import Companies, board_of, city_list, company_key, settle_cat, tidy_loc, title_words  # noqa: E402
 
 YC_SECTOR = {"B2B": "Business software", "Consumer": "Consumer", "Fintech": "Fintech", "Healthcare": "Health and bio", "Industrials": "Industry and hardware",
              "Education": "Education", "Real Estate and Construction": "Real estate and construction", "Government": "Government"}
@@ -111,6 +111,7 @@ def main():
         # one spelling per employer: the one in companies.json, or else the first one seen
         r[0] = c["name"] if c else names.setdefault(company_key(r[0]), r[0].strip())
         r[2] = list(dict.fromkeys(p for l in r[2] for p in city_list(l) or [tidy_loc(l)]))
+        r[3] = settle_cat(r[1], r[3])
         urls.setdefault(r[0], []).append(r[5])
     before = len(data["rows"])
     data["rows"] = fold(data["rows"])

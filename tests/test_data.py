@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from check_open import analyze, other_season, remember  # noqa: E402
 from label_companies import fold, yc_match  # noqa: E402
-from scout_lib import Companies, board_of, city_list, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
+from scout_lib import Companies, board_of, city_list, company_key, settle_cat, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
 
 
 class Places(unittest.TestCase):
@@ -52,6 +52,14 @@ class Titles(unittest.TestCase):
             self.assertFalse(wants(t), t)
         for t in ["General Counsel Intern", "Talent Acquisition Intern", "General Accounting Intern"]:
             self.assertTrue(wants(t), t)
+
+    def test_role_type(self):
+        for title, was, want in [("Business Administration Intern", "data", "biz"), ("Information Technology, Intern", "swe", "it"), ("Safety, Intern", "fin", "eng"),
+                                 ("Sales, Intern", "biz", "sales"), ("Finance Intern", "data", "fin"), ("Nurse Externship", "other", "sci"),
+                                 # the list's own choice stands when the title fits it, or says nothing
+                                 ("Sales and Trading Intern", "fin", "fin"), ("AI Engineer Intern", "swe", "swe"), ("Research Scientist Intern", "data", "data"),
+                                 ("Marketing Analytics Intern", "mkt", "mkt"), ("Summer Analyst", "fin", "fin")]:
+            self.assertEqual(settle_cat(title, was), want, title)
 
     def test_same_role(self):
         self.assertEqual(title_words("Software Engineering Intern - Summer 2027"), title_words("Software Engineer, Internship"))

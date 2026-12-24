@@ -42,6 +42,41 @@ def wants(title):
     return bool(RIGHT_TERM.search(title)) or not WRONG_TERM.search(title)
 
 
+# ---------- role types ----------
+# The lists sort many roles by hand or by guess ("Business Administration" under data, "Safety" under finance).
+# When the title plainly names a type, the title wins. First match first.
+PLAIN = [(c, re.compile(p, re.I)) for c, p in [
+    ("law", r"\blegal\b|\blaw (clerk|school|student|firm|/)|\blaw,|\blaw intern|^law\b|paralegal|attorney|litigation|\b[12]l\b|general counsel|legal counsel"),
+    ("hr", r"human resou?r?ces?\b|\bhr\b|talent (acquisition|management|development)|\brecruit(ing|ment|er)\b(?! (kit|system|program))|people (operations|team|partner)|payroll(?! tax)|\bcompensation\b|employee (relations|experience)|learning (&|and) (organizational )?development"),
+    ("quant", r"quantitative (trad|research|dev|strat|analy|financ)|\bquant\b|\btrader\b|algorithmic trading"),
+    ("it", r"cyber|information (security|technology|systems)|help ?desk|network (engineer|admin|security)|infosec|(application|cloud|product|it) security|security (engineer|analyst|operations center)"),
+    ("fin", r"\baccounting\b|\baccountant|\baudit(ing|or)?\b|\btax\b|\bfinance\b|financial (analy|plan|report|model)|\btreasury\b|\bactuar|underwrit|investment bank|fp&a|wealth management|private equity"),
+    ("mkt", r"\bmarketing\b|social media|public relations|copywrit|content (creat|market|strateg)|journalis|\badvertising\b|corporate communications|communications intern|brand (strateg|manage|market)"),
+    ("sales", r"\bsales\b(?! (and|&) trading)|business development|account (executive|manage)|customer success"),
+    ("pm", r"product (manager|management|owner|design)\b|\bux\b|user (experience|research)|graphic design|(program|project) manage"),
+    ("biz", r"supply chain|procurement|logistics|business (administration|operations|analyst|strategy)|\bconsult(ing|ant)\b|\bpurchasing\b|strategic sourcing|operations management"),
+    ("hw", r"\bfpga|\basic\b|firmware|embedded|semiconductor|\bpcb\b|\banalog\b|hardware engineer|silicon|design verification"),
+    ("swe", r"software (engineer|develop)|web develop|full[- ]?stack|back[- ]?end (engineer|develop|software)|front[- ]?end|mobile develop|\bios\b|\bandroid\b|devops|\bswe\b|site reliability"),
+    ("data", r"\bdata (scien|analy|engineer)|machine learning|\bml\b|\bai\b|artificial intelligence|\banalytics\b|business intelligence|computer vision|deep learning"),
+    ("eng", r"(mechanical|civil|structural|chemical|electrical|industrial|manufacturing|quality|aerospace|environmental|process|materials|nuclear|petroleum|geotechnical|transportation|construction|field|project|hvac|systems|test|biomedical) engineer|\bconstruction\b|\behs\b|\beh&s\b|health (&|and) safety|(safety|surveying|land survey),? intern|^safety\b"),
+    ("sci", r"\bnurs(e|ing)\b|clinical|biolog|chemist|\bpharmac|laborator|patient|epidemi|(drug|patient|local) safety|\btherap|genomic|toxicolog|neurosci|oncolog"),
+]]
+IT_ALONE = re.compile(r"\bIT\b")  # capitals only: "it" is also a word
+# Types that share titles, so the list's own choice stands: "AI Engineer" is both software and AI
+ALIKE = {("swe", "data"), ("data", "swe"), ("sci", "data"), ("data", "sci"), ("fin", "quant"), ("quant", "fin"), ("eng", "pm"), ("hw", "eng"), ("eng", "hw"),
+         ("biz", "pm"), ("quant", "data"), ("quant", "swe"), ("hw", "data"), ("it", "swe"), ("biz", "data"), ("mkt", "data"), ("swe", "hr")}
+
+
+def settle_cat(title, cat):
+    """The role type for this title: the one the list gave, unless the title plainly says another."""
+    says = [c for c, p in PLAIN if p.search(title)]
+    if IT_ALONE.search(title) and "it" not in says:
+        says.append("it")
+    if not says or cat in says or (cat, says[0]) in ALIKE:
+        return cat
+    return says[0]
+
+
 # ---------- links ----------
 # Some sites keep the job number after the "?" (stripe.com/jobs/search?gh_jid=123), so it has to count as part of the link.
 TRACKING = re.compile(r"^(utm_.*|ref|referrer|source|src|embed|mobile|needsredirect|lang|locale|in_iframe|iis|iisn|ats|cid|codes|gh_src|lever-.*|domain|hl|from|trk|nl|fr|jun1offset|jan1offset|width|height|bga)$", re.I)

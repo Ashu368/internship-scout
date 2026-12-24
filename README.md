@@ -10,6 +10,7 @@ Find open Summer 2027 internships near you in any major, check that each posting
 
 * **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters roughly 10,000 open internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
 * **Top companies and startups.** Buttons above the list narrow it to top companies, startups or well known employers, and a strip shows which of them are hiring for the job you typed (tap one to see only its roles). Best match puts strong employers first among roles that fit you equally well, and no single company can fill the page. The company lists are in `companies.json`, so you can add or move one.
+* **Forgiving search.** Spelling slips in the job or the city are understood, and the page says how it read them. You can also type an employer ("goldman", "jp morgan") to see only its roles.
 * **Match score.** Each role gets a score from the skills in your resume and the role title, plus tags for roles you can't apply to yet (for example graduate degree only).
 * **Hiring site check.** Each posting is checked against known company hiring systems (Workday, Greenhouse, Lever, Ashby and others) so you know the link goes to the company itself.
 * **Application tracker.** Save roles and update their status as you go. On GitHub Pages it is saved in your browser.
@@ -45,7 +46,7 @@ It downloads the latest list, runs `build_data.py`, `merge_sources.py`, `add_sou
 
 A role is removed only on a clear closed answer; timeouts and blocked requests keep it. If more than a quarter of roles look closed, the check assumes it is being blocked and removes nothing. What it removed is written to `last_check.json`.
 
-`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every 6 hours by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers and then tests the page as 100 different students (`node tests/run_ci.mjs`, report in `tests/last_run.json`). In a fork, enable it once in the Actions tab.
+`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every 6 hours by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers and then tests the page as 100 different students (`node tests/run_ci.mjs`, report in `tests/last_run.json`) and 1,500 more, 100 for each role type. In a fork, enable it once in the Actions tab.
 
 ## Run it locally
 
@@ -69,5 +70,5 @@ Then open http://localhost:8000.
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step
 * `.github/workflows/refresh.yml`: refreshes the list and runs the 100 student test every 6 hours on GitHub
-* `tests/`: the 100 test students, the test runner, and `test_data.py` (quick checks of the data scripts, no internet needed)
+* `tests/`: the 100 test students, the test runner, a crowd test (`node tests/run_crowd.mjs` sends 2,000 made up students through the page for each of the 15 role types), and `test_data.py` (quick checks of the data scripts, no internet needed)
 * `AI_GUIDE.md`: instructions to hand to an AI assistant

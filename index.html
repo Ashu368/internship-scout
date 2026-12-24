@@ -392,24 +392,28 @@ const NATIONWIDE = /^(united states( of america)?|usa|u\.s\.a?\.?|us|multiple( u
 const isRemoteLoc = l => /remote/i.test(l);
 const norm = t => t.toLowerCase().replace(/[.]/g, '').replace(/[-–—/]+/g, ' ').replace(/\s+/g, ' ').trim();
 // "Atlanta, GA" -> {city:'atlanta', st:'GA'}; "Georgia" -> {city:'', st:'GA'}; "Washington, D.C." -> {city:'washington', st:'DC'}
+const ABROAD = /\b(canada|united kingdom|uk|england|scotland|ireland|india|germany|france|spain|italy|netherlands|poland|australia|china|japan|singapore|mexico|brazil|israel|switzerland|sweden)$/i;
 const locParts = memo(l => {
   const s = l.trim(); const i = s.lastIndexOf(',');
   let city = norm(i >= 0 ? s.slice(0, i) : s), st = i >= 0 ? norm(s.slice(i + 1)) : '';
   if (st) st = st.length === 2 ? st.toUpperCase() : (NAME_TO_CODE[st] || (st === 'usa' || st === 'us' || st === 'united states' ? '' : '?'));
-  if (st === '?') st = '';
+  if (st === '?') st = ABROAD.test(s) ? 'XX' : ''; // Ontario, Canada is not Ontario, CA
   if (!st && NAME_TO_CODE[city]) { st = NAME_TO_CODE[city]; city = ''; }
   return {city, st};
 });
 // what the person typed -> a place: anywhere, a state, a metro, or a town
-function resolvePlace(raw){
+function resolvePlace(raw, guess){
   let t = norm(raw || '').replace(/,/g, ' , ').replace(/\s+/g, ' ').trim();
   const zip = (t.match(/\b(\d{5})( \d{4})?\b/) || [])[1];
   if (zip) t = t.replace(/\b\d{5}( \d{4})?\b/, ' ').replace(/[ ,]+$/, '').replace(/\s+/g, ' ').trim();
   if (!t && zip) {
-    const zm = zipMetro(zip); if (zm) return {kind: 'metro', states: zm[1], home: zm[1][0], towns: zm[2].map(norm), label: zm[0]};
+    const zm = zipMetro(zip); if (zm) return {kind: 'metro', states: zm[1], home: zm[1].includes(zipState(zip)) ? zipState(zip) : zm[1][0], towns: zm[2].map(norm), label: zm[0]};
     const zs = zipState(zip); if (zs) return {kind: 'state', states: [zs], home: zs, label: STATES[zs].replace(/\b\w/g, c => c.toUpperCase())};
   }
   if (!t) return {kind: 'any'};
+  const asState = (t.match(/^(?:the )?state of (.+)$/) || t.match(/^(.+) state$/) || [])[1]; // "New York State" is the state, not the city
+  const stateCode = asState && NAME_TO_CODE[NAME_TO_CODE[asState] ? asState : respell(asState, new Map(Object.keys(NAME_TO_CODE).map(n => [n, 1])))];
+  if (stateCode) return {kind: 'state', states: [stateCode], home: stateCode, label: STATES[stateCode].replace(/\b\w/g, c => c.toUpperCase())};
   let words = t.replace(/ , /g, ' ').trim(); let st = '';
   const last = words.split(' ').pop();
   if (/^[a-z]{2}$/.test(last) && STATES[last.toUpperCase()] && words.includes(' ')) { st = last.toUpperCase(); words = words.slice(0, -3).trim(); }
@@ -421,12 +425,28 @@ function resolvePlace(raw){
     const code = NAME_TO_CODE[words] || words.toUpperCase(); return {kind: 'state', states: [code], home: code, label: STATES[code].replace(/\b\w/g, c => c.toUpperCase())};
   }
   const m = METROS.find(([, sts, towns, keys]) => (!st || sts.includes(st)) && (norm(towns[0]) === words || keys.some(k => norm(k) === words) || towns.some(x => norm(x) === words)) && (st || towns.indexOf(words) < 6 || keys.some(k => norm(k) === words) || towns[0] === words));
-  if (m) return {kind: 'metro', states: m[1], home: m[1][0], towns: m[2].map(norm), label: m[0]};
+  const townHome = x => { const t = st || (words === norm(x[2][0]) ? '' : townState(words)); return x[1].includes(t) ? t : x[1][0]; }; // Wilmington, DE is near Philadelphia, but its state is Delaware
+  if (m) return {kind: 'metro', states: m[1], home: townHome(m), towns: m[2].map(norm), label: m[0]};
   const any = !st && METROS.find(([, , towns]) => towns.some(x => norm(x) === words));
-  if (any) return {kind: 'metro', states: any[1], home: any[1][0], towns: any[2].map(norm), label: any[0]};
+  if (any) return {kind: 'metro', states: any[1], home: townHome(any), towns: any[2].map(norm), label: any[0]};
   if (!st && zip) st = zipState(zip);
+  // no such town in the list: "Pittsburg" or "Atlnta" is a slip
+  if (!guess) { const towns = townBook(st), n = towns.get(words) || 0;
+    // Pittsburg, CA is a real place with a few roles, but typed alone it nearly always means Pittsburgh
+    const big = new Map([...towns].filter(([, k]) => k >= 40 && k > n * 12)), near = TOWNS[words] || n > 5 || (st && n) ? words : respell(words, n ? big : towns, true); if (near !== words) return {...resolvePlace(near.replace(/(^|[ -])[a-z]/g, c => c.toUpperCase()) + (st ? ', ' + st : ''), true), guess: true}; }
   if (!st) st = TOWNS[words] || townState(words);
   return {kind: 'town', city: words, st, states: st ? [st] : [], home: st, label: raw.trim()};
+}
+// every town with a role, a metro or a college, and how many roles it has
+function townBook(st){
+  if (S._townsOf !== S.rows) { S._townsOf = S.rows; S._towns = {}; }
+  if (S._towns[st]) return S._towns[st];
+  const out = new Map(), add = (c, n) => { if (c) out.set(c, (out.get(c) || 0) + n); };
+  for (const r of S.rows) for (const l of r[2]) { const p = locParts(l); if (STATES[p.st] && (!st || p.st === st)) add(p.city, 1); }
+  for (const [, sts, towns, keys] of METROS) if (!st || sts.includes(st)) for (const t of [...towns, ...keys]) add(norm(t), 1);
+  for (const [t, code] of Object.entries(TOWNS)) if (!st || code === st) add(t, 1);
+  if (!st) for (const n of Object.keys(NAME_TO_CODE)) add(n, 5);
+  return S._towns[st] = out;
 }
 // a town typed with no state: use the US state most roles in that town list
 function townState(city){
@@ -502,7 +522,7 @@ const WHO = {
   top: ['Top companies', c => c.t === 3 || c.hot],
   startup: ['Startups', c => !!c.s],
   known: ['Well known', c => c.t >= 2]};
-// how much the employer counts toward Best match, next to 2.5 points for each step of how well the job itself fits
+// how much the employer counts toward Best match, next to FIT below: how well the job itself fits
 function employerPoints(r){
   const c = companyOf(r);
   if (c.t === 3) return c.hot ? 2.6 : 2.4;
@@ -510,9 +530,10 @@ function employerPoints(r){
   if (r[4].includes('f')) return 2;
   return c.t === 2 ? 1.4 : c.s ? 1.3 : 0;
 }
+const FIT = [0, 0, 4, 6.5]; // no match, only the same role type, close to the job typed, the job typed
 function matchPoints(x){
   const {r} = x; const old = ageDays(r[7]);
-  return x.fit * 2.5 + employerPoints(r) + (x.s == null ? 0 : x.s / 40) + Math.max(0, 0.6 - old / 100) + x.near * 0.4 + x.mk * 3
+  return FIT[x.fit] + employerPoints(r) + (x.s == null ? 0 : x.s / 40) + Math.max(0, 0.6 - old / 100) + x.near * 0.4 + x.mk * 3
     - (r[8] && r[8].ns ? 0.3 : 0) - (LIGHT.test(r[1]) ? 0.8 : 0) - (x.why.length ? 5 : 0);
 }
 // a company with 100 openings should not fill the page: each further role from the same company counts a little less
@@ -579,9 +600,9 @@ const FIELDS = {
   'business operations': [['operations', 'business analyst', 'business operations', 'strategy', 'process improvement', 'business']],
   'supply chain and logistics': [['supply chain', 'logistics', 'procurement', 'purchasing', 'sourcing', 'inventory', 'demand planning', 'distribution', 'warehouse']],
   'marketing': [['marketing', 'brand', 'social media', 'content market', 'content creat', 'digital market', 'communications', 'public relations', 'seo', 'advertising', 'growth market', 'marketeer', 'events'], ['mkt'], ['marketing']],
-  'communications and PR': [['communications', 'public relations', 'media', 'journalism', 'content', 'writer', 'editorial', 'pr'], [], ['communications']],
+  'communications and PR': [['communications', 'public relations', 'media', 'journalism', 'content', 'writer', 'editorial', 'journalis', 'reporter', 'pr'], [], ['communications']],
   'sales': [['sales', 'business development', 'account executive', 'account manag', 'partnerships', 'customer success'], ['sales']],
-  'human resources': [['human resources', 'hr', 'people', 'talent', 'recruit', 'benefits', 'payroll'], ['hr'], ['human_resources']],
+  'human resources': [['human resources', 'hr', 'people', 'talent', 'recruit', 'benefits', 'payroll', 'compensation', 'learning & development', 'learning and development', 'employee'], ['hr'], ['human_resources']],
   'mechanical engineering': [['mechanical', 'mechanic', 'thermal', 'hvac', 'manufacturing', 'design engineer']],
   'civil engineering': [['civil', 'structural', 'construction', 'transportation', 'geotechnical', 'water', 'land development'], [], ['civil_engineering']],
   'electrical engineering': [['electrical', 'power', 'controls', 'electronic', 'substation', 'circuit', 'hardware']],
@@ -592,7 +613,7 @@ const FIELDS = {
   'healthcare': [['health', 'clinical', 'medical', 'patient', 'hospital', 'nurs', 'pharmac', 'care']],
   'chemistry': [['chemist', 'chemistry', 'analytical', 'formulation'], [], ['chemistry']],
   'environmental and sustainability': [['environment', 'sustainab', 'energy', 'climate', 'esg', 'renewable']],
-  'legal': [['legal', 'law', 'paralegal', 'compliance', 'contracts'], ['law'], ['law']],
+  'legal': [['legal', 'law', 'paralegal', 'compliance', 'contracts', 'intellectual property', 'patent', 'attorney', 'counsel', 'litigation'], ['law'], ['law']],
   'economics and policy': [['econom', 'policy', 'public affairs', 'government'], [], ['economics']],
   'education': [['education', 'teach', 'tutor', 'curriculum'], [], ['education']],
   'real estate': [['real estate', 'property', 'leasing', 'acquisitions']],
@@ -616,12 +637,14 @@ const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare',
   'software developer':'software engineering', 'software development':'software engineering', software:'software engineering', 'web developer':'full stack', 'web development':'full stack', web:'full stack',
   econ:'economics and policy', economics:'economics and policy', policy:'economics and policy', 'public policy':'economics and policy', government:'economics and policy',
   business:'business operations', 'business administration':'business operations', 'business analyst':'business operations', management:'business operations', operations:'business operations', ops:'business operations', strategy:'consulting',
-  mis:'IT and support', cis:'IT and support', 'information systems':'IT and support', 'information technology':'IT and support', it:'IT and support', 'tech support':'IT and support', networking:'IT and support',
-  pr:'communications and PR', 'public relations':'communications and PR', journalism:'communications and PR', communications:'communications and PR', comms:'communications and PR', writing:'communications and PR', media:'communications and PR',
+  mis:'IT and support', cis:'IT and support', 'information systems':'IT and support', 'information technology':'IT and support', it:'IT and support', 'tech support':'IT and support', 'technical support':'IT and support', 'help desk':'IT and support', helpdesk:'IT and support', 'desktop support':'IT and support', 'it support':'IT and support', sysadmin:'IT and support', 'systems administrator':'IT and support', 'system administrator':'IT and support', 'systems administration':'IT and support', networking:'IT and support',
+  pr:'communications and PR', 'public relations':'communications and PR', journalism:'communications and PR', journalist:'communications and PR', reporter:'communications and PR', communications:'communications and PR', comms:'communications and PR', writing:'communications and PR', media:'communications and PR',
   'graphic design':'UX and design', design:'UX and design', ux:'UX and design', ui:'UX and design', 'ui/ux':'UX and design', 'ux design':'UX and design', 'ui ux':'UX and design', 'ux ui':'UX and design', 'product design':'UX and design', 'ux research':'UX and design',
+  'learning development':'human resources', 'people operations':'human resources', 'people ops':'human resources', payroll:'human resources', compensation:'human resources', 'compensation benefits':'human resources',
   hr:'human resources', recruiting:'human resources', recruiter:'human resources', talent:'human resources', people:'human resources',
   ib:'investment banking', banking:'investment banking', audit:'accounting', tax:'accounting', accountant:'accounting', cpa:'accounting',
   'financial analyst':'finance', financial:'finance', 'wealth management':'wealth and asset management', 'asset management':'wealth and asset management', 'private equity':'wealth and asset management', 'venture capital':'wealth and asset management', 'investment management':'wealth and asset management', fintech:'finance', 'corporate finance':'finance', investing:'finance', investment:'finance',
+  'intellectual property':'legal', patent:'legal', patents:'legal', lawyer:'legal', attorney:'legal',
   law:'legal', 'pre law':'legal', prelaw:'legal', paralegal:'legal', compliance:'risk management', risk:'risk management',
   bio:'biology and life sciences', biology:'biology and life sciences', 'life sciences':'biology and life sciences', biotech:'biology and life sciences', 'lab research':'research',
   chem:'chemistry', ml:'machine learning and AI', ai:'machine learning and AI', 'artificial intelligence':'machine learning and AI', 'ai ml':'machine learning and AI', 'ai/ml':'machine learning and AI',
@@ -630,16 +653,21 @@ const ALIAS = {nursing:'healthcare', nurse:'healthcare', 'pre med':'healthcare',
   mechanical:'mechanical engineering', electrical:'electrical engineering', ce:'computer engineering', 'computer engineering':'computer engineering', bme:'biomedical engineering', biomedical:'biomedical engineering',
   manufacturing:'industrial engineering', quality:'quality engineering', 'quality assurance':'quality engineering', industrial:'industrial engineering', aerospace:'aerospace', aero:'aerospace',
   'social media':'marketing', 'digital marketing':'marketing', 'brand management':'marketing', brand:'marketing', advertising:'marketing', 'content creation':'marketing', 'market research':'marketing',
-  'business development':'sales', bd:'sales', 'account management':'sales', 'customer success':'sales',
+  'business development':'sales', bd:'sales', 'account management':'sales', 'account manager':'sales', 'account executive':'sales', 'inside sales':'sales', 'tech sales':'sales', 'technical sales':'sales', 'software sales':'sales', 'customer success':'sales',
   cyber:'cybersecurity', security:'cybersecurity', 'cyber security':'cybersecurity', infosec:'cybersecurity', 'information security':'cybersecurity',
-  'product manager':'product management', pm:'product management', apm:'product management', 'product':'product management', 'program management':'project management', 'project manager':'project management',
+  'product manager':'product management', pm:'product management', apm:'product management', 'product':'product management', 'program management':'project management', 'program manager':'project management', 'program coordinator':'project management', 'project coordinator':'project management', 'project manager':'project management',
   'data analytics':'data analyst', analytics:'data analyst', 'business intelligence':'data analyst', statistics:'data science', stats:'data science', 'data scientist':'data science',
   'environmental science':'environmental and sustainability', environmental:'environmental and sustainability', sustainability:'environmental and sustainability', energy:'environmental and sustainability',
   'environmental engineering':'environmental and sustainability', 'renewable energy':'environmental and sustainability', 'devops':'cloud and devops', cloud:'cloud and devops', sre:'cloud and devops',
-  actuarial:'actuarial and insurance', actuary:'actuarial and insurance', insurance:'actuarial and insurance', quant:'quant and trading', trading:'quant and trading', 'quantitative finance':'quant and trading',
+  underwriting:'actuarial and insurance', underwriter:'actuarial and insurance', claims:'actuarial and insurance', actuarial:'actuarial and insurance', actuary:'actuarial and insurance', insurance:'actuarial and insurance', quant:'quant and trading', trading:'quant and trading', 'quantitative finance':'quant and trading', quantitative:'quant and trading', 'quantitative research':'quant and trading', 'quantitative researcher':'quant and trading', 'quant research':'quant and trading', 'quantitative trading':'quant and trading', 'quantitative trader':'quant and trading', 'quantitative analyst':'quant and trading', 'quant trading':'quant and trading', 'algorithmic trading':'quant and trading',
   pharmaceutical:'pharmaceutical and biotech', pharma:'pharmaceutical and biotech', 'drug development':'pharmaceutical and biotech', 'real estate':'real estate', teaching:'education', education:'education', 'game dev':'game development', games:'game development'};
 // majors with few roles named after them: show close fits and say so
-const RELATED = {'sports management':['sports and fitness','events and hospitality','marketing','sales'], sports:['sports and fitness','marketing','sales'], 'sport management':['sports and fitness','events and hospitality','marketing','sales'],
+const RELATED = {photography:['media and entertainment','marketing','communications and PR','UX and design'], theater:['media and entertainment','events and hospitality','marketing'], theatre:['media and entertainment','events and hospitality','marketing'], dance:['media and entertainment','events and hospitality','marketing'],
+  nonprofit:['communications and PR','education','economics and policy'], 'non profit':['communications and PR','education','economics and policy'], fundraising:['communications and PR','marketing'], anthropology:['economics and policy','UX and design','education'], linguistics:['communications and PR','education'], 'foreign language':['communications and PR','education'], spanish:['communications and PR','education'],
+  'petroleum engineering':['chemical engineering','environmental and sustainability','mechanical engineering'], 'nuclear engineering':['mechanical engineering','electrical engineering'], 'materials science':['chemical engineering','chemistry'], 'materials engineering':['chemical engineering','chemistry','mechanical engineering'], 'systems engineering':['industrial engineering','aerospace','electrical engineering'],
+  aviation:['aerospace','supply chain and logistics'], culinary:['events and hospitality'], 'culinary arts':['events and hospitality'], nutrition:['healthcare','biology and life sciences'], 'food science':['biology and life sciences','chemistry','quality engineering'], 'physical therapy':['healthcare'], 'pre dental':['healthcare','biology and life sciences'], dental:['healthcare'],
+  veterinary:['biology and life sciences','healthcare'], 'animal science':['biology and life sciences','pharmaceutical and biotech'], genetics:['biology and life sciences','pharmaceutical and biotech'], microbiology:['biology and life sciences','pharmaceutical and biotech'], astronomy:['aerospace','data science','research'], geology:['environmental and sustainability','civil engineering'],
+  'information science':['data analyst','IT and support','UX and design'], undecided:['business operations','marketing','communications and PR'],'sports management':['sports and fitness','events and hospitality','marketing','sales'], sports:['sports and fitness','marketing','sales'], 'sport management':['sports and fitness','events and hospitality','marketing','sales'],
   hospitality:['events and hospitality','marketing','sales'], 'hotel management':['events and hospitality','marketing','sales'], 'hospitality management':['events and hospitality','marketing','sales'],
   'event management':['events and hospitality','marketing'], tourism:['events and hospitality','marketing'],
   film:['media and entertainment','marketing','communications and PR','UX and design'], 'film and media':['media and entertainment','marketing','communications and PR'], music:['media and entertainment','marketing','communications and PR'],
@@ -651,18 +679,19 @@ const RELATED = {'sports management':['sports and fitness','events and hospitali
   fashion:['marketing','UX and design'], 'interior design':['UX and design'], 'social work':['healthcare','human resources'], 'public administration':['economics and policy'], 'urban planning':['civil engineering','economics and policy'],
   geography:['environmental and sustainability','data analyst'], gis:['environmental and sustainability','civil engineering'], 'game design':['game development','UX and design'], physics:['research','hardware','quant and trading'],
   math:['quant and trading','data science','actuarial and insurance'], mathematics:['quant and trading','data science','actuarial and insurance'], 'applied math':['quant and trading','data science'],
-  entrepreneurship:['business operations','product management','sales'], startup:['business operations','product management'], 'management information systems':['IT and support','data analyst'],
+  'financial engineering':['quant and trading','finance'], entrepreneurship:['business operations','product management','sales'], startup:['business operations','product management'], 'management information systems':['IT and support','data analyst'],
   chemistry:['chemistry','chemical engineering','pharmaceutical and biotech'], 'biochemistry':['biology and life sciences','chemistry'], 'molecular biology':['biology and life sciences'], 'industrial and systems engineering':['industrial engineering','supply chain and logistics']};
 const SAME = ['computer science', 'software', 'programming', 'coding', 'developer', 'software developer', 'software development', 'economics', 'artificial intelligence', 'cybersecurity', 'cyber security', 'information systems', 'human resources', 'public relations', 'investment banking', 'supply chain', 'statistics'];
 const STOP = ['intern', 'interns', 'internship', 'internships', 'and', 'the', 'for', 'role', 'roles', 'job', 'jobs', 'summer', 'co-op', 'coop', 'student', 'students', 'position', 'positions', 'major', 'in', 'of', 'a', 'an', 'my', 'i', 'want', 'looking', '2027', 'paid', 'entry', 'level', 'program'];
-const WEAK = ['management', 'manager', 'analyst', 'associate', 'specialist', 'science', 'sciences', 'studies', 'technology', 'technologies', 'systems', 'services', 'development', 'engineering', 'engineer', 'assistant', 'coordinator', 'general', 'degree', 'administration', 'computer', 'business', 'research'];
+const WEAK = ['management', 'manager', 'analyst', 'associate', 'specialist', 'science', 'sciences', 'studies', 'technology', 'technologies', 'systems', 'services', 'development', 'engineering', 'engineer', 'assistant', 'coordinator', 'general', 'degree', 'administration', 'computer', 'business', 'research', 'planning', 'applied', 'work', 'social', 'desk', 'international', 'support', 'relations', 'success', 'learning'];
 const escRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // short words must be whole words; longer ones must start a word (so sport does not match transportation)
 const wordRe = w => new RegExp('(^|[^a-z])' + escRe(w) + (w.length <= 3 ? '([^a-z]|$)' : ''));
 // titles that look like a field but are not (health and safety is not healthcare)
 const CODING = /\b(software|machine learning|ml|backend|frontend|full[- ]stack|web|mobile|ios|android)\b[^,|]*\b(engineer|developer|development)/;
 const TECH_FIELDS = new Set(['software engineering','cybersecurity','frontend','backend','full stack','mobile','machine learning and AI','data science','data analyst','data engineering','cloud and devops','IT and support','embedded and firmware','hardware','robotics','game development','quant and trading','computer engineering','research']);
-const NOT_FIELD = {finance: /software asset management/, healthcare: /health,? (&|and) safety|safety,? health|\behs\b|\bhse\b|safety,? (&|and) environment|animal health/, sales: /salesforce/, marketing: /salesforce/};
+const NOT_FIELD = {'communications and PR': /product manag|machine learning|software|\bengineer/, 'media and entertainment': /product manag|machine learning|software|\bengineer/, 'quant and trading': /quantum|\bux\b|user experience|user research/, 'UX and design': /research scientist|graphics?,? (ml|ai|research|engineer|software|driver|hardware|architect)/, 'real estate': /property (&|and) casualty|intellectual property|property (facultative|underwrit)/, legal: /counsel(ing|or)/, 'civil engineering': /\b(data|software|cloud|solutions?|enterprise|systems?|computer|security|cpu|gpu|hardware|network|ai|it|datapath|information|application|platform|dsp|memory|chip|core|technical)\b.*architect|architect.*\b(software|data|cloud|chip|ai)\b/, 'IT and support': /trading|front desk|neural network|decision support/,
+  finance: /software asset management/, healthcare: /health,? (&|and) safety|safety,? health|\behs\b|\bhse\b|safety,? (&|and) environment|animal health/, sales: /salesforce/, marketing: /salesforce/};
 const FIELD_KEYS = Object.keys(FIELDS);
 function fieldKey(core){
   const low = k => k.toLowerCase();
@@ -670,12 +699,67 @@ function fieldKey(core){
   return FIELD_KEYS.find(k => low(k) === core) || FIELD_KEYS.find(k => low(k).split(' ').includes(core)) ||
     (core.length >= 4 ? FIELD_KEYS.find(k => low(k).startsWith(core) || (core.includes(low(k)) && low(k).length >= 4)) : undefined);
 }
+// ---- spelling: a slip such as "finnce" or "nusing" is read as the word it was meant to be
+// number of slips between two words (a missing, extra, wrong or swapped letter), or more than max
+function slips(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = [], p1 = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(p1[j] + 1, row[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], p2[j - 2] + 1);
+      low = Math.min(low, row[j]);
+    }
+    if (low > max) return max + 1;
+    p2 = p1; p1 = row;
+  }
+  return p1[b.length];
+}
+// options: word -> how common it is. A word that is known, or the start of one still being typed, is left alone.
+function respell(w, options, finish){
+  if (w.length < 5 || /\d/.test(w) || options.has(w)) return w;
+  const longer = [...options].filter(([k]) => k.startsWith(w)).sort((a, b) => b[1] - a[1]); // a town is finished for them: Pittsburg, Sacrament
+  if (longer.length) return finish ? longer[0][0] : w;
+  const max = w.length >= 8 ? 2 : 1; let best = w, bd = max + 1, bn = 0;
+  for (const [k, n] of options) {
+    if (k.length < 4 || k[0] !== w[0] && k[1] !== w[1]) continue;
+    const d = slips(w, k, max); if (d > max) continue; if (d < bd || (d === bd && n > bn)) { best = k; bd = d; bn = n; }
+  }
+  return best;
+}
+const plainWords = t => t.toLowerCase().replace(/[^a-z0-9&/+ ]+/g, ' ').split(/[\s,]+/).filter(Boolean);
+// words seen in job titles and field names, and the names of the employers in the list (as people type them: "goldman" or "jp morgan")
+function wordBook(){
+  if (S._book && S._bookOf === S.rows) return S._book;
+  const words = new Map(), titles = new Map(), firms = new Map(), add = (w, n) => { if (w.length > 3 || !words.has(w)) words.set(w, (words.get(w) || 0) + n); };
+  for (const k of [...Object.keys(FIELDS), ...Object.keys(ALIAS), ...Object.keys(RELATED), ...STOP, ...WEAK]) for (const w of plainWords(k)) add(w, 1000);
+  for (const r of S.rows) for (const w of new Set(plainWords(r[1]).flatMap(w => w.split('/')))) titles.set(w, (titles.get(w) || 0) + 1);
+  for (const [w, n] of titles) if (n >= 3) add(w, n);
+  for (const co of new Set(S.rows.map(r => r[0]))) {
+    const parts = plainWords(co).filter(w => !STOP.includes(w)); let key = '';
+    for (const w of parts) { key += w; if (!firms.has(key)) firms.set(key, new Set()); firms.get(key).add(co); if (!words.has(w)) words.set(w, 0); }
+  }
+  S._bookOf = S.rows; return S._book = {words, titles, firms};
+}
+
 // returns a function: role -> 0 (no match) .. 3 (the job they typed is in the title); .note explains close fits
 function fieldMatcher(text){
-  const t = (text || '').trim().toLowerCase().replace(/[^a-z0-9&/+ ]+/g, ' '); if (!t.trim()) return null;
-  const words = t.split(/[\s,]+/).filter(w => w && !STOP.includes(w));
-  const core = words.join(' ') || t.trim();
+  const key = text || ''; if (S._fm && S._fmKey === key && S._fmOf === S.rows) return S._fm;
+  S._fmKey = key; S._fmOf = S.rows; return S._fm = makeMatcher(key);
+}
+function makeMatcher(text){
+  const typed = plainWords(text); if (!typed.length) return null;
+  const book = wordBook(), spelled = typed.map(w => respell(w, book.words)), fixed = spelled.some((w, i) => w !== typed[i]);
+  // "program" is filler in "internship program" but not in "program manager"
+  const words = spelled.filter((w, i) => !STOP.includes(w) || (w === 'program' && /^(manag|coordinat|analyst)/.test(spelled[i + 1] || '')));
+  const core = words.join(' ') || spelled.join(' ');
   const strong = words.filter(w => !WEAK.includes(w)).join(' ');
+  const spellNote = fixed ? `Showing results for "${core}". ` : '';
+  // an employer's name in the job box: show that employer
+  const known = ALIAS[core] || RELATED[core] || FIELDS[core] || FIELD_KEYS.some(k => k.toLowerCase().split(' ').includes(core));
+  const firms = !known && strong && (book.titles.get(core) || 0) < 20 && book.firms.get(words.join(''));
+  if (firms) { const g = r => firms.has(r[0]) ? 3 : 0; g.note = `${spellNote}Showing roles at ${[...firms].slice(0, 3).join(', ')}${firms.size > 3 ? ' and others' : ''}.`; return g; }
   const related = RELATED[core] || RELATED[strong];
   let keys = related ? related.filter(k => FIELDS[k]) : [fieldKey(core) || (strong && fieldKey(strong))].filter(Boolean);
   // what they typed, as words to look for in the title (the strongest signal)
@@ -685,26 +769,25 @@ function fieldMatcher(text){
   // an abbreviation or plain synonym (swe, cs, econ, computer science) means the whole field, not a narrower part of it
   const same = keyed && (ALIAS[core] || ALIAS[strong]) && (core.length <= 4 || SAME.includes(core));
   const exactType = keyed && (same || keys.some(k => k.toLowerCase() === core || k.toLowerCase().startsWith(core + ' ') || core.startsWith(k.toLowerCase())));
-  const ownRe = own.map(w => wordRe(w.replace(/s$/, w.length > 4 ? '' : 's')));
-  let lead = [], terms = [], cats = [], closest = [];
-  for (const k of keys) { const [tt, cc = []] = FIELDS[k]; lead.push(...(same ? tt.slice(0, 3) : [tt[0]])); terms.push(...(related ? tt.slice(0, 3) : tt)); if (!related) cats.push(...cc); }
-  if (related && keys.length) closest = FIELDS[keys[0]][0];
-  if (!keys.length) terms = own;
-  const leadRe = [...new Set(lead)].map(wordRe), termRe = [...new Set(terms)].map(wordRe), closeRe = closest.map(wordRe);
-  const notRe = keys.map(k => NOT_FIELD[k]).filter(Boolean);
+  // "learning development" also finds Learning & Development; history also finds historian, photography a photographer
+  const ownRe = own.map(w => new RegExp(wordRe(w.replace(/s$/, w.length > 4 ? '' : 's').replace(/(olog|graph|histor)y$/, '$1').replace(/manage(r|ment)$/, 'manag').replace(/^architecture$/, 'architectur')).source.replace(/ /g, '[^a-z0-9]+(?:(?:and|of|the|for|in)[^a-z0-9]+)?')));
+  // each job type: words that lead, words that count, role types, and titles that only look like it
+  const groups = keys.map((k, i) => { const [tt, cc = []] = FIELDS[k]; return {
+    lead: exactType ? (same ? tt.slice(0, 3) : [tt[0]]).map(wordRe) : related && !i ? tt.map(wordRe) : [], terms: (related ? tt.slice(0, 3) : tt).map(wordRe), cats: related ? [] : cc, not: NOT_FIELD[k]}; });
+  if (!keys.length) groups.push({lead: [], terms: own.map(wordRe), cats: [], not: null});
   const codingIsOff = keys.length && !keys.some(k => TECH_FIELDS.has(k));
-  const hit = (title, x) => typeof x === 'string' ? title.includes(x) : x.test(title);
   const f = r => {
-    const title = r[1].toLowerCase();
-    if (ownRe.some(x => hit(title, x))) return 3;
-    if (notRe.some(x => x.test(title))) return 0;
-    if (exactType && leadRe.some(x => hit(title, x))) return 3;
-    if (codingIsOff && CODING.test(title)) return termRe.some(x => hit(title, x)) ? 1 : 0; // a software job about brands is not a marketing job
-    if (closeRe.some(x => hit(title, x))) return 3;
-    if (termRe.some(x => hit(title, x))) return 2;
-    return cats.includes(r[3]) ? 1 : 0;
+    const title = r[1].toLowerCase(); const real = groups.filter(g => !(g.not && g.not.test(title) && !g.not.test(core)));
+    if (real.length < groups.length && keyed) return 0;
+    if (ownRe.some(x => x.test(title))) return 3;
+    const lead = real.some(g => g.lead.some(x => x.test(title)));
+    if (exactType && lead) return 3;
+    if (codingIsOff && CODING.test(title)) return real.some(g => g.terms.some(x => x.test(title))) ? 1 : 0; // a software job about brands is not a marketing job
+    if (lead) return 3;
+    if (real.some(g => g.terms.some(x => x.test(title)))) return 2;
+    return real.some(g => g.cats.includes(r[3])) ? 1 : 0;
   };
-  f.note = related ? `Few roles are named after ${core}, so this also shows close fits: ${related.join(', ')}.` : '';
+  f.note = spellNote + (related ? `Few roles are named after ${core}, so this also shows close fits: ${related.join(', ')}.` : '');
   return f;
 }
 
@@ -753,7 +836,7 @@ const modeOf = r => (r[8] && r[8].m) || (r[2].some(isRemoteLoc) ? 'r' : '');
 function filtered(){
   const q = $('#q').value.trim().toLowerCase(); const off = S.profile.off || []; const onlyElig = $('#elig').checked;
   const fm = fieldMatcher(S.profile.field); const mode = S.profile.mode || 'any'; const P = place();
-  S.fieldNote = fm ? fm.note : '';
+  S.fieldNote = (P.guess ? `Showing roles near ${P.label}. If you meant another town, add its state. ` : '') + (fm ? fm.note : '');
   const modeHit = r => { const m = modeOf(r); return !!m && (mode === 'hr' ? m === 'h' || m === 'r' : m === mode); };
   // remote only is strict; for hybrid and on site, postings that don't say stay in the list below the ones that do
   const modeOk = r => mode === 'any' || modeHit(r) || (mode !== 'r' && !modeOf(r));
