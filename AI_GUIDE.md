@@ -27,11 +27,17 @@ Never guess any of these. Work authorization and class year decide which roles t
 
 Open https://ashu368.github.io/internship-scout/ yourself if you can use a browser. If you cannot, give the person these steps:
 
-1. In **Your profile**, type the job in **What kind of job do you want?** or tap one of the job types under the box. The closest matches sort to the top.
+1. In **Your profile**, type the job in **What kind of job do you want?** or tap one of the job types under the box. The closest matches sort to the top. Spelling slips are understood (a line above the list says how the page read them), and an employer's name shows only that employer.
 2. Upload the resume PDF or paste its text.
 3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, keep **Include remote roles** on if they want remote, and keep **US only** on to hide roles abroad.
 4. Set **Class standing** and **Work authorization**.
-5. The list now shows open roles they qualify for, best match first. Each role shows:
+5. The list now shows open roles they qualify for, best match first. **Best match** weighs how well the job fits first, then how strong the employer is, the resume score, how new the posting is and how near it is.
+   * The buttons above the list narrow it to **Top companies**, **Startups** or **Well known** employers.
+   * The strip under them names top companies and startups hiring for this search; tap one to see only its roles, tap again to go back.
+
+   Each role shows:
+   * labels for the employer: Top company, Startup (with its sector), Y Combinator batch, or Well known company
+   * "Season not stated" when the posting does not name a season; check its dates before applying
    * a match score from 0 to 100 (a keyword comparison of the resume against the role type, not AI)
    * a tag saying whether the posting is on the company's own careers site or job board, or on an unfamiliar site that should be double checked
    * a red tag if they are not eligible (graduate students only, US citizens only, no visa sponsorship, or a different graduation year than theirs)
@@ -42,7 +48,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
 7. **Scam check**: paste any recruiter email or text to look for warning signs (payment requests, checks in the mail, chat app interviews).
 
-The list is refreshed four times a day from free sources: SimplifyJobs and vanshb03 (tech roles), coawp.com (every major: business, finance, marketing, engineering, science, legal and more), and the job boards of the employers on those lists, read directly for every Summer 2027 intern posting. Every link goes to the employer's own posting. Under the results, the page also links to the same search on Handshake, LinkedIn, Indeed and USAJOBS (federal student jobs), plus a field's own job site for sports, hospitality, media and nonprofit work; those sites have no public feed, so their roles are not in the list itself. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
+The list is refreshed four times a day from free sources: SimplifyJobs and vanshb03 (tech roles), coawp.com (every major: business, finance, marketing, engineering, science, legal and more), and the job boards of the employers on those lists and of the companies in `companies.json`, read directly in turns for every Summer 2027 intern posting. Every link goes to the employer's own posting. Under the results, the page also links to the same search on Handshake, LinkedIn, Indeed and USAJOBS (federal student jobs), plus a field's own job site for sports, hospitality, media and nonprofit work; those sites have no public feed, so their roles are not in the list itself. Postings whose job site says they closed are removed automatically, but some sites block that check, so always confirm on the company's page before applying.
 
 ### The apply kit (AI features)
 
@@ -72,6 +78,8 @@ Useful elements on the page (CSS selectors):
 | Role types | `#cats` checkboxes (all on by default) |
 | Class standing, work authorization | `#standing` (fr, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
 | Search, sort, eligible only | `#q`, `#sort`, `#elig` |
+| All, top, startup or well known companies | `#who button` |
+| Companies hiring for this search | `#spot button` |
 | Role cards | `.card` (company `.co`, title `.role`, posting link `a`) |
 | Card buttons | `[data-act=save]`, `[data-act=ask]` (opens the apply kit), `[data-act=run]` (rate), `[data-act=letter]` (cover letter) |
 | Apply kit inputs | `[data-f=jd]` (job description), `[data-f=qs]` (questions, one per line) |
@@ -139,12 +147,17 @@ Files:
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
 * `merge_sources.py`: adds the coawp.com list for every major
 * `add_sources.py`: adds SimplifyJobs' full data file, the vanshb03 list, and intern postings read straight from employer job boards; `last_sources.json` says how many each added
+* `label_companies.py`: gives each employer one name and marks top companies, well known companies and startups
+* `companies.json`: the hand kept company lists and extra job boards; edit it to change who counts as what
+* `scout_lib.py`: rules the data scripts share
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
-* `refresh.sh`: runs both; `--push` also commits and pushes the result
+* `refresh.sh`: runs them all; `--push` also commits and pushes the result
 * `.github/workflows/refresh.yml`: the GitHub refresh and test, every 6 hours
+* `tests/test_data.py`: quick checks of the data scripts, no internet needed
 * `tests/personas.json`: 100 made up students (major, job typed, city, class year, work authorization, work style, resume); rebuild with `python3 tests/make_personas.py`
 * `tests/run.js`: grades what each of the 100 students sees
 * `tests/features.js`: clicks through every feature (job chips, search, sorts, filters, tracker, apply kit, scam check, text and PDF resume upload, links to other sites, hostile inputs, every class year with every work authorization)
+* `tests/run_crowd.mjs` and `tests/crowd.js`: 2,000 different made up students for each of the 15 role types (30,000 in all, about 5 minutes; `node tests/run_crowd.mjs 100` is a quick version). Also checks that no fitting role is left out and that typing slips still work
 * `tests/sweep.js`: about 3,000 searches, every job in the student list crossed with 30 places typed the way people type them (ZIP codes, nicknames, college towns, states)
 * `node tests/run_ci.mjs` runs all three in headless Chrome, then the feature test again at phone size, and fails if anything breaks or results get worse; the latest report is `tests/last_run.json`
 

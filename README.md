@@ -8,7 +8,9 @@ Find open Summer 2027 internships near you in any major, check that each posting
 
 ## What it does
 
-* **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters about 3,000 open US internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
+* **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters roughly 10,000 open internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
+* **Top companies and startups.** Buttons above the list narrow it to top companies, startups or well known employers, and a strip shows which of them are hiring for the job you typed (tap one to see only its roles). Best match puts strong employers first among roles that fit you equally well, and no single company can fill the page. The company lists are in `companies.json`, so you can add or move one.
+* **Forgiving search.** Spelling slips in the job or the city are understood, and the page says how it read them. You can also type an employer ("goldman", "jp morgan") to see only its roles.
 * **Match score.** Each role gets a score from the skills in your resume and the role title, plus tags for roles you can't apply to yet (for example graduate degree only).
 * **Hiring site check.** Each posting is checked against known company hiring systems (Workday, Greenhouse, Lever, Ashby and others) so you know the link goes to the company itself.
 * **Application tracker.** Save roles and update their status as you go. On GitHub Pages it is saved in your browser.
@@ -29,7 +31,7 @@ Your resume never leaves your browser unless you press Ask Claude.
 
 ## Data
 
-The role list combines the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships) (tech) and the [coawp.com US internships list](https://github.com/coawp-com/US-Internships-2027) (every major, CC BY 4.0, from [coawp.com](https://coawp.com)), plus the [vanshb03 Summer 2027 list](https://github.com/vanshb03/Summer2027-Internships) and every Summer 2027 intern posting on the employer job boards (Workday, Greenhouse, Lever, Ashby, SmartRecruiters) those lists point to. Every link goes straight to the employer's own posting. Handshake, LinkedIn and Indeed offer no public feed, so the page links to the same search on those sites instead. Only open roles are included. Always confirm the details on the company's own posting.
+The role list combines the community maintained [SimplifyJobs Summer 2027 internships list](https://github.com/SimplifyJobs/Summer2027-Internships) (tech) and the [coawp.com US internships list](https://github.com/coawp-com/US-Internships-2027) (every major, CC BY 4.0, from [coawp.com](https://coawp.com)), plus the [vanshb03 Summer 2027 list](https://github.com/vanshb03/Summer2027-Internships) and every Summer 2027 intern posting on the employer job boards (Workday, Greenhouse, Lever, Ashby, SmartRecruiters) those lists point to, plus the boards of the companies named in `companies.json`. Y Combinator companies are recognized with the [yc-oss directory](https://github.com/yc-oss/api). A posting that names no season is kept if it is recent and tagged **Season not stated**, because many of the best known employers leave the season out. Every link goes straight to the employer's own posting. Handshake, LinkedIn and Indeed offer no public feed, so the page links to the same search on those sites instead. Only open roles are included. Always confirm the details on the company's own posting.
 
 To rebuild the list:
 
@@ -37,14 +39,14 @@ To rebuild the list:
 ./refresh.sh
 ```
 
-It downloads the latest list, runs `build_data.py`, and keeps the old `internships.json` if fewer than 200 roles come through. Then `check_open.py` asks each job site whether every posting is still open:
+It downloads the latest list, runs `build_data.py`, `merge_sources.py`, `add_sources.py` and `label_companies.py`, and keeps the old `internships.json` if fewer than 200 roles come through. Then `check_open.py` asks each job site whether every posting is still open:
 
 * Greenhouse, Lever, Ashby and Workday through their public job APIs
 * every other site by loading the page and looking for a 404 or a clear "no longer accepting applications" message
 
 A role is removed only on a clear closed answer; timeouts and blocked requests keep it. If more than a quarter of roles look closed, the check assumes it is being blocked and removes nothing. What it removed is written to `last_check.json`.
 
-`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every 6 hours by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers and then tests the page as 100 different students (`node tests/run_ci.mjs`, report in `tests/last_run.json`). In a fork, enable it once in the Actions tab.
+`./refresh.sh --push` also commits the new data and pushes it, so the GitHub Pages site updates. The live site is refreshed every 6 hours by the GitHub Actions workflow in `.github/workflows/refresh.yml`, which runs on GitHub's servers and then tests the page as 100 different students (`node tests/run_ci.mjs`, report in `tests/last_run.json`) and 1,500 more, 100 for each role type. In a fork, enable it once in the Actions tab.
 
 ## Run it locally
 
@@ -61,9 +63,12 @@ Then open http://localhost:8000.
 * `build_data.py`: turns the SimplifyJobs README into `internships.json`
 * `merge_sources.py`: adds the coawp.com list for every major
 * `add_sources.py`: adds SimplifyJobs' full data file, the vanshb03 list, and intern postings read from employer job boards
+* `label_companies.py`: gives each employer one name and marks top companies, well known companies and startups
+* `companies.json`: the hand kept list of top companies, well known companies and startups, and extra job boards to read. Edit this to change who counts as what
+* `scout_lib.py`: rules the data scripts share (which titles and places count, how repeats are found)
 * `check_open.py`: drops postings whose job site says they have closed
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step
 * `.github/workflows/refresh.yml`: refreshes the list and runs the 100 student test every 6 hours on GitHub
-* `tests/`: the 100 test students and the test runner
+* `tests/`: the 100 test students, the test runner, a crowd test (`node tests/run_crowd.mjs` sends 2,000 made up students through the page for each of the 15 role types), and `test_data.py` (quick checks of the data scripts, no internet needed)
 * `AI_GUIDE.md`: instructions to hand to an AI assistant

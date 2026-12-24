@@ -18,7 +18,7 @@
   const reset = () => { setv('#field', ''); setv('#loc', ''); setv('#radius', 'metro'); setv('#remote', true); setv('#usonly', true); setv('#mode', 'any');
     setv('#standing', 'so'); setv('#auth', 'cit'); setv('#resume', ''); setv('#q', ''); setv('#sort', 'match'); setv('#elig', true);
     $$('#cats input').forEach(c => c.checked = true); fire('#auth'); fire('#q', 'input'); };
-  const ABROAD = /canada|\buk\b|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|mexico|israel|poland|spain|switzerland|ontario|toronto|vancouver(?!, wa)|montreal|quebec|alberta|british columbia|london$/i;
+  const ABROAD = {test: l => !/, [A-Z]{2}$/.test(l.trim()) && /\b(canada|uk|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|(?<!new )mexico|israel|poland|spain|switzerland|toronto|montreal|quebec|alberta|british columbia|london)\b/i.test(l)};
   location.hash = '#find'; await wait(50);
 
   // 1. first visit
@@ -80,10 +80,33 @@
   ok('US only hides roles abroad', count().local < withAbroad && cards().every(c => !c.r[2].every(l => ABROAD.test(l))), `${withAbroad} vs ${count().local}`);
 
   // 9. only roles I qualify for
-  setv('#auth', 'visa'); fire('#auth'); await wait(50); const hid = count().local;
+  // look at one company that does not sponsor visas, so the hidden roles are on the first page
+  const noVisa = D.rows.find(r => r[4].includes('n') && !/[cpg]/.test(r[4]) && r[2].some(l => /, [A-Z]{2}$/.test(l)));
+  setv('#q', noVisa ? noVisa[0] : ''); setv('#auth', 'visa'); fire('#auth'); await wait(50); const hid = count().local;
   setv('#elig', false); fire('#elig'); await wait(50);
   ok('unticking "only roles I qualify for" shows the hidden ones with a reason', count().local > hid && /citizen|sponsor|green card/i.test($('#list').textContent), `${hid} vs ${count().local}`);
-  setv('#elig', true); fire('#elig'); setv('#auth', 'cit'); fire('#auth');
+  setv('#elig', true); fire('#elig'); setv('#q', ''); fire('#q', 'input'); setv('#auth', 'cit'); fire('#auth');
+
+  // 9b. top companies, startups, well known, and one company at a time
+  const tier = c => (D.companies || {})[c.co] || {};
+  const pick = async k => { $(`#who [data-who="${k}"]`).click(); await wait(50); };
+  reset(); await wait(50);
+  const everyone = count().local, front = cards().slice(0, 20);
+  ok('the first page leads with top companies and startups', front.filter(c => tier(c).t === 3 || tier(c).hot).length >= 12, front.map(c => c.co).join(', '));
+  ok('no company fills the first page', Math.max(...front.map(c => front.filter(d => d.co === c.co).length)) <= 4, front.map(c => c.co).join(', '));
+  await pick('top'); ok('Top companies shows only those', cards().length > 0 && cards().every(c => tier(c).t === 3 || tier(c).hot) && count().local < everyone, cards().map(c => c.co).slice(0, 8).join(', '));
+  await pick('startup'); ok('Startups shows only startups, each labelled', cards().length === 40 && cards().every(c => tier(c).s && c.tags.some(t => /^Startup/.test(t))), cards().map(c => c.co).slice(0, 8).join(', '));
+  ok('the number on the button matches the list', +$('#who [data-who="startup"] small').textContent === count().local, $('#who').textContent + ' vs ' + count().text);
+  await pick('known'); ok('Well known shows only well known employers', cards().length > 0 && cards().every(c => tier(c).t >= 2), cards().map(c => c.co).slice(0, 8).join(', '));
+  ok('the choice is kept for the next visit', JSON.parse(localStorage.getItem('scout-profile') || '{}').who === 'known', '');
+  await pick('all'); ok('All companies brings everyone back', count().local === everyone, `${count().local} vs ${everyone}`);
+  const spot = $('#spot [data-co]'), spotCo = spot.dataset.co, spotN = +spot.querySelector('small').textContent; spot.click(); await wait(50);
+  ok('tapping a company shows only its roles', cards().length > 0 && cards().every(c => c.co === spotCo) && count().local === spotN, `${spotCo} ${spotN}: ${count().text}`);
+  $('#spot [aria-pressed="true"]').click(); await wait(50);
+  ok('tapping it again shows everyone', count().local === everyone, `${count().local} vs ${everyone}`);
+  setv('#loc', 'Indianapolis'); fire('#auth'); await wait(50);
+  ok('Indiana is in the US', cards().filter(c => !c.far && /Indianapolis, IN/.test(c.loc)).length >= 3, count().text);
+  reset(); await wait(50);
 
   // 10. work style and the remote box
   setv('#field', 'software engineering'); setv('#loc', 'Atlanta, GA'); setv('#remote', false); fire('#remote'); await wait(50);

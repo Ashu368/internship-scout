@@ -22,16 +22,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
+      - name: Test the data scripts
+        run: python3 tests/test_data.py
       - name: Rebuild and check the role list
         run: sh ./refresh.sh
       - name: Test as 100 students
         id: test
         continue-on-error: true
         run: node tests/run_ci.mjs
+      - name: Send 1,500 more students, 100 for each role type
+        id: crowd
+        if: always() && steps.test.outcome != 'skipped'
+        continue-on-error: true
+        run: node tests/run_crowd.mjs 100
       - name: Push the new list
         run: |
           git config user.name "github-actions[bot]"
@@ -44,7 +51,7 @@ jobs:
           git pull -q --rebase -X theirs || git pull -q --rebase
           git push -q
       - name: Report a failed student test
-        if: steps.test.outcome == 'failure'
+        if: steps.test.outcome == 'failure' || steps.crowd.outcome == 'failure'
         run: |
           echo "The 100 student test found problems. See the summary on this run's page and tests/last_run.json."
           exit 1
