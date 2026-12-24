@@ -7,11 +7,16 @@
   const D = await (await fetch('internships.json', {cache: 'no-cache'})).json();
   const byUrl = new Map(D.rows.map(r => [r[5], r]));
   const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
-  const ABROAD = /canada|\buk\b|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|mexico|israel|poland|spain|switzerland|ontario|toronto|vancouver(?!, wa)|montreal|quebec|alberta|british columbia|london$/i;
+  const ABROAD = {test: l => !/, [A-Z]{2}$/.test(l.trim()) && /\b(canada|uk|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|(?<!new )mexico|israel|poland|spain|switzerland|toronto|montreal|quebec|alberta|british columbia|london)\b/i.test(l)};
   const errors = []; const onErr = e => errors.push(String(e.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const $ = s => document.querySelector(s);
   const setv = (s, v) => { const e = $(s); if (e.type === 'checkbox') e.checked = v; else e.value = v; };
   $('#elig').checked = true; $('#q').value = ''; $('#sort').value = 'match';
+  // what a first time visitor sees with nothing filled in
+  const tier = r => { const c = (D.companies || {})[r[0]] || {}; return {top: c.t === 3 || !!c.hot, startup: !!c.s}; };
+  for (const q of ['#field', '#loc', '#resume']) setv(q, ''); $('#auth').dispatchEvent(new Event('change', {bubbles: true})); await wait(30);
+  const first = [...document.querySelectorAll('#list .card')].slice(0, 20).map(c => byUrl.get(c.querySelector('.acts a').getAttribute('href')));
+  const topShare = first.filter(r => r && tier(r).top).length / 20;
   const people = [];
   for (const p of P) {
     setv('#field', p.job); setv('#loc', p.city); setv('#radius', p.radius); setv('#remote', true); setv('#usonly', true);
@@ -70,6 +75,7 @@
     onlyElsewhere: people.filter(x => x.local === 0 && x.far > 0).length,
     weakLocation: people.filter(x => x.city && x.top >= 3 && x.near / x.top < 0.8).map(x => `${x.id} ${x.job} @ ${x.city}: ${x.near}/${x.top} near`),
     withIssues: people.filter(x => x.issues.length).length,
+    topShare, topRoles: D.rows.filter(r => tier(r).top).length, startupRoles: D.rows.filter(r => tier(r).startup).length,
     slowestMs: Math.max(...people.map(x => x.ms)),
   };
   localStorage.removeItem('scout-profile');

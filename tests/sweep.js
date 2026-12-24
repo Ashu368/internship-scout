@@ -18,8 +18,10 @@
   setv('#elig', true); setv('#q', ''); setv('#sort', 'match'); setv('#mode', 'any'); setv('#remote', true); setv('#usonly', true); setv('#resume', ''); setv('#radius', 'metro');
   for (const c of document.querySelectorAll('#cats input')) c.checked = true;
   const byJob = {}, byPlace = {}; let n = 0, empty = 0, notNear = 0, slow = 0, worst = 0; const emptyList = [], farList = [];
+  const [part, parts] = globalThis.SWEEP || [0, 1]; // several browsers can each take a share of the jobs
   let k = 0;
-  for (const j of jobs) for (const pl of PLACES) {
+  for (const [i, j] of jobs.entries()) for (const pl of PLACES) {
+    if (i % parts !== part) { k++; continue; }
     const st = STANDING[k % 5], au = AUTH[(k >> 1) % 3]; k++;
     setv('#field', j.job); setv('#loc', pl); setv('#standing', st); setv('#auth', au);
     const t0 = performance.now(); $('#auth').dispatchEvent(new Event('change', {bubbles: true})); const ms = performance.now() - t0;

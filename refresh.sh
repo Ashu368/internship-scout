@@ -1,7 +1,8 @@
 #!/bin/sh
-# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list (tech)
-# and the coawp.com list (every major: business, finance, marketing, engineering, science and more),
-# then ask each job site whether the posting is still open and drop closed ones.
+# Rebuild internships.json for Internship Scout from the latest SimplifyJobs list (tech), the coawp.com
+# list (every major: business, finance, marketing, engineering, science and more) and employers' own job
+# boards, label the top companies and startups, then ask each job site whether the posting is still open
+# and drop closed ones.
 # Exits non zero (and leaves the old file in place) if the download or parse looks wrong.
 # With --push, also commits the new data and pushes it so the GitHub Pages site updates.
 set -eu
@@ -34,14 +35,23 @@ curl -sfL --max-time 90 -o "$TMP/simplify.json" \
   https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json || echo "[]" > "$TMP/simplify.json"
 curl -sfL --max-time 90 -o "$TMP/vansh.json" \
   https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/dev/.github/scripts/listings.json || echo "[]" > "$TMP/vansh.json"
+# SimplifyJobs' new grad list only tells us which job boards exist, so internships are found on them early.
+curl -sfL --max-time 90 -o "$TMP/new_grad.json" \
+  https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/.github/scripts/listings.json || echo "[]" > "$TMP/new_grad.json"
 cp "$TMP/internships.json" "$TMP/before_more.json"
-if ! python3 -I "$DIR/add_sources.py" "$TMP/internships.json" "$TMP/simplify.json" "$TMP/vansh.json" "$DIR/last_sources.json"; then
+if ! python3 -I "$DIR/add_sources.py" "$TMP/internships.json" "$TMP/simplify.json" "$TMP/vansh.json" "$DIR/last_sources.json" \
+  "$TMP/new_grad.json" "$DIR/internships.json"; then
   echo "Extra sources skipped." >&2
   cp "$TMP/before_more.json" "$TMP/internships.json"
 fi
 
+# Label top companies, well known employers and startups, and fold repeats together.
+curl -sfL --max-time 90 -o "$TMP/yc.json" \
+  https://raw.githubusercontent.com/yc-oss/api/main/companies/all.json || echo "[]" > "$TMP/yc.json"
+python3 -I "$DIR/label_companies.py" "$TMP/internships.json" "$TMP/yc.json" || echo "Company labels skipped." >&2
+
 # The open check only removes roles; if it fails, the unchecked list is still used.
-if ! python3 -I "$DIR/check_open.py" "$TMP/internships.json" "$DIR/last_check.json"; then
+if ! python3 -I "$DIR/check_open.py" "$TMP/internships.json" "$DIR/last_check.json" "$DIR/internships.json"; then
   echo "Open check skipped; using the list without it." >&2
 fi
 

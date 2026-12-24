@@ -15,7 +15,7 @@
    LAYOUT: profile column on the left (sticky on wide screens), results on the right; stacks below 900px. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5b6170,#9aa1b2);
 --line:light-dark(#e3e5ea,#262b35);--soft:light-dark(#f4f6f9,#171b22);--blue:light-dark(#0b4f8a,#7fb3ea);--red:light-dark(#c1121f,#ff7a83);
---green:light-dark(#1d6b3a,#7fd39c);--amber:light-dark(#8a5a00,#f0c35a)}
+--green:light-dark(#1d6b3a,#7fd39c);--amber:light-dark(#8a5a00,#f0c35a);--plum:light-dark(#6b2d8f,#cfa4ea)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
@@ -92,6 +92,19 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .quick button{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#d9d9d9);background:transparent;color:inherit;cursor:pointer}
 .quick button.on{background:var(--ink,#222);color:var(--bg,#fff);border-color:transparent}
 .rv{font-size:13px;color:var(--mute);margin-top:6px}.rv b{color:var(--ink)}.rv4 b,.rv3 b{color:var(--green)}
+.tag.top{color:var(--bg);background:var(--blue);border-color:transparent}.tag.start{color:var(--plum)}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.who button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;min-height:40px}
+.who button small{color:var(--mute);font-size:13px}
+.who button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}.who button[aria-pressed=true] small{color:inherit}
+.spot{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin:14px 0;background:var(--soft)}
+.spot h3{font-size:14px;margin:10px 0 6px}
+.spot div{display:flex;flex-wrap:wrap;gap:6px}
+.spot button{padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px;min-height:34px}
+.spot button small{color:var(--mute)}
+.spot button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}.spot button[aria-pressed=true] small{color:inherit}
+/* on a phone the two rows scroll sideways so the first role is not a full screen away */
+@media(max-width:600px){.spot div{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.spot button{flex:none}}
 .farhead{font-size:15px;margin:22px 0 10px;padding-top:14px;border-top:1px solid var(--line,#ddd);color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -154,12 +167,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
     <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a>, <a href="https://github.com/vanshb03/Summer2027-Internships" target="_blank" rel="noopener">vanshb03</a>, <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a> and the employers' own job boards.</p>
+    <div class="who" id="who" role="group" aria-label="Which companies to show"></div>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
       <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="value">Best for my resume</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
       <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
     </div>
     <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
+    <div class="spot hide" id="spot"></div>
     <p class="note hide" id="fnote"></p>
     <p class="note also" id="also"></p>
     <div id="list"></div>
@@ -290,7 +305,7 @@ const SKILLS = {
  other:['excel','communication','leadership','writing','customer service','teamwork','presentation']};
 const TITLE_WORDS = ['marketing','finance','financial','accounting','audit','tax','sales','operations','supply chain','mechanical','civil','electrical','chemical','consulting','brand','investment','human resources','recruiting','legal','clinical','lab','ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit'}, db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',who:'all'}, companies:{}, only:'', db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -326,7 +341,7 @@ function readProfile(){
   const p = S.profile;
   p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked; p.usonly = $('#usonly').checked;
   p.standing = $('#standing').value; p.auth = $('#auth').value; p.off = [...document.querySelectorAll('#cats input:not(:checked)')].map(c => c.value); p.mode = $('#mode').value;
-  paintSkills(); paintCats(); S.shown = 40; render(); saveProfile(); paintSum();
+  paintSkills(); paintCats(); S.shown = 40; S.only = ''; render(); saveProfile(); paintSum();
 }
 for (const el of ['#loc','#radius','#remote','#usonly','#mode','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
 $('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
@@ -348,7 +363,7 @@ $('#file').addEventListener('change', async e => {
     let text = '';
     if (/\.pdf$/i.test(f.name)) {
       const lib = window.pdfjsLib; if (!lib) throw new Error('PDF reader not loaded');
-      const pdf = await lib.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
+      const pdf = await lib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false}).promise;
       for (let i = 1; i <= pdf.numPages; i++) { const c = await (await pdf.getPage(i)).getTextContent(); text += c.items.map(t => t.str).join(' ') + '\n'; }
     } else text = await f.text();
     $('#resume').value = text.trim(); readProfile();
@@ -358,13 +373,16 @@ $('#file').addEventListener('change', async e => {
 /* ---------- places ---------- */
 const STATES = {AL:'alabama',AK:'alaska',AZ:'arizona',AR:'arkansas',CA:'california',CO:'colorado',CT:'connecticut',DE:'delaware',FL:'florida',GA:'georgia',HI:'hawaii',ID:'idaho',IL:'illinois',IN:'indiana',IA:'iowa',KS:'kansas',KY:'kentucky',LA:'louisiana',ME:'maine',MD:'maryland',MA:'massachusetts',MI:'michigan',MN:'minnesota',MS:'mississippi',MO:'missouri',MT:'montana',NE:'nebraska',NV:'nevada',NH:'new hampshire',NJ:'new jersey',NM:'new mexico',NY:'new york',NC:'north carolina',ND:'north dakota',OH:'ohio',OK:'oklahoma',OR:'oregon',PA:'pennsylvania',RI:'rhode island',SC:'south carolina',SD:'south dakota',TN:'tennessee',TX:'texas',UT:'utah',VT:'vermont',VA:'virginia',WA:'washington',WV:'west virginia',WI:'wisconsin',WY:'wyoming',DC:'district of columbia',PR:'puerto rico'};
 const STATE_NAMES = new Set(Object.values(STATES));
+// the same few thousand place names are looked at on every keystroke, so remember each answer
+const memo = f => { const seen = new Map(); return k => { let v = seen.get(k); if (v === undefined) seen.set(k, v = f(k)); return v; }; };
 const US_WORDS = /^(remote|remote in (the )?(usa|us|united states)|united states|usa|us|nyc|sf|la|south sf|bay area|silicon valley|multiple (us )?locations|anywhere in (the )?us)$/i;
-function isUS(loc){
+const isUS = memo(loc => {
   const l = loc.trim(); const low = l.toLowerCase();
   if (US_WORDS.test(l) || STATE_NAMES.has(low)) return true;
-  if (/canada|\buk\b|united kingdom|england|scotland|ireland|india|germany|france|netherlands|japan|singapore|australia|china|mexico|israel|poland|spain|switzerland|sweden|brazil|korea|taiwan|hong kong/i.test(l)) return false;
-  const m = l.match(/,\s*([A-Z]{2})$/); return !!(m && STATES[m[1]]);
-}
+  const m = l.match(/,\s*([A-Z]{2})$/); if (m && STATES[m[1]]) return true;
+  if (/, /.test(l) && STATE_NAMES.has(low.split(/,\s*/).pop())) return true; // Albuquerque, New Mexico
+  return false;
+});
 // summer 2027 class standing to expected graduation year(s)
 const GRAD_YEAR = {fr:[2030], so:[2029], jr:[2028], sr:[2027, 2028], ms:[2027, 2028], phd:null};
 
@@ -374,14 +392,14 @@ const NATIONWIDE = /^(united states( of america)?|usa|u\.s\.a?\.?|us|multiple( u
 const isRemoteLoc = l => /remote/i.test(l);
 const norm = t => t.toLowerCase().replace(/[.]/g, '').replace(/[-–—/]+/g, ' ').replace(/\s+/g, ' ').trim();
 // "Atlanta, GA" -> {city:'atlanta', st:'GA'}; "Georgia" -> {city:'', st:'GA'}; "Washington, D.C." -> {city:'washington', st:'DC'}
-function locParts(l){
+const locParts = memo(l => {
   const s = l.trim(); const i = s.lastIndexOf(',');
   let city = norm(i >= 0 ? s.slice(0, i) : s), st = i >= 0 ? norm(s.slice(i + 1)) : '';
   if (st) st = st.length === 2 ? st.toUpperCase() : (NAME_TO_CODE[st] || (st === 'usa' || st === 'us' || st === 'united states' ? '' : '?'));
   if (st === '?') st = '';
   if (!st && NAME_TO_CODE[city]) { st = NAME_TO_CODE[city]; city = ''; }
   return {city, st};
-}
+});
 // what the person typed -> a place: anywhere, a state, a metro, or a town
 function resolvePlace(raw){
   let t = norm(raw || '').replace(/,/g, ' , ').replace(/\s+/g, ' ').trim();
@@ -426,15 +444,15 @@ function placeOk(r, strict){
   const P = place(); if (P.kind === 'any') return true;
   const locs = r[2];
   if (!strict && S.profile.remote && (locs.some(isRemoteLoc) || (r[8] && r[8].m === 'r'))) return true;
-  const wide = S.profile.radius === 'state' || P.kind === 'state';
-  return locs.some(l => {
-    if (NATIONWIDE.test(l.trim()) || isRemoteLoc(l)) return false;
-    const {city, st} = locParts(l);
-    if (wide && P.home && st === P.home) return true;
-    if (P.kind === 'state') return false;
-    if (P.kind === 'metro') return !!city && (!st || P.states.includes(st)) && townHit(city, P.towns);
-    return !!city && townHit(city, [P.city]) && (!P.st || !st || st === P.st);
-  });
+  return locs.some(isNear);
+}
+function isNear(l){
+  const P = place(); if (P.kind === 'any' || NATIONWIDE.test(l.trim()) || isRemoteLoc(l)) return false;
+  const {city, st} = locParts(l);
+  if ((S.profile.radius === 'state' || P.kind === 'state') && P.home && st === P.home) return true;
+  if (P.kind === 'state') return false;
+  if (P.kind === 'metro') return !!city && (!st || P.states.includes(st)) && townHit(city, P.towns);
+  return !!city && townHit(city, [P.city]) && (!P.st || !st || st === P.st);
 }
 // for the "other places" list: same state first, then remote or anywhere in the US
 function placeRank(r){
@@ -475,17 +493,46 @@ function score(r){
   return Math.round(35 + cs * 45 + ts * 20);
 }
 /* ---------- resume value: how much this role would strengthen a resume (an estimate, not hiring data) ---------- */
-const ELITE = /\b(google|alphabet|apple|microsoft|amazon|meta|netflix|nvidia|openai|anthropic|stripe|spacex|databricks|palantir|jane street|citadel|two sigma|hudson river|d\. ?e\. shaw|de shaw|jump trading|optiver|imc trading|susquehanna|sig\b|point72|goldman sachs|morgan stanley|jpmorgan|j\.p\. morgan|blackstone|kkr|evercore|lazard|centerview|mckinsey|boston consulting|bcg|bain|waymo|linkedin|nasa|jet propulsion|jpl)\b/i;
-const KNOWN = /\b(ibm|intel|cisco|oracle|salesforce|adobe|deloitte|pwc|pricewaterhouse|ernst|ey\b|kpmg|accenture|boeing|lockheed|northrop|raytheon|rtx|general electric|ge aerospace|ge vernova|ge healthcare|honeywell|3m|procter|coca[- ]cola|pepsico|delta air|home depot|ups\b|fedex|bank of america|wells fargo|citi\b|citigroup|citibank|capital one|american express|visa\b|mastercard|abbvie|pfizer|johnson & johnson|merck|eli lilly|lilly|texas instruments|qualcomm|amd\b|advanced micro|bosch|siemens|john deere|deere|caterpillar|cummins|ford\b|general motors|toyota|bmw|nestl|unilever|red bull|nike|disney|nbcuniversal|comcast|verizon|at&t|t-mobile|dell\b|hp\b|hewlett|medtronic|abbott|boston scientific|cvs|unitedhealth|elevance|cargill|mccormick|sony|samsung|nintendo|tiktok|bytedance|coinbase|robinhood|doordash|uber|airbnb|intuitive surgical|emerson|rockwell|trane|aecom|wsp\b|stantec|kiewit|jacobs|black & veatch|state street|bny|fidelity|blackrock|vanguard|charles schwab|royal bank|rbc\b|bank of montreal|intercontinental exchange|nasdaq|cme group|s&p global|moody|bloomberg|general dynamics|l3harris|bae systems|leidos|booz allen|lawrence livermore|los alamos|sandia|oak ridge|argonne|lincoln laboratory|applied physics laboratory|draper|asml|kla\b|applied materials|lam research|micron|globalfoundries|synopsys|cadence|marvell|broadcom|tesla|ibm|walmart|target\b|costco|kroger|lowe|chick-fil-a|mercedes|volkswagen|rivian|lucid|zoox|rocket lab|blue origin|northwestern mutual|state farm|allstate|progressive|liberty mutual|travelers|aflac|equifax|ncr|global payments|norfolk southern|southern company|georgia power|duke energy|nextera|constellation|chevron|exxon|shell|bp\b|conocophillips|halliburton|schlumberger|slb\b|dow\b|dupont|basf|eaton|parker hannifin|danaher|thermo fisher|ge\b|otis|carrier|whirlpool|sherwin|pnc|truist|us bank|u\.s\. bank|regions|synchrony|discover|paypal|intuit|workday|servicenow|snowflake|atlassian|adobe|vmware|dropbox|pinterest|snap|spotify|roblox|epic games|electronic arts|activision|warner|paramount|fox\b|espn|nba|nfl|mlb)\b/i;
+// Which employers are top, well known or startups comes with the role list (companies.json in the repository):
+// {t: 3 top or 2 well known, s: startup sector, hot: sought after startup, yc: Y Combinator batch}
+const NOBODY = {};
+const companyOf = r => S.companies[r[0]] || NOBODY;
+const WHO = {
+  all: ['All companies', () => true],
+  top: ['Top companies', c => c.t === 3 || c.hot],
+  startup: ['Startups', c => !!c.s],
+  known: ['Well known', c => c.t >= 2]};
+// how much the employer counts toward Best match, next to 2.5 points for each step of how well the job itself fits
+function employerPoints(r){
+  const c = companyOf(r);
+  if (c.t === 3) return c.hot ? 2.6 : 2.4;
+  if (c.hot) return 2.2;
+  if (r[4].includes('f')) return 2;
+  return c.t === 2 ? 1.4 : c.s ? 1.3 : 0;
+}
+function matchPoints(x){
+  const {r} = x; const old = ageDays(r[7]);
+  return x.fit * 2.5 + employerPoints(r) + (x.s == null ? 0 : x.s / 40) + Math.max(0, 0.6 - old / 100) + x.near * 0.4 + x.mk * 3
+    - (r[8] && r[8].ns ? 0.3 : 0) - (LIGHT.test(r[1]) ? 0.8 : 0) - (x.why.length ? 5 : 0);
+}
+// a company with 100 openings should not fill the page: each further role from the same company counts a little less
+function spread(list){
+  const seen = {};
+  for (const x of list) { const k = seen[x.r[0]] = (seen[x.r[0]] ?? -1) + 1; x.m -= Math.min(k * 0.4, 3); }
+  return list.sort((a, b) => b.m - a.m);
+}
 const HANDS_ON = /engineer|developer|analyst|research|scientist|associate|consult|designer|programmer|architect|quant|trader|accountant|auditor|actuar|underwrit|product manag|data|software|hardware|mechanical|electrical|civil|chemical|clinical|lab\b|marketing|finance|financial|strategy|operations|supply chain|human resources|recruit|legal|sales/i;
 const LIGHT = /student job|school to work|, student$|part[- ]time|ambassador|marketeer|brand rep|campus rep|assistant\b|clerk|receptionist|helper|seasonal|temporary|tutor|cashier/i;
 const PROGRAM = /leadership (development )?program|rotational|future .* leaders|development program|academy|fellow|scholar/i;
 function resumeValue(x){
   const r = x.r; const co = r[0], role = r[1]; const why = []; let pts = 0;
   const big = (S.coCount && S.coCount[co]) || 0;
-  if (ELITE.test(co)) { pts += 3; why.push('a top name employers recognize'); }
-  else if (KNOWN.test(co) || r[4].includes('f') || big >= 12) { pts += 2; why.push('a well known company'); }
-  else if (big >= 4) { pts += 1; why.push('an established employer'); }
+  const c = companyOf(r);
+  if (c.t === 3) { pts += 3; why.push('a top name employers recognize'); }
+  else if (c.hot) { pts += 3; why.push('a sought after startup'); }
+  else if (c.t === 2 || r[4].includes('f')) { pts += 2; why.push('a well known company'); }
+  else if (c.s) { pts += 1; why.push('a startup'); }
+  else if (big >= 8) { pts += 1; why.push('a larger intern program'); }
   const f = x.fit || 0;
   if ((S.profile.field || '').trim()) {
     if (f >= 2) { pts += 2; why.push('work in your field'); }
@@ -613,7 +660,9 @@ const escRe = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // short words must be whole words; longer ones must start a word (so sport does not match transportation)
 const wordRe = w => new RegExp('(^|[^a-z])' + escRe(w) + (w.length <= 3 ? '([^a-z]|$)' : ''));
 // titles that look like a field but are not (health and safety is not healthcare)
-const NOT_FIELD = {healthcare: /health,? (&|and) safety|safety,? health|\behs\b|\bhse\b|safety,? (&|and) environment|animal health/, sales: /salesforce/, marketing: /salesforce/};
+const CODING = /\b(software|machine learning|ml|backend|frontend|full[- ]stack|web|mobile|ios|android)\b[^,|]*\b(engineer|developer|development)/;
+const TECH_FIELDS = new Set(['software engineering','cybersecurity','frontend','backend','full stack','mobile','machine learning and AI','data science','data analyst','data engineering','cloud and devops','IT and support','embedded and firmware','hardware','robotics','game development','quant and trading','computer engineering','research']);
+const NOT_FIELD = {finance: /software asset management/, healthcare: /health,? (&|and) safety|safety,? health|\behs\b|\bhse\b|safety,? (&|and) environment|animal health/, sales: /salesforce/, marketing: /salesforce/};
 const FIELD_KEYS = Object.keys(FIELDS);
 function fieldKey(core){
   const low = k => k.toLowerCase();
@@ -643,12 +692,14 @@ function fieldMatcher(text){
   if (!keys.length) terms = own;
   const leadRe = [...new Set(lead)].map(wordRe), termRe = [...new Set(terms)].map(wordRe), closeRe = closest.map(wordRe);
   const notRe = keys.map(k => NOT_FIELD[k]).filter(Boolean);
+  const codingIsOff = keys.length && !keys.some(k => TECH_FIELDS.has(k));
   const hit = (title, x) => typeof x === 'string' ? title.includes(x) : x.test(title);
   const f = r => {
     const title = r[1].toLowerCase();
     if (ownRe.some(x => hit(title, x))) return 3;
     if (notRe.some(x => x.test(title))) return 0;
     if (exactType && leadRe.some(x => hit(title, x))) return 3;
+    if (codingIsOff && CODING.test(title)) return termRe.some(x => hit(title, x)) ? 1 : 0; // a software job about brands is not a marketing job
     if (closeRe.some(x => hit(title, x))) return 3;
     if (termRe.some(x => hit(title, x))) return 2;
     return cats.includes(r[3]) ? 1 : 0;
@@ -678,6 +729,25 @@ function paintAlso(){
 }
 
 /* ---------- results ---------- */
+// the best top companies and startups among these roles, best match first
+function spotlight(list){
+  const best = {}; // company -> [best points, number of roles]
+  for (const x of list) { const b = best[x.r[0]] ||= [-99, 0]; b[0] = Math.max(b[0], x.m); b[1]++; }
+  const pick = test => Object.entries(best).filter(([co]) => test(S.companies[co] || NOBODY)).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).map(([co, b]) => [co, b[1]]);
+  return {top: pick(c => c.t === 3), startup: pick(c => c.s && c.t !== 3)};
+}
+function paintWho(){
+  const on = WHO[S.profile.who] ? S.profile.who : 'all'; const any = Object.keys(S.companies).length > 0;
+  $('#who').innerHTML = any ? Object.entries(WHO).map(([k, [name]]) => `<button type="button" data-who="${k}" aria-pressed="${!S.only && k === on}">${name} <small>${S.whoCount[k]}</small></button>`).join('') : '';
+  const row = (title, list) => list.length ? `<h3>${title}</h3><div>${list.slice(0, 12).map(([co, n]) => `<button type="button" data-co="${esc(co)}" aria-pressed="${co === S.only}">${esc(co)} <small>${n}</small></button>`).join('')}</div>` : '';
+  const show = {top: on !== 'startup', startup: on !== 'known'};
+  // keep the picked company in view even when it is not among the first 12
+  const lead = list => { const i = list.findIndex(([co]) => co === S.only); return i >= 12 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list; };
+  const html = (show.top ? row('Top companies hiring', lead(S.spot.top)) : '') + (show.startup ? row('Startups hiring', lead(S.spot.startup)) : '');
+  $('#spot').innerHTML = html + (S.only ? `<p class="note">Showing only ${esc(S.only)}. Tap it again to see everyone.</p>` : ''); $('#spot').classList.toggle('hide', !html);
+}
+$('#who').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.profile.who = b.dataset.who; S.only = ''; S.shown = 40; render(); saveProfile(); });
+$('#spot').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.only = S.only === b.dataset.co ? '' : b.dataset.co; S.shown = 40; render(); });
 const MODE_NAME = {h: 'hybrid', r: 'remote', o: 'on site', hr: 'hybrid or remote'};
 const modeOf = r => (r[8] && r[8].m) || (r[2].some(isRemoteLoc) ? 'r' : '');
 function filtered(){
@@ -695,9 +765,16 @@ function filtered(){
   });
   const abroad = S.profile.usonly !== false ? base.filter(r => !r[2].some(isUS)).length : 0;
   if (S.profile.usonly !== false) base = base.filter(r => r[2].some(isUS));
-  const otherStyle = base.filter(r => !modeOk(r)); base = base.filter(modeOk);
-  const wrap = (r, far) => { const x = {r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0}; x.rv = resumeValue(x); return x; };
+  let otherStyle = base.filter(r => !modeOk(r)); base = base.filter(modeOk);
+  const wrap = (r, far) => { const x = {r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0}; x.m = matchPoints(x); return x; };
   let local = base.filter(r => placeOk(r)).map(r => wrap(r, false));
+  // count each kind of company, and list the best ones hiring, before narrowing to the kind the person picked
+  const open = onlyElig ? local.filter(x => !x.why.length) : local;
+  S.whoCount = Object.fromEntries(Object.entries(WHO).map(([k, [, test]]) => [k, open.filter(x => test(companyOf(x.r))).length]));
+  S.spot = spotlight(open);
+  const who = (WHO[S.profile.who] || WHO.all)[1];
+  const whoOk = r => S.only ? r[0] === S.only : who(companyOf(r));
+  local = local.filter(x => whoOk(x.r)); base = base.filter(whoOk); otherStyle = otherStyle.filter(whoOk);
   const hid = {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
   for (const x of local) for (const w of x.why) {
     if (/green card/i.test(w)) hid.pers++; else if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
@@ -708,18 +785,21 @@ function filtered(){
   const cmp = (a, b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'value' ? (b.rv.pts - a.rv.pts) || (b.fit - a.fit) || ((b.s ?? 0) - (a.s ?? 0)) || ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'chance' ? ((S.rank[appId(b.r[5])]?.chance ?? -1) - (S.rank[appId(a.r[5])]?.chance ?? -1)) || ((b.s ?? 0) - (a.s ?? 0)) :
-    (b.fit - a.fit) || (b.mk - a.mk) || (b.pr - a.pr) || ((b.s ?? 0) - (a.s ?? 0)) || (b.near - a.near) || ageDays(a.r[7]) - ageDays(b.r[7]);
-  local.sort(cmp);
+    b.m - a.m;
+  if (sort === 'value') for (const x of local) x.rv = resumeValue(x);
+  local.sort(cmp); if (sort === 'match') spread(local);
   // few roles nearby: also show the same kind of job in other places, nearest first
   let far = [];
   if (P.kind !== 'any' && local.length < 15) {
     far = base.filter(r => !placeOk(r)).map(r => wrap(r, true)).filter(x => !onlyElig || !x.why.length);
+    if (sort === 'value') for (const x of far) x.rv = resumeValue(x);
     far.sort((a, b) => (b.fit - a.fit) || (b.pr - a.pr) || cmp(a, b)); far = far.slice(0, 80);
   }
   // still almost nothing with that work style: show the closest roles with another work style, nearest first
   S.relaxed = false;
   if (mode !== 'any' && local.length + far.length < 8) {
     const more = otherStyle.map(r => wrap(r, true)).filter(x => !onlyElig || !x.why.length);
+    if (sort === 'value') for (const x of more) x.rv = resumeValue(x);
     more.sort((a, b) => (b.fit - a.fit) || (b.near - a.near) || (b.pr - a.pr) || cmp(a, b));
     if (more.length) { S.relaxed = true; far = far.concat(more.slice(0, 40)); }
   }
@@ -783,18 +863,25 @@ document.addEventListener('click', e => {
 
 /* ---------- cards ---------- */
 function card(x, i){
-  const {r, why, s} = x;
+  const {r, why, s} = x; x.rv ||= resumeValue(x);
   const [co, role, locs, cat, flags, url] = r; const [lk, lt] = legit(r); const id = appId(url);
-  const tags = [`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`];
+  const c = companyOf(r); const tags = [];
+  if (c.t === 3) tags.push('<span class="tag top">Top company</span>');
+  if (c.s) tags.push(`<span class="tag start">Startup: ${esc(c.s)}</span>`);
+  if (c.yc) tags.push(`<span class="tag start" title="Backed by Y Combinator, batch ${esc(c.yc)}">Y Combinator ${esc(c.yc)}</span>`);
+  if (c.t === 2) tags.push('<span class="tag info">Well known company</span>');
+  tags.push(`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`);
   const wm = r[8] && r[8].m; if (wm) tags.push(`<span class="tag info">${{h:'Hybrid', r:'Remote', o:'On site'}[wm]}</span>`);
-  if (flags.includes('f')) tags.push('<span class="tag info">Big tech</span>');
+  if (r[8] && r[8].ns) tags.push('<span class="tag warn" title="The posting does not name a season. Check the dates before you apply.">Season not stated</span>');
+  if (flags.includes('f') && c.t !== 3) tags.push('<span class="tag info">Big tech</span>');
   if (!why.length && flags.includes('c')) tags.push('<span class="tag info">US citizens only</span>');
   else if (!why.length && flags.includes('p')) tags.push('<span class="tag info">Citizens and green card holders</span>');
   else if (!why.length && flags.includes('n')) tags.push('<span class="tag info">No visa sponsorship</span>');
   for (const w of why) tags.push(`<span class="tag bad">${esc(w)}</span>`);
   const rk = S.rank[id];
   if (rk) tags.push(`<span class="tag ${rk.chance >= 25 ? 'ok' : rk.chance >= 10 ? 'warn' : 'bad'}" title="${esc(rk.why)}">Claude: about ${rk.chance}% interview chance</span>`);
-  const where = locs.slice(0,3).join(' · ') + (locs.length > 3 ? ` and ${locs.length - 3} more` : '');
+  const shown = [...locs.filter(isNear), ...locs.filter(l => !isNear(l))]; // the city near you first
+  const where = shown.slice(0,3).join(' · ') + (locs.length > 3 ? ` and ${locs.length - 3} more` : '');
   const sc = why.length ? `<b>0</b><small>Not eligible</small>` : s == null ? `<small>Add your resume for a score</small>` :
     `<b>${s}</b><div class="meter"><i style="width:${s}%"></i></div><small>${label(s)}</small>`;
   const a = S.asks[id];
@@ -859,18 +946,19 @@ function render(){
   if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.pers) parts.push(`${H.pers} for citizens and green card holders only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
   if (H.year) parts.push(`${H.year} for other graduation years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
   const P = place(); const n = S.localCount || 0; const plural = k => k === 1 ? '' : 's';
-  let head = P.kind === 'any' ? `${n} role${plural(n)}` : `${n} role${plural(n)} near ${P.label}`;
+  const at = S.only ? ` at ${S.only}` : {top: ' at top companies', startup: ' at startups', known: ' at well known companies'}[p.who] || '';
+  let head = `${n} role${plural(n)}${at}` + (P.kind === 'any' ? '' : ` near ${P.label}`);
   if (S.farCount) head += `, plus ${S.farCount} in other places`;
   if ((p.mode || 'any') !== 'any' && n) head += ` (${S.modeCount} say ${MODE_NAME[p.mode]}${S.modeCount < n && p.mode !== 'r' ? ', the rest don\'t say' : ''})`;
   $('#count').textContent = head + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#fnote').textContent = S.fieldNote || ''; $('#fnote').classList.toggle('hide', !S.fieldNote);
-  paintAlso();
+  paintAlso(); paintWho();
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   const kind = esc(fl ? what.toLowerCase() : 'internships'), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
   const where = P.kind === 'any' ? '' : ` near ${esc(P.label)}`;
   const farHead = `<h3 class="farhead">${n ? `More ${kind} in other places${S.relaxed ? ' or with another work style' : ''}` : `No ${kind}${styled}${where} right now. These are the closest matches`}, nearest first</h3>`;
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map((x, i) => (x.far && (i === 0 || !CUR[i - 1].far) ? farHead : '') + card(x, i)).join('') :
-    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, or turn off "Only roles I qualify for".</p>`;
+    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, ${p.who && p.who !== 'all' ? 'All companies, ' : ''}or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
 for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
@@ -1042,7 +1130,7 @@ const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
 narrow.addEventListener('change', fitProf);
 fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  S.rows = d.rows; S.updated = d.updated; S.coCount = {}; for (const r of d.rows) S.coCount[r[0]] = (S.coCount[r[0]] || 0) + 1; paintCats();
+  S.rows = d.rows; S.companies = d.companies || {}; S.updated = d.updated; S.coCount = {}; for (const r of d.rows) S.coCount[r[0]] = (S.coCount[r[0]] || 0) + 1; paintCats();
   const [y,mo,da] = d.updated.split('-').map(Number);
   $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
   render();

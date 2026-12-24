@@ -9,10 +9,14 @@ Rows: [company, role, locations, category, flags, url, host, age, extra]
 extra holds m (work mode: o on site, h hybrid, r remote), maj (majors), t (terms), gy (graduation years).
 """
 import json
+import os
 import re
 import sys
 from datetime import date
 from urllib.parse import urlparse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scout_lib import age_text, company_key, title_words, url_key  # noqa: E402
 
 path, coawp = sys.argv[1], sys.argv[2]
 data = json.load(open(path, encoding="utf-8"))
@@ -32,18 +36,8 @@ HW = re.compile(r"asic|fpga|chip|silicon|semiconductor|embedded|firmware|pcb|har
 MODE = {"hybrid": "h", "remote": "r", "onsite": "o"}
 
 
-def norm(s):
-    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
-
-
 def title_key(company, title):
-    words = set(norm(title).split()) - {"intern", "internship", "summer", "2027", "co", "op", "student", "engineering", "engineer"}
-    return norm(company), frozenset(words)
-
-
-def url_key(u):
-    p = urlparse(u)
-    return (p.netloc.lower() + p.path.rstrip("/").lower())
+    return company_key(company), title_words(title)
 
 
 seen_url = {url_key(r[5]) for r in rows}
@@ -55,12 +49,16 @@ for r in rows:
         r[8] = {**(r[8] or {}), "m": "r"}
 
 today = date.today()
-added = 0
+added = other_term = 0
 mine = {}
 for x in json.load(open(coawp, encoding="utf-8")):
     url = x.get("apply_url") or ""
     if not url.startswith("https://") or not x.get("title") or not x.get("company"):
         continue
+    if x.get("terms") and "Summer 2027" not in x["terms"]:  # Spring 2027, Summer 2028 and so on
+        other_term += 1
+        continue
+    x["title"] = x["title"].strip(" ,-") or "Intern"
     tk = title_key(x["company"], x["title"])
     if tk in mine:  # same internship posted in another city: add the city
         r = mine[tk]
@@ -72,8 +70,7 @@ for x in json.load(open(coawp, encoding="utf-8")):
     if cat == "eng" and HW.search(x["title"]):
         cat = "hw"
     try:
-        days = (today - date.fromisoformat(x.get("posted", ""))).days
-        age = f"{days}d" if days < 30 else f"{days // 30}mo"
+        age = age_text(date.fromisoformat(x.get("posted", "")), today)
     except ValueError:
         age = ""
     flags = "g" if re.search(r"\b(phd|master'?s|mba)\b", x["title"], re.I) else ""
@@ -94,4 +91,4 @@ for x in json.load(open(coawp, encoding="utf-8")):
 
 data["source"] = "SimplifyJobs/Summer2027-Internships and coawp.com (CC BY 4.0)"
 json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(f"added {added} roles from coawp.com; {len(rows)} in all")
+print(f"added {added} roles from coawp.com; {len(rows)} in all; left out {other_term} for other seasons")

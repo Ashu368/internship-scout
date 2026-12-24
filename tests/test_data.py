@@ -1,0 +1,142 @@
+"""Checks the data scripts without using the network: python3 tests/test_data.py
+
+Each group covers a mistake that once hid real internships or showed wrong ones.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from check_open import analyze, other_season, remember  # noqa: E402
+from label_companies import fold, yc_match  # noqa: E402
+from scout_lib import Companies, board_of, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
+
+
+class Places(unittest.TestCase):
+    def test_us_places_with_foreign_looking_names(self):
+        for text, want in {"Indianapolis, IN": "Indianapolis, IN", "Indiana": "Indiana", "Albuquerque, New Mexico": "Albuquerque, NM", "Dublin, OH": "Dublin, OH",
+                           "Paris, TX": "Paris, TX", "Vancouver, WA": "Vancouver, WA", "Ontario, CA": "Ontario, CA"}.items():
+            self.assertEqual(us_loc(text), want, text)
+
+    def test_cities_written_without_a_state(self):
+        for text, want in {"NYC": "New York, NY", "SF": "San Francisco, CA", "LA": "Los Angeles, CA", "South SF": "South San Francisco, CA", "San Francisco": "San Francisco, CA",
+                           "San Francisco HQ": "San Francisco, CA", "Washington, D.C.": "Washington, DC"}.items():
+            self.assertEqual(us_loc(text), want, text)
+        self.assertEqual(us_locs("San Francisco, New York"), ["San Francisco, CA", "New York, NY"])
+
+    def test_places_abroad(self):
+        for text in ["Bangalore, IN", "Berlin, DE", "Toronto, CA", "Toronto, ON, Canada", "London, UK", "London", "Mexico City, Mexico", "Remote in Canada", "Remote - India", ""]:
+            self.assertIsNone(us_loc(text), text)
+
+
+class Titles(unittest.TestCase):
+    def test_season(self):
+        for t in ["Software Engineer Intern", "Spring/Summer 2027 Co-op", "Summer 2027 Intern (Class of 2028)", "2027 Summer Analyst", "Summer/Fall 2027 Internship"]:
+            self.assertTrue(wants(t), t)
+        for t in ["Intern, Summer 2026", "Fall 2027 Intern", "Internship Program Manager", "Internal Auditor", "Part-time Intern", "Software Engineer, New Grad"]:
+            self.assertFalse(wants(t), t)
+
+    def test_same_role(self):
+        self.assertEqual(title_words("Software Engineering Intern - Summer 2027"), title_words("Software Engineer, Internship"))
+        self.assertNotEqual(title_words("Manufacturing Engineer Intern"), title_words("Manufacturing Intern"))
+
+
+class Links(unittest.TestCase):
+    def test_job_number_after_the_question_mark_counts(self):
+        self.assertNotEqual(url_key("https://stripe.com/jobs/search?gh_jid=1"), url_key("https://stripe.com/jobs/search?gh_jid=2"))
+        self.assertNotEqual(url_key("https://recruiting.ultipro.com/a/OpportunityDetail?opportunityId=1"), url_key("https://recruiting.ultipro.com/a/OpportunityDetail?opportunityId=2"))
+
+    def test_same_posting_different_link(self):
+        self.assertEqual(url_key("https://stripe.com/jobs/search?gh_jid=12&utm_source=x"), url_key("https://boards.greenhouse.io/stripe/jobs/12"))
+        self.assertEqual(url_key("https://jobs.lever.co/a/b/apply"), url_key("https://jobs.lever.co/a/b?ref=Simplify"))
+
+    def test_board(self):
+        self.assertEqual(board_of("https://boards.greenhouse.io/embed/job_app?for=figma&token=1"), ("greenhouse", "figma"))
+        self.assertIsNone(board_of("https://boards.greenhouse.io/embed/job_app?token=1"))
+        self.assertEqual(board_of("https://nvidia.wd5.myworkdayjobs.com/en-US/Site/job/x"), ("workday", ("nvidia", "wd5", "Site")))
+
+
+class Employers(unittest.TestCase):
+    def test_names(self):
+        c = Companies()
+        for name, main, tier in [("Eli Lilly and Company", "Eli Lilly", 3), ("LLNL", "Lawrence Livermore National Laboratory", 3), ("Danaher Corporation", "Danaher", 2)]:
+            self.assertEqual((c.get(name)["name"], c.get(name)["t"]), (main, tier))
+        self.assertIsNone(c.get("Apple Bank"))
+        self.assertIsNone(c.get("Bloomberg Industry Group"))
+        self.assertTrue(c.get("Anthropic")["hot"] and c.get("Anthropic")["t"] == 3)
+
+    def test_file_has_no_company_in_two_tiers(self):
+        d, seen = Companies().d, {}
+        for group in ("top", "well_known"):
+            for names in d[group].values():
+                for entry in names:
+                    for k in {company_key(n) for n in entry.split("|")}:
+                        self.assertIn(seen.setdefault(k, entry), (entry,), k)
+
+    def test_directory_match_needs_the_address_too(self):
+        index = {"mosaic": [{"name": "Mosaic", "slug": "mosaic", "website": "https://mosaic.com"}], "exa": [{"name": "Exa", "slug": "exa", "website": "https://exa.ai"}],
+                 "benchling": [{"name": "Benchling", "slug": "benchling", "website": "https://benchling.com"}]}
+        self.assertIsNone(yc_match("Mosaic", ["https://mosaic.wd5.myworkdayjobs.com/mosaic/job/x"], index))
+        self.assertIsNone(yc_match("Exa", ["https://jobs.ashbyhq.com/exa/1"], index))  # too short to be sure
+        self.assertTrue(yc_match("Benchling", ["https://jobs.ashbyhq.com/benchling/1"], index))
+
+    def test_fold(self):
+        row = lambda co, title, loc, url, extra=None: [co, title, [loc], "swe", "", url, "x", "", extra]
+        out = fold([row("Skyworks", "Component Engineering Co-op", "Irvine, CA", "a", {"ns": 1}), row("Skyworks", "Component Engineer, Co-op", "Irvine, CA", "b", {"m": "o"}),
+                    row("Skyworks", "Component Engineer, Co-op", "Austin, TX", "c")])
+        self.assertEqual([r[5] for r in out], ["a", "c"])
+        self.assertEqual(out[0][8], {"m": "o"})
+
+
+class Postings(unittest.TestCase):
+    def test_rules_in_the_text(self):
+        self.assertEqual(analyze("Applicants must be a U.S. citizen."), ("c", []))
+        self.assertEqual(analyze("We are unable to sponsor visas."), ("n", []))
+        self.assertEqual(analyze("Expected graduation between December 2027 and June 2029"), ("", [2027, 2028, 2029]))
+
+    def test_past_season(self):
+        r = ["Co", "Software Intern", [], "swe", "", "u", "h", "", {"ns": 1}]
+        self.assertTrue(other_season(r, "Join us for Summer 2026."))
+        self.assertFalse(other_season(r, "Join us for Summer 2027. Our Summer 2026 class was great."))
+        self.assertFalse(other_season(r[:8] + [None], "Join us for Summer 2026."))
+
+    def test_rules_learned_earlier_are_kept(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"rows": [["Co", "Intern", [], "swe", "cf", "https://jobs.lever.co/a/b", "h", "", {"gy": [2028], "v": "2026-12-20"}]]}, f)
+        rows = [["Co", "Intern", [], "swe", "", "https://jobs.lever.co/a/b/apply", "h", "", None]]
+        self.assertEqual(remember(rows, f.name), {"https://jobs.lever.co/a/b/apply": "2026-12-20"})
+        self.assertEqual((rows[0][4], rows[0][8]["gy"]), ("c", [2028]))
+        os.unlink(f.name)
+
+
+class Scripts(unittest.TestCase):
+    def test_sources_run_offline(self):
+        """The whole add and label steps on a tiny list, with no time allowed for the job boards."""
+        now = __import__("time").time()
+        job = lambda **k: {"active": True, "is_visible": True, "terms": ["Summer 2027"], "date_posted": now, "category": "Software", "sponsorship": "Other", "degrees": ["Bachelor's"], **k}
+        simplify = [job(company_name="Meta", title="Software Engineer Intern", url="https://www.metacareers.com/jobs/1", locations=["NYC"], terms=["N/A"]),
+                    job(company_name="Stripe", title="Software Engineer Intern", url="https://stripe.com/jobs/search?gh_jid=1", locations=["SF"]),
+                    job(company_name="Stripe", title="Data Intern", url="https://stripe.com/jobs/search?gh_jid=2", locations=["SF"]),
+                    job(company_name="Old", title="Software Intern", url="https://old.com/1", locations=["SF"], terms=["Summer 2026"]),
+                    job(company_name="Abroad", title="Software Intern", url="https://abroad.com/1", locations=["London, UK"])]
+        with tempfile.TemporaryDirectory() as d:
+            write = lambda name, x: json.dump(x, open(os.path.join(d, name), "w")) or os.path.join(d, name)
+            main = write("i.json", {"updated": "2026-12-24", "rows": []})
+            past = write("old.json", {"updated": __import__("datetime").date.today().isoformat(), "rows": [
+                ["Anthropic", "Research Intern", ["San Francisco, CA"], "data", "", "https://boards.greenhouse.io/anthropic/jobs/9", "h", "3d", {"bd": __import__("datetime").date.today().isoformat()}]]})
+            env = {**os.environ, "SCOUT_BUDGET": "0"}
+            subprocess.run([sys.executable, "-I", os.path.join(ROOT, "add_sources.py"), main, write("s.json", simplify), write("v.json", []), os.path.join(d, "r.json"), write("n.json", []), past],
+                           check=True, env=env, stdout=subprocess.DEVNULL)
+            subprocess.run([sys.executable, "-I", os.path.join(ROOT, "label_companies.py"), main], check=True, stdout=subprocess.DEVNULL)
+            got = json.load(open(main))
+        self.assertEqual(sorted((r[0], r[1]) for r in got["rows"]),
+                         [("Anthropic", "Research Intern"), ("Meta", "Software Engineer Intern"), ("Stripe", "Data Intern"), ("Stripe", "Software Engineer Intern")])
+        self.assertEqual(got["companies"]["Stripe"]["t"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main(warnings="ignore")

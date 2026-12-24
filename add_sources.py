@@ -1,6 +1,6 @@
 """Add more Summer 2027 internships to internships.json from three more places.
 
-Usage: python3 -I add_sources.py internships.json simplify_listings.json vansh_listings.json [report.json]
+Usage: python3 -I add_sources.py internships.json simplify.json vansh.json [report.json] [new_grad.json] [previous_internships.json]
 
 1. SimplifyJobs' full data file. The README that build_data.py reads shows only part of it.
    https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json
@@ -8,14 +8,17 @@ Usage: python3 -I add_sources.py internships.json simplify_listings.json vansh_l
    service, so each one is followed to the company's own posting first; links that do not lead
    to a company page are skipped.
    https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/dev/.github/scripts/listings.json
-3. Employers' own job boards. For every Greenhouse, Lever, Ashby, Workday and SmartRecruiters board
-   already in the list, read the board's public job listing (the same one the company's careers page
-   uses) and add every Summer 2027 intern or co-op posting the lists missed. This is what fills in
-   roles for majors the student lists cover thinly, since those boards post every kind of intern.
+3. Employers' own job boards, read through the public listing each careers page uses:
+   * every Greenhouse, Lever, Ashby and SmartRecruiters board that has ever appeared in the internship
+     list or in SimplifyJobs' new grad list (about 2,000, most of them startups), plus the boards named
+     in companies.json. This finds an internship even when no student list has it yet.
+   * Workday boards of every employer in the list, and of the top and well known ones from the wider
+     lists. Workday is slow, so top companies go first, then the boards that have waited longest.
+     Roles found earlier on a board that was not reached this time are kept for up to 14 days.
 
 Every added row links straight to the employer's posting. check_open.py runs after this and drops
 closed ones and reads each posting for citizenship, sponsorship and graduation year.
-Either input file may be missing or empty; that source is then skipped.
+Any input file may be missing or empty; that source is then skipped.
 """
 import json
 import os
@@ -28,16 +31,23 @@ import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
-from urllib.parse import urlparse
+from datetime import date, datetime, timedelta, timezone
+from urllib.parse import urljoin, urlparse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scout_lib import NOT_US, Companies, age_text, board_of, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
 
 path, simplify_path, vansh_path = sys.argv[1], sys.argv[2], sys.argv[3]
 report_path = sys.argv[4] if len(sys.argv) > 4 else None
+newgrad_path = sys.argv[5] if len(sys.argv) > 5 else ""
+previous_path = sys.argv[6] if len(sys.argv) > 6 else ""
+companies = Companies()
 data = json.load(open(path, encoding="utf-8"))
 rows = data["rows"]
 TODAY = date.today()
 START = time.time()
-BUDGET = 1200  # seconds for the job board crawl
+BUDGET = int(os.environ.get("SCOUT_BUDGET", 1200))  # seconds for the job board crawl
+KEEP_DAYS = 14  # how long a role found on a board stays when that board has not been reached again
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 _CA = next((f for f in ("/etc/ssl/cert.pem", "/etc/ssl/certs/ca-certificates.crt") if os.path.exists(f)), None)
@@ -60,7 +70,7 @@ def fetch(url, data=None, accept="application/json"):
                 WORKDAY.acquire()
             req = urllib.request.Request(url, headers=headers, data=data)
             with urllib.request.urlopen(req, timeout=15, context=CTX) as r:
-                return json.loads(r.read(6_000_000).decode("utf-8", "replace"))
+                return json.loads(r.read(60_000_000).decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt < 2:
                 time.sleep(4 * 2 ** attempt)
@@ -94,7 +104,7 @@ def resolve(url):
         except urllib.error.HTTPError as e:
             loc = e.headers.get("Location")
             if e.code in (301, 302, 303, 307, 308) and loc:
-                url = urllib.parse.urljoin(url, loc)
+                url = urljoin(url, loc)
                 continue
             return url if e.code in (403, 405) else None
         except Exception:
@@ -103,70 +113,10 @@ def resolve(url):
 
 
 # ---------- shared helpers ----------
-def norm(s):
-    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
-
-
 def title_key(company, title):
-    words = set(norm(title).split()) - {"intern", "internship", "summer", "2027", "co", "op", "student", "engineering", "engineer"}
-    return norm(company), frozenset(words)
+    return company_key(company), title_words(title)
 
 
-def url_key(u):
-    p = urlparse(u)
-    return p.netloc.lower() + p.path.rstrip("/").lower()
-
-
-def age(d):
-    if not d:
-        return ""
-    days = max(0, (TODAY - d).days)
-    return f"{days}d" if days < 30 else f"{days // 30}mo"
-
-
-STATES = set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR".split())
-STATE_NAMES = {"alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO", "connecticut": "CT", "delaware": "DE",
-               "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID", "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY",
-               "louisiana": "LA", "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI", "minnesota": "MN", "mississippi": "MS", "missouri": "MO",
-               "montana": "MT", "nebraska": "NE", "nevada": "NV", "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY",
-               "north carolina": "NC", "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "oregon": "OR", "pennsylvania": "PA", "rhode island": "RI",
-               "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX", "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA",
-               "west virginia": "WV", "wisconsin": "WI", "wyoming": "WY", "district of columbia": "DC", "puerto rico": "PR"}
-NOT_US = re.compile(r"canada|ontario|toronto|vancouver, bc|british columbia|quebec|montreal|alberta|calgary|\buk\b|united kingdom|england|london|ireland|dublin|"
-                    r"india|bengaluru|bangalore|hyderabad|pune|germany|france|paris|netherlands|amsterdam|japan|tokyo|singapore|australia|sydney|china|shanghai|"
-                    r"beijing|mexico|israel|poland|spain|switzerland|zurich|sweden|brazil|korea|taiwan|hong kong|colombia|costa rica|philippines|malaysia|"
-                    r"vietnam|argentina|chile|italy|belgium|austria|denmark|norway|finland|czech|hungary|romania|portugal|emea|apac|latam", re.I)
-
-
-def us_loc(text):
-    """'Atlanta, GA' style string for a US place, 'Remote in USA', or None when not clearly in the US."""
-    t = re.sub(r"\s+", " ", (text or "").strip())
-    t = re.sub(r"^(hybrid|on-?site|in office)\s*[-:–]\s*|\s*\((hybrid|on-?site|in office)\)$", "", t, flags=re.I)  # "Hybrid - San Mateo, CA"
-    if not t or NOT_US.search(t):
-        return None
-    if re.search(r"remote", t, re.I):
-        return "Remote in USA" if re.search(r"us|united states|america", t, re.I) or not re.search(r"[A-Za-z]{4,}\s*-\s*", t) else None
-    m = re.match(r"^(?:US|USA|United States)[\s,-]+([A-Z]{2})[\s,-]+(.+)$", t)  # US-GA-Atlanta
-    if m and m.group(1) in STATES:
-        return f"{m.group(2).strip().title()}, {m.group(1)}"
-    m = re.match(r"^(?:USA|US|United States(?: of America)?)\s*[-,]\s*([A-Za-z .]+?)\s*[-,]\s*(.+)$", t)  # USA - Georgia - Atlanta
-    if m and m.group(1).strip().lower() in STATE_NAMES:
-        return f"{m.group(2).strip()}, {STATE_NAMES[m.group(1).strip().lower()]}"
-    m = re.match(r"^(.+?),\s*([A-Z]{2})(?:,?\s*(?:US|USA|United States)?)?(?:\s+\d{5})?$", t)  # Atlanta, GA
-    if m and m.group(2) in STATES:
-        return f"{m.group(1).strip()}, {m.group(2)}"
-    m = re.match(r"^(.+?),\s*([A-Za-z ]+?)(?:,\s*(?:US|USA|United States(?: of America)?))?$", t)  # Atlanta, Georgia
-    if m and m.group(2).strip().lower() in STATE_NAMES:
-        return f"{m.group(1).strip()}, {STATE_NAMES[m.group(2).strip().lower()]}"
-    if t.lower() in STATE_NAMES:
-        return t.title()
-    if re.fullmatch(r"(US|USA|United States(?: of America)?)", t, re.I):
-        return "United States"
-    return None
-
-
-INTERN = re.compile(r"\b(interns?|internships?|co-?ops?|summer (analyst|associate|scholar|fellow)s?|summer program)\b", re.I)
-WRONG_TERM = re.compile(r"\b(spring|fall|autumn|winter)\b|\b20(2[0-6]|2[89])\b|\bnew grad|full[- ]time|\bpart[- ]time\b|year[- ]round", re.I)
 HW = re.compile(r"asic|fpga|chip|silicon|semiconductor|embedded|firmware|pcb|hardware|\brf\b|analog|verification|electrical", re.I)
 CATS = [
     ("quant", r"quant|trading|trader"),
@@ -205,6 +155,8 @@ def add(company, title, locs, cat, flags, url, posted=None, extra=None, source="
     locs = [l for l in dict.fromkeys(locs) if l]
     if not company or not title or not url.startswith("https://") or not locs:
         return
+    if all(l == "Remote in USA" for l in locs) and NOT_US.search(title):  # "Talent Intern - Remote Europe"
+        return
     tk = title_key(company, title)
     if tk in mine:  # same internship posted in another city: add the city
         mine[tk][2] += [l for l in locs if l not in mine[tk][2]]
@@ -213,8 +165,8 @@ def add(company, title, locs, cat, flags, url, posted=None, extra=None, source="
         return
     ex = dict(extra or {})
     if any(re.search(r"remote", l, re.I) for l in locs):
-        ex["m"] = "r"
-    row = [company, title, locs, cat, flags, url, urlparse(url).netloc.lower(), age(posted), ex or None]
+        ex.setdefault("m", "r")
+    row = [company, title, locs, cat, flags, url, urlparse(url).netloc.lower(), posted if isinstance(posted, str) else age_text(posted, TODAY), ex or None]
     rows.append(row)
     mine[tk] = row
     seen_url.add(url_key(url))
@@ -261,21 +213,25 @@ def list_flags(x):
 
 # ---------- 1. SimplifyJobs data file ----------
 for x in load(simplify_path):
-    if not x.get("active") or not x.get("is_visible", True) or "Summer 2027" not in (x.get("terms") or []):
+    if not x.get("active") or not x.get("is_visible", True):
         continue
-    locs = [us_loc(l) or (l if re.fullmatch(r"remote in usa|remote", l.strip(), re.I) else None) for l in x.get("locations") or []]
-    locs = [("Remote in USA" if l and l.lower() == "remote" else l) for l in locs if l]
+    # Many employers (Meta, most startups) do not state a season. Those come tagged N/A: keep the recent ones.
+    terms, posted = x.get("terms") or ["N/A"], from_ts(x.get("date_posted"))
+    unstated = "Summer 2027" not in terms and "N/A" in terms and wants(x.get("title", "")) and posted and TODAY - posted <= timedelta(days=150)
+    if "Summer 2027" not in terms and not unstated:
+        continue
+    locs = [l for l in (us_loc(l) for l in x.get("locations") or []) if l]
     if not locs:
         continue
     add(x.get("company_name", ""), x.get("title", ""), locs, SIMPLIFY_CAT.get(x.get("category")) or cat_of(x.get("title", "")),
-        list_flags(x), x.get("url", ""), from_ts(x.get("date_posted")), source="SimplifyJobs data file")
+        list_flags(x), x.get("url", ""), posted, {"ns": 1} if unstated else {}, source="SimplifyJobs data file")
 
 # ---------- 2. vanshb03 list, links followed to the company page ----------
 todo = []
 for x in load(vansh_path):
     if not x.get("active") or not x.get("is_visible", True) or x.get("season") != "Summer":
         continue
-    locs = [("Remote in USA" if l.strip().lower() == "remote" else us_loc(l)) for l in x.get("locations") or []]
+    locs = [us_loc(l) for l in x.get("locations") or []]
     locs = [l for l in locs if l]
     if not locs or title_key(x.get("company_name", ""), x.get("title", "")) in seen_title:
         continue
@@ -290,30 +246,20 @@ for (x, locs), url in zip(todo, real):
 # ---------- 3. employers' own job boards ----------
 boards = defaultdict(Counter)  # (kind, key) -> company name counts
 for r in rows:
-    u = r[5]
-    m = re.match(r"https://([\w-]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([\w-]+)/", u)
-    if m:
-        boards[("workday", m.groups())][r[0]] += 1
-        continue
-    m = re.search(r"(?:boards|job-boards)\.greenhouse\.io/(\w+)", u)
-    if m:
-        boards[("greenhouse", m.group(1))][r[0]] += 1
-        continue
-    m = re.match(r"https://jobs\.lever\.co/([\w.-]+)/", u)
-    if m:
-        boards[("lever", m.group(1))][r[0]] += 1
-        continue
-    m = re.match(r"https://jobs\.ashbyhq\.com/([\w.%-]+)/", u)
-    if m:
-        boards[("ashby", m.group(1))][r[0]] += 1
-        continue
-    m = re.match(r"https://jobs\.smartrecruiters\.com/([\w-]+)/", u)
-    if m:
-        boards[("smart", m.group(1))][r[0]] += 1
-
-
-def wants(title):
-    return bool(INTERN.search(title)) and not WRONG_TERM.search(title)
+    b = board_of(r[5])
+    if b:
+        boards[b][r[0]] += 1
+# boards seen in the wider lists, closed postings included: they say where a company posts, not what is open now
+for p in (simplify_path, newgrad_path):
+    for x in load(p):
+        b, co = board_of(x.get("url", "")), x.get("company_name", "")
+        # Workday boards are slow to read, so only those of companies worth the wait
+        if b and co and (b in boards or b[0] != "workday" or companies.rank(co) >= 2):
+            boards[b][co] += 1
+for kind, names in companies.d["boards"].items():
+    for key, co in names.items():
+        same = next((b for b in boards if b[0] == kind and b[1].lower() == key), (kind, key))
+        boards[same][co] += 1000  # the name in companies.json wins
 
 
 def iso(s):
@@ -324,34 +270,39 @@ def iso(s):
 
 
 def greenhouse(key, co):
-    d = fetch(f"https://boards-api.greenhouse.io/v1/boards/{key}/jobs") or {}
+    d = fetch(f"https://boards-api.greenhouse.io/v1/boards/{key}/jobs")
+    if d is None:
+        return None
     out = []
     for j in d.get("jobs", []):
         if wants(j.get("title", "")):
-            locs = [us_loc(l) for l in re.split(r";|\||/| or ", (j.get("location") or {}).get("name", ""))]
-            out.append((co, j["title"], [l for l in locs if l], j.get("absolute_url", ""), iso(j.get("first_published") or j.get("updated_at")), {}))
+            out.append((co, j["title"], us_locs((j.get("location") or {}).get("name", "")), re.sub("^http:", "https:", j.get("absolute_url", "")), iso(j.get("first_published") or j.get("updated_at")), {}))
     return out
 
 
 def lever(key, co):
-    d = fetch(f"https://api.lever.co/v0/postings/{key}?mode=json") or []
+    d = fetch(f"https://api.lever.co/v0/postings/{key}?mode=json")
+    if d is None:
+        return None
     out = []
     for j in d if isinstance(d, list) else []:
         if wants(j.get("text", "")):
             c = j.get("categories") or {}
-            locs = [us_loc(l) for l in (c.get("allLocations") or [c.get("location", "")])]
+            locs = [u for l in (c.get("allLocations") or [c.get("location", "")]) for u in us_locs(l)]
             mode = {"remote": "r", "hybrid": "h", "onsite": "o"}.get(j.get("workplaceType", ""))
             out.append((co, j["text"], [l for l in locs if l], j.get("hostedUrl", ""), from_ts((j.get("createdAt") or 0) / 1000), {"m": mode} if mode else {}))
     return out
 
 
 def ashby(key, co):
-    d = fetch(f"https://api.ashbyhq.com/posting-api/job-board/{key}") or {}
+    d = fetch(f"https://api.ashbyhq.com/posting-api/job-board/{key}")
+    if d is None:
+        return None
     out = []
     for j in d.get("jobs", []):
         if wants(j.get("title", "")):
             names = [j.get("location", "")] + [s.get("location", "") for s in j.get("secondaryLocations") or []]
-            locs = [us_loc(l) for l in names]
+            locs = [u for l in names for u in us_locs(l)]
             if j.get("isRemote") and not any(locs) and re.search(r"united states|usa|\bus\b", json.dumps(j.get("address") or {}), re.I):
                 locs = ["Remote in USA"]
             mode = {"Remote": "r", "Hybrid": "h", "OnSite": "o"}.get(j.get("workplaceType", ""))
@@ -362,7 +313,9 @@ def ashby(key, co):
 def smart(key, co):
     out = []
     for off in range(0, 1500, 100):
-        d = fetch(f"https://api.smartrecruiters.com/v1/companies/{key}/postings?limit=100&offset={off}") or {}
+        d = fetch(f"https://api.smartrecruiters.com/v1/companies/{key}/postings?limit=100&offset={off}")
+        if d is None:
+            return out or None
         for j in d.get("content", []):
             loc = j.get("location") or {}
             if wants(j.get("name", "")) and (loc.get("country") or "").lower() == "us":
@@ -373,13 +326,22 @@ def smart(key, co):
     return out
 
 
+def posted_on(text):
+    """Workday's 'Posted Today', 'Posted 3 Days Ago', 'Posted 30+ Days Ago'."""
+    t = (text or "").lower()
+    n = 0 if "today" in t else 1 if "yesterday" in t else int((re.search(r"(\d+)\+? day", t) or [0, -1])[1])
+    return TODAY - timedelta(days=n) if n >= 0 else None
+
+
 def workday(key, co):
     tenant, wd, site = key
     host = f"https://{tenant}.{wd}.myworkdayjobs.com"
     out = []
     for off in range(0, 100, 20):
         d = fetch(f"{host}/wday/cxs/{tenant}/{site}/jobs", {"appliedFacets": {}, "limit": 20, "offset": off, "searchText": "intern"})
-        posts = (d or {}).get("jobPostings") or []
+        if d is None:
+            return out or None
+        posts = d.get("jobPostings") or []
         keep = [p for p in posts if wants(p.get("title", ""))]
         for p in keep:
             if time.time() - START > BUDGET:
@@ -388,7 +350,7 @@ def workday(key, co):
             quick = us_loc(text)
             if quick or NOT_US.search(text):  # the listing already says where; no need to open the posting
                 if quick:
-                    out.append((co, p["title"], [quick], f"{host}/{site}{p['externalPath']}", None, {}))
+                    out.append((co, p["title"], [quick], f"{host}/{site}{p['externalPath']}", posted_on(p.get("postedOn")), {}))
                 continue
             info = ((fetch(f"{host}/wday/cxs/{tenant}/{site}{p['externalPath']}") or {}).get("jobPostingInfo") or {})
             if not info:
@@ -400,38 +362,65 @@ def workday(key, co):
                 locs = ["United States"]
             if not any(locs) or (country and country != "United States of America" and not any(locs[1:])):
                 continue
-            out.append((co, p["title"], [l for l in locs if l], f"{host}/{site}{p['externalPath']}", iso(info.get("startDate")), {}))
+            out.append((co, p["title"], [l for l in locs if l], f"{host}/{site}{p['externalPath']}", iso(info.get("startDate")) or posted_on(p.get("postedOn")), {}))
         if not keep or len(posts) < 20:
             break
     return out
 
 
 KIND = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby, "smart": smart, "workday": workday}
-done = Counter()
+name_of = lambda b: "/".join((b[0],) + (b[1] if isinstance(b[1], tuple) else (b[1],)))
+try:
+    last_read = json.load(open(report_path)).get("last_read", {})
+except Exception:
+    last_read = {}
+read = {}  # board -> its roles, for the boards that answered
 
 
-def crawl(item):
-    (kind, key), names = item
+def crawl(b):
     if time.time() - START > BUDGET:
-        return []
+        return
     try:
-        res = KIND[kind](key, names.most_common(1)[0][0])
-        done[kind] += 1
-        return res
+        found = KIND[b[0]](b[1], boards[b].most_common(1)[0][0])
     except Exception:
-        return []
+        found = None
+    if found is not None:
+        read[b] = found
 
 
-with ThreadPoolExecutor(10) as ex:
-    found = list(ex.map(crawl, sorted(boards.items(), key=lambda b: (b[0][0] == "workday", -sum(b[1].values())))))
-for res in found:
-    for co, title, locs, url, posted, extra in res:
-        add(co, title, locs, cat_of(title), grad_flag(title), url, posted, extra, source="employer job boards")
+def turn(b):
+    """Top companies first, then the boards that have waited longest."""
+    return -companies.rank(boards[b].most_common(1)[0][0]), last_read.get(name_of(b), ""), -sum(boards[b].values()), str(b)
+
+
+with ThreadPoolExecutor(16) as quick, ThreadPoolExecutor(6) as slow:
+    for b in sorted(boards, key=turn):
+        (slow if b[0] == "workday" else quick).submit(crawl, b)
+now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H")
+for b in sorted(read, key=turn):
+    last_read[name_of(b)] = now
+    for co, title, locs, url, posted, extra in read[b]:
+        add(co, title, locs, cat_of(title), grad_flag(title), url, posted,
+            {**extra, **({} if "2027" in title else {"ns": 1}), "bd": TODAY.isoformat()}, source="employer job boards")
+
+# roles found on an earlier run, on boards this run did not get to
+try:
+    old = json.load(open(previous_path, encoding="utf-8"))
+    since = max(0, (TODAY - date.fromisoformat(old["updated"])).days)
+except Exception:
+    old, since = {"rows": []}, 0
+for r in old["rows"]:
+    seen, b = (r[8] or {}).get("bd"), board_of(r[5])
+    if seen and b not in read and TODAY - date.fromisoformat(seen) <= timedelta(days=KEEP_DAYS):
+        m = re.fullmatch(r"(\d+)d", r[7] or "")
+        add(r[0], r[1], r[2], r[3], r[4], r[5], TODAY - timedelta(days=int(m[1]) + since) if m else r[7], r[8], source="kept from an earlier run")
 
 data["source"] = "SimplifyJobs, vanshb03, coawp.com (CC BY 4.0) and employers' own job boards"
 json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-summary = {"added": dict(added), "boards": {k: f"{done[k]} of {sum(1 for b in boards if b[0] == k)}" for k in KIND}, "seconds": round(time.time() - START)}
+done = Counter(b[0] for b in read)
+summary = {"added": dict(added), "boards": {k: f"{done[k]} of {sum(1 for b in boards if b[0] == k)}" for k in KIND}, "seconds": round(time.time() - START),
+           "last_read": {k: v for k, v in sorted(last_read.items()) if k.startswith("workday/")}}
 print(f"added {sum(added.values())} roles ({', '.join(f'{v} from {k}' for k, v in added.items())}); "
-      f"read {sum(done.values())} of {len(boards)} job boards; {len(rows)} in all")
+      f"read {len(read)} of {len(boards)} job boards; {len(rows)} in all")
 if report_path:
     json.dump(summary, open(report_path, "w"), indent=1)
