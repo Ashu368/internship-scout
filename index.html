@@ -64,7 +64,7 @@ textarea{min-height:110px;resize:vertical;font-size:15px}
 .card .loc{color:var(--mute);font-size:14px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tag{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
-.tag.ok{color:var(--green)}.tag.warn{color:var(--amber)}.tag.bad{color:var(--red)}.tag.info{color:var(--blue)}
+.tag.ok{color:var(--green)}.tag.warn{color:var(--amber)}.tag.bad{color:var(--red)}.tag.info{color:var(--blue)}.tag.kind{color:var(--ink);font-weight:600}
 .score{text-align:right}
 .score b{font-size:28px;line-height:1;display:block}
 .score small{font-size:13px;color:var(--mute)}
@@ -95,6 +95,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .tag.top{color:var(--bg);background:var(--blue);border-color:transparent}.tag.start{color:var(--plum)}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 .who button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;min-height:40px}
+.what{margin:14px 0 0}.pick{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:15px}.pick select{width:auto}
 .years button{padding:4px 12px;font-size:14px;min-height:36px}
 .who button small{color:var(--mute);font-size:13px}
 .who button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}.who button[aria-pressed=true] small{color:inherit}
@@ -169,6 +170,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2 id="headline">Open Summer 2027 internships</h2>
     <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a>, <a href="https://github.com/vanshb03/Summer2027-Internships" target="_blank" rel="noopener">vanshb03</a>, <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a> and the employers' own job boards.</p>
     <div class="who years" id="years" role="group" aria-label="Your year in school"></div>
+    <div class="bar what">
+      <label class="pick">Type <select id="kind"><option value="ic">Internships and co-ops</option><option value="i">Internships only</option><option value="c">Co-ops only</option><option value="f">Fellowships</option><option value="n">Full time (new grad)</option><option value="p">Part time and student jobs</option><option value="a">Apprenticeships</option><option value="any">Every type</option></select></label>
+      <label class="pick">Term <select id="term"><option value="Summer 2027">Summer 2027</option><option value="any">Any term</option></select></label>
+    </div>
     <div class="who" id="who" role="group" aria-label="Which companies to show"></div>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
@@ -308,7 +313,7 @@ const SKILLS = {
  other:['excel','communication','leadership','writing','customer service','teamwork','presentation']};
 const TITLE_WORDS = ['marketing','finance','financial','accounting','audit','tax','sales','operations','supply chain','mechanical','civil','electrical','chemical','consulting','brand','investment','human resources','recruiting','legal','clinical','lab','ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'ug',auth:'cit',who:'all'}, companies:{}, only:'', db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'ug',auth:'cit',who:'all',type:'ic',term:'Summer 2027'}, companies:{}, only:'', db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -337,16 +342,17 @@ function paintProfile(){
   const p = S.profile;
   $('#field').value = p.field || ''; $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
   $('#remote').checked = p.remote !== false; $('#usonly').checked = p.usonly !== false; $('#standing').value = p.standing || 'ug'; $('#auth').value = p.auth || 'cit';
-  upgradeProfile(p); $('#mode').value = p.mode || 'any'; paintCats(); paintQuick();
+  $('#kind').value = KINDS[p.type] ? p.type : 'ic'; paintTerms(); upgradeProfile(p); $('#mode').value = p.mode || 'any'; paintCats(); paintQuick();
   paintSkills(); paintSum();
 }
 function readProfile(){
   const p = S.profile;
   p.field = $('#field').value.trim(); p.resume = $('#resume').value; p.loc = $('#loc').value.trim(); p.radius = $('#radius').value; p.remote = $('#remote').checked; p.usonly = $('#usonly').checked;
   p.standing = $('#standing').value; p.auth = $('#auth').value; p.off = [...document.querySelectorAll('#cats input:not(:checked)')].map(c => c.value); p.mode = $('#mode').value;
+  p.type = $('#kind').value; p.term = $('#term').value;
   paintSkills(); paintCats(); S.shown = 40; S.only = ''; render(); saveProfile(); paintSum();
 }
-for (const el of ['#loc','#radius','#remote','#usonly','#mode','#standing','#auth','#cats']) $(el).addEventListener('change', readProfile);
+for (const el of ['#loc','#radius','#remote','#usonly','#mode','#standing','#auth','#cats','#kind','#term']) $(el).addEventListener('change', readProfile);
 $('#resume').addEventListener('input', () => { clearTimeout(S.rt); S.rt = setTimeout(readProfile, 500); });
 $('#field').addEventListener('input', () => { clearTimeout(S.ft); S.ft = setTimeout(() => { readProfile(); paintQuick(); }, 300); });
 const QUICK = ['software engineering','data analyst','cybersecurity','finance','accounting','marketing','sales','consulting','business operations','supply chain and logistics','human resources','mechanical engineering','civil engineering','electrical engineering','biology and life sciences','healthcare','UX and design','legal'];
@@ -397,6 +403,45 @@ function namesMyYear(r){
   return !!(e.gy && e.gy.length ? e.gy.includes(GRAD_YEAR[S.profile.standing][0]) : (e.cy || '').includes(d));
 }
 const aboutMe = () => { const k = S.profile.standing; const y = YEARS[k] || YEARS.ug; return y[2] ? `College ${y[0].toLowerCase()} now, graduating ${GRAD_YEAR[k][0]}` : k === 'ms' ? "Master's student" : k === 'phd' ? 'PhD student' : 'Undergraduate (class year not given)'; };
+
+/* ---------- type of job and term (job_kind.py) ----------
+   r[8].k: letters for what it is, "i" when missing. r[8].t: its terms. r[8].ns: nothing says which term. Neither t nor ns: Summer 2027. */
+const MAIN = 'Summer 2027';
+const KINDS = {ic:['internships', 'internship'], i:['internships', 'internship'], c:['co-ops', 'co-op'], f:['fellowships', 'fellowship'], n:['full time jobs', 'full time'], p:['part time and student jobs', 'part time'], a:['apprenticeships', 'apprenticeship'], any:['roles', 'job']};
+const KIND_TAG = {c:'Co-op', f:'Fellowship', n:'Full time', p:'Part time or student job', a:'Apprenticeship'};
+const kindOf = r => (r[8] && r[8].k) || 'i';
+const termsOf = r => { const e = r[8] || {}; return e.ns || kindOf(r) === 'n' ? [] : e.t || [MAIN]; };
+const LATER = 'later'; // 2028 and after, one choice for the few early ones
+const isLater = t => +t.slice(-4) > +MAIN.slice(-4);
+const kindFits = (r, kind) => kind === 'any' || [...kindOf(r)].some(k => kind.includes(k));
+// roles that don't say their term stay with the main one; full time jobs have a start date instead of a term
+function termFits(r, term, kind){
+  if (term === 'any') return true;
+  if (kindOf(r) === 'n') return kind === 'n';
+  if (r[8] && r[8].ns) return term === MAIN;
+  return termsOf(r).some(t => t === term || (term === LATER && isLater(t)));
+}
+function paintTerms(){
+  const have = new Set(S.rows.flatMap(termsOf)); const order = t => t.slice(-4) + ['Winter', 'Spring', 'Summer', 'Fall'].indexOf(t.split(' ')[0]);
+  const near = [...new Set([MAIN, ...have])].filter(t => !isLater(t)).sort((a, b) => order(a) < order(b) ? -1 : 1);
+  S.terms = near; const later = [...have].some(isLater); const all = [...near, ...(later ? [LATER] : []), 'any'];
+  $('#term').innerHTML = all.map(t => `<option value="${t}">${t === 'any' ? 'Any term' : t === LATER ? '2028 and later' : t}</option>`).join('');
+  $('#term').value = all.includes(S.profile.term) ? S.profile.term : MAIN;
+}
+// "fall marketing co-op" in the job box: the term and the type are choices, the rest is the job
+function typedWants(text){
+  let rest = ' ' + (text || '') + ' ', kind = '', term = ''; const take = (re, v) => { if (re.test(rest)) { rest = rest.replace(re, ' '); return v; } return ''; };
+  kind = take(/\b(fellowships?|fellows?|residency)\b/i, 'f') || take(/\bco-?ops?\b/i, 'c') || take(/\b(new[- ](college )?grad(uate)?s?|full[- ]?time|entry[- ]level)\b/i, 'n') || take(/\bpart[- ]?time\b/i, 'p') || take(/\bapprentice(ship)?s?\b/i, 'a');
+  if (kind === 'n') rest = rest.replace(/\b(new[- ]grad(uate)?s?|full[- ]?time|entry[- ]level)\b/gi, ' ');
+  const m = !/\bspring (boot|health)|java spring|spring (framework|mvc)\b/i.test(rest) && rest.match(/\b(fall|autumn|spring|winter)\b( ?(semester|term))?( ?20\d\d)?/i);
+  if (m) { const s = m[1].toLowerCase() === 'autumn' ? 'fall' : m[1].toLowerCase(), y = (m[4] || '').trim(); term = (S.terms || []).find(t => t.toLowerCase().startsWith(s) && (!y || t.endsWith(y))) || (+y > 2027 ? LATER : ''); if (term) rest = rest.replace(m[0], ' '); }
+  return {kind, term, rest: rest.replace(/\s+/g, ' ').trim()};
+}
+// what is being shown: the two menus, unless the job box says otherwise
+function showing(){
+  const t = typedWants(S.profile.field); const kind = t.kind || (KINDS[S.profile.type] ? S.profile.type : 'ic'), term = t.term || $('#term').value || MAIN;
+  return {kind, term, job: t.rest, typed: t.kind || t.term, termName: kind === 'n' || term === 'any' ? '' : term === LATER ? '2028' : term};
+}
 
 /* ---------- matching ---------- */
 const NAME_TO_CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v, k]));
@@ -773,7 +818,9 @@ function makeMatcher(text){
   const spellNote = fixed ? `Showing results for "${core}". ` : '';
   // an employer's name in the job box: show that employer
   const known = ALIAS[core] || RELATED[core] || FIELDS[core] || FIELD_KEYS.some(k => k.toLowerCase().split(' ').includes(core));
-  const firms = !known && strong && (book.titles.get(core) || 0) < 20 && book.firms.get(words.join(''));
+  let firms = !known && strong && (book.titles.get(core) || 0) < 20 && book.firms.get(words.join(''));
+  // "sierra" is Sierra, not Sierra Space too; "goldman" has no exact name, so it stays Goldman Sachs
+  const exact = firms && [...firms].filter(n => plainWords(n).join('') === words.join('')); if (exact && exact.length) firms = new Set(exact);
   if (firms) { const g = r => firms.has(r[0]) ? 3 : 0; g.note = `${spellNote}Showing roles at ${[...firms].slice(0, 3).join(', ')}${firms.size > 3 ? ' and others' : ''}.`; return g; }
   const related = RELATED[core] || RELATED[strong];
   let keys = related ? related.filter(k => FIELDS[k]) : [fieldKey(core) || (strong && fieldKey(strong))].filter(Boolean);
@@ -815,14 +862,14 @@ const NICHE = [
   [/nonprofit|non profit|social work|public health|policy|education|teach|community|environment|sustainab/i, 'Idealist (nonprofit internships)', q => `https://www.idealist.org/en/jobs?q=${q}&type=INTERNSHIP`],
 ];
 function paintAlso(){
-  const job = (S.profile.field || '').trim(), where = (S.profile.loc || '').trim(); const P = place();
-  const q = encodeURIComponent((job || 'summer') + ' intern'), l = encodeURIComponent(P.kind === 'any' ? 'United States' : (P.label || where));
+  const show = showing(), suffix = {ic: ' intern', i: ' intern', any: ' intern', c: ' co-op', f: ' fellowship', n: ' new grad', p: ' part time student', a: ' apprentice'}[show.kind], job = show.job, where = (S.profile.loc || '').trim(); const P = place();
+  const q = encodeURIComponent(((job || (show.term === MAIN ? 'summer' : '')) + suffix).trim()), l = encodeURIComponent(P.kind === 'any' ? 'United States' : (P.label || where));
   const links = [
-    ['Handshake', `https://app.joinhandshake.com/stu/postings?query=${encodeURIComponent((job || '') + ' intern')}`],
-    ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${l}&f_E=1`],
+    ['Handshake', `https://app.joinhandshake.com/stu/postings?query=${encodeURIComponent(job + suffix)}`],
+    ['LinkedIn', `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${l}${show.kind === 'n' ? '&f_E=2' : '&f_E=1'}`],
     ['Indeed', `https://www.indeed.com/jobs?q=${q}&l=${l}`],
     ['USAJOBS (federal student jobs)', `https://www.usajobs.gov/search/results/?k=${encodeURIComponent(job)}&hp=student`],
-    ...NICHE.filter(([re]) => re.test(job)).map(([, name, u]) => [name, u(encodeURIComponent(job ? job + ' intern' : 'intern'))])];
+    ...NICHE.filter(([re]) => re.test(job)).map(([, name, u]) => [name, u(encodeURIComponent((job + suffix).trim()))])];
   $('#also').innerHTML = `Same search on other sites: ${links.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' · ')}. Handshake asks you to sign in with your school account.`;
 }
 
@@ -857,13 +904,15 @@ const MODE_NAME = {h: 'hybrid', r: 'remote', o: 'on site', hr: 'hybrid or remote
 const modeOf = r => (r[8] && r[8].m) || (r[2].some(isRemoteLoc) ? 'r' : '');
 function filtered(){
   const q = $('#q').value.trim().toLowerCase(); const off = S.profile.off || []; const onlyElig = $('#elig').checked;
-  const fm = fieldMatcher(S.profile.field); const mode = S.profile.mode || 'any'; const P = place();
-  S.fieldNote = (P.guess ? `Showing roles near ${P.label}. If you meant another town, add its state. ` : '') + (fm ? fm.note : '');
+  const show = showing(); const fm = fieldMatcher(show.job); const mode = S.profile.mode || 'any'; const P = place();
+  S.fieldNote = (P.guess ? `Showing roles near ${P.label}. If you meant another town, add its state. ` : '') + (fm ? fm.note : '') + (show.typed ? ` Showing ${show.termName ? show.termName + ' ' : ''}${KINDS[show.kind][0]}, from what you typed.` : '')
+    + (show.kind === 'n' ? ' Most full time jobs here are for people finishing school by summer 2027. They have a start date, not a term.' : show.term !== MAIN && show.term !== 'any' ? ' Many postings don\'t name a term. Pick Any term to see those too.' : show.kind === 'any' && show.term !== 'any' ? ' Full time jobs have no term. Pick Any term to include them.' : '');
   const modeHit = r => { const m = modeOf(r); return !!m && (mode === 'hr' ? m === 'h' || m === 'r' : m === mode); };
   // remote only is strict; for hybrid and on site, postings that don't say stay in the list below the ones that do
   const modeOk = r => mode === 'any' || modeHit(r) || (mode !== 'r' && !modeOf(r));
   const fit = new Map();
   let base = S.rows.filter(r => {
+    if (!kindFits(r, show.kind) || !termFits(r, show.term, show.kind)) return false;
     if (off.includes(r[3]) || (q && !(r[0] + ' ' + r[1]).toLowerCase().includes(q))) return false;
     if (fm) { const v = fm(r); if (!v) return false; fit.set(r, v); }
     return true;
@@ -978,11 +1027,13 @@ function card(x, i){
   if (c.s) tags.push(`<span class="tag start">Startup: ${esc(c.s)}</span>`);
   if (c.yc) tags.push(`<span class="tag start" title="Backed by Y Combinator, batch ${esc(c.yc)}">Y Combinator ${esc(c.yc)}</span>`);
   if (c.t === 2) tags.push('<span class="tag info">Well known company</span>');
+  for (const k of kindOf(r)) if (KIND_TAG[k]) tags.push(`<span class="tag kind">${KIND_TAG[k]}</span>`);
   tags.push(`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`);
   if (!why.length && namesMyYear(r)) tags.push(`<span class="tag ok" title="The posting names your class year or graduation year">Open to ${YEARS[S.profile.standing][1]}</span>`);
   else if (!why.length && r[8] && r[8].cy && S.profile.standing === 'ug') tags.push(`<span class="tag info" title="The years the posting names, counted by the year students are in now">For ${r[8].cy === '1234' ? 'every class year' : yearNames(r[8].cy) + ' now'}</span>`);
   const wm = r[8] && r[8].m; if (wm) tags.push(`<span class="tag info">${{h:'Hybrid', r:'Remote', o:'On site'}[wm]}</span>`);
-  if (r[8] && r[8].ns) tags.push('<span class="tag warn" title="The posting does not name a season. Check the dates before you apply.">Season not stated</span>');
+  if (r[8] && r[8].ns) tags.push('<span class="tag info" title="The posting does not name a term. Check the dates before you apply.">Term not stated</span>');
+  else if (r[8] && r[8].t) tags.push(`<span class="tag info">${esc(r[8].t.join(', '))}</span>`);
   if (flags.includes('f') && c.t !== 3) tags.push('<span class="tag info">Big tech</span>');
   if (!why.length && flags.includes('c')) tags.push('<span class="tag info">US citizens only</span>');
   else if (!why.length && flags.includes('p')) tags.push('<span class="tag info">Citizens and green card holders</span>');
@@ -1043,15 +1094,15 @@ function context(x){
   return `Candidate: ${aboutMe()}. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
-Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : flags.includes('p') ? 'US citizens and green card holders only (export control). ' : ''}${flags.includes('n') ? 'No visa sponsorship. ' : ''}Posting: ${url}
+Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. Type: ${[...kindOf(x.r)].map(k => KIND_TAG[k] || 'Internship').join(' and ')}${termsOf(x.r).length ? ', ' + termsOf(x.r).join(' or ') : ''}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : flags.includes('p') ? 'US citizens and green card holders only (export control). ' : ''}${flags.includes('n') ? 'No visa sponsorship. ' : ''}Posting: ${url}
 Job description: ${a.jd ? '"""' + a.jd.slice(0, 12000) + '"""' : 'not provided. Work from the title, company and category, and say so.'}`;
 }
 let CUR = [];
 function render(){
   if (!S.rows.length) return;
   CUR = filtered(); const p = S.profile; const m = (p.loc || '').trim();
-  const fl = (p.field || '').trim(); const what = fl ? `${fl.length <= 3 ? fl.toUpperCase() : fl.charAt(0).toUpperCase() + fl.slice(1)} internships` : 'Open internships';
-  $('#headline').textContent = m ? `${what} near ${m}` : fl ? `${what}, Summer 2027` : 'Open Summer 2027 internships';
+  const show = showing(), noun = KINDS[show.kind][0]; const fl = show.job; const what = fl ? `${fl.length <= 3 ? fl.toUpperCase() : fl.charAt(0).toUpperCase() + fl.slice(1)} ${noun}` : `Open ${noun}`;
+  $('#headline').textContent = (m ? `${what} near ${m}` : fl ? what : `Open ${show.termName ? show.termName + ' ' : ''}${noun}`) + (show.termName && fl && !m || show.termName && m && show.term !== MAIN ? `, ${show.termName}` : '');
   const H = S.hidden || {}; const parts = [];
   if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.pers) parts.push(`${H.pers} for citizens and green card holders only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
   if (H.year) parts.push(`${H.year} for other class years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.hs) parts.push(`${H.hs} for high school students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
@@ -1062,13 +1113,14 @@ function render(){
   if ((p.mode || 'any') !== 'any' && n) head += ` (${S.modeCount} say ${MODE_NAME[p.mode]}${S.modeCount < n && p.mode !== 'r' ? ', the rest don\'t say' : ''})`;
   $('#count').textContent = head + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#fnote').textContent = S.fieldNote || ''; $('#fnote').classList.toggle('hide', !S.fieldNote);
+  $('#term').disabled = show.kind === 'n'; // a start date, not a term
   paintAlso(); paintWho(); paintYears();
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
-  const kind = esc(fl ? what.toLowerCase() : 'internships'), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
+  const kind = esc(fl ? what.toLowerCase() : noun), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
   const where = P.kind === 'any' ? '' : ` near ${esc(P.label)}`;
   const farHead = `<h3 class="farhead">${n ? `More ${kind} in other places${S.relaxed ? ' or with another work style' : ''}` : `No ${kind}${styled}${where} right now. These are the closest matches`}, nearest first</h3>`;
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map((x, i) => (x.far && (i === 0 || !CUR[i - 1].far) ? farHead : '') + card(x, i)).join('') :
-    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, ${p.who && p.who !== 'all' ? 'All companies, ' : ''}${$('#myyear').checked ? 'turning off "Only postings that name" your year, ' : ''}or turn off "Only roles I qualify for".</p>`;
+    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, ${show.term !== 'any' && show.kind !== 'n' ? 'Any term, ' : ''}${show.kind !== 'any' ? 'Every type, ' : ''}more role types, ${p.who && p.who !== 'all' ? 'All companies, ' : ''}${$('#myyear').checked ? 'turning off "Only postings that name" your year, ' : ''}or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
 for (const el of ['#q','#sort','#elig','#myyear']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
@@ -1240,7 +1292,7 @@ const fitProf = () => { if (!narrow.matches) $('#prof').open = true; };
 if (narrow.matches && S.profile.resume.trim()) $('#prof').open = false;
 narrow.addEventListener('change', fitProf);
 fetch('internships.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  S.rows = d.rows; S.companies = d.companies || {}; S.updated = d.updated; S.coCount = {}; for (const r of d.rows) S.coCount[r[0]] = (S.coCount[r[0]] || 0) + 1; paintCats();
+  S.rows = d.rows; paintTerms(); S.companies = d.companies || {}; S.updated = d.updated; S.coCount = {}; for (const r of d.rows) S.coCount[r[0]] = (S.coCount[r[0]] || 0) + 1; paintCats();
   const [y,mo,da] = d.updated.split('-').map(Number);
   $('#meta').textContent = `${d.rows.length} open roles · ${d.checked ? 'links checked' : 'list updated'} ${new Date(y, mo-1, da).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`;
   render();

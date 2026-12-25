@@ -30,6 +30,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from class_year import class_years  # noqa: E402
+from job_kind import MAIN, terms_said  # noqa: E402
 from scout_lib import url_key  # noqa: E402
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -276,6 +277,9 @@ def remember(rows, path):
         extra = was[8] or {}
         r[4] = "".join(dict.fromkeys(r[4] + "".join(f for f in was[4] if f in "cnp")))
         kept = {k: extra[k] for k in ("gy", "v", "cy", "co") if k in extra}
+        if "ns" in (r[8] or {}) and "tx" in extra:  # an earlier run found the term in the text
+            r[8].pop("ns")
+            kept.update({k: extra[k] for k in ("t", "tx") if k in extra})
         r[8] = {**({"m": extra["m"]} if "m" in extra else {}), **(r[8] or {}), **kept} or None
         if "v" in extra:
             when[r[5]] = extra["v"]
@@ -296,7 +300,8 @@ def main():
     def turn(i):
         c = companies.get(rows[i][0]) or {}
         # never read first; then top companies and startups; then whatever has waited longest
-        return rows[i][5] in when, not (c.get("t") == 3 or c.get("s")), when.get(rows[i][5], ""), i
+        full_time = "n" in ((rows[i][8] or {}).get("k") or "")  # internships first: Workday lets us read only so many a day
+        return full_time and "myworkdayjobs.com" in rows[i][6], rows[i][5] in when, not (c.get("t") == 3 or c.get("s")), when.get(rows[i][5], ""), i
 
     slow = ThreadPoolExecutor(max_workers=2)    # Workday rate limits, so it gets its own small lane
     fast = ThreadPoolExecutor(max_workers=24)
@@ -316,8 +321,11 @@ def main():
             extra = {**(r[8] or {}), "v": today}
             for k in ("gy", "cy", "co"):
                 extra.pop(k, None)
-            if THIS_SEASON.search(text):
-                extra.pop("ns", None)  # the posting itself says Summer 2027
+            if "ns" in extra:  # the title gives no term, but the posting may
+                said = terms_said(text, date.today()) or ([MAIN] if THIS_SEASON.search(text) else [])
+                if said:
+                    extra.pop("ns")
+                    extra.update({"tx": 1} if said == [MAIN] else {"tx": 1, "t": said})
             if years:
                 extra["gy"] = years
             r[8] = extra or None

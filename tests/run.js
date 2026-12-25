@@ -11,7 +11,7 @@
   const errors = []; const onErr = e => errors.push(String(e.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const $ = s => document.querySelector(s);
   const setv = (s, v) => { const e = $(s); if (e.type === 'checkbox') e.checked = v; else e.value = v; };
-  $('#elig').checked = true; $('#q').value = ''; $('#sort').value = 'match';
+  $('#elig').checked = true; $('#q').value = ''; $('#kind').value = 'ic'; $('#term').value = 'Summer 2027'; $('#sort').value = 'match';
   // what a first time visitor sees with nothing filled in
   const tier = r => { const c = (D.companies || {})[r[0]] || {}; return {top: c.t === 3 || !!c.hot, startup: !!c.s}; };
   for (const q of ['#field', '#loc', '#resume']) setv(q, ''); $('#auth').dispatchEvent(new Event('change', {bubbles: true})); await wait(30);

@@ -30,7 +30,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 1. In **Your profile**, type the job in **What kind of job do you want?** or tap one of the job types under the box. The closest matches sort to the top. Spelling slips are understood (a line above the list says how the page read them), and an employer's name shows only that employer.
 2. Upload the resume PDF or paste its text.
 3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, keep **Include remote roles** on if they want remote, and keep **US only** on to hide roles abroad.
-4. Set **Your year in school now** (or tap the year above the list) and **Work authorization**.
+4. Above the list, set **Type** (internships, co-ops, fellowships, full time, part time, apprenticeships) and **Term** (Summer 2027 to start with). Many postings name no term: those show under Summer 2027 and Any term, tagged "Term not stated". Then set **Your year in school now** (or tap the year above the list) and **Work authorization**.
 5. The list now shows open roles they qualify for, best match first. **Best match** weighs how well the job fits first, then how strong the employer is, the resume score, how new the posting is and how near it is.
    * The buttons above the list narrow it to **Top companies**, **Startups** or **Well known** employers.
    * The strip under them names top companies and startups hiring for this search; tap one to see only its roles, tap again to go back.
@@ -76,6 +76,7 @@ Useful elements on the page (CSS selectors):
 | City, distance, remote, US only | `#loc`, `#radius`, `#remote`, `#usonly` |
 | Work style | `#mode` (any, hr = hybrid or remote, h = hybrid, r = remote, o = on site) |
 | Role types | `#cats` checkboxes (all on by default) |
+| Type of job, term | `#kind` (ic = internships and co-ops, i, c, f = fellowship, n = full time, p = part time, a = apprenticeship, any), `#term` ("Fall 2027" and so on, later = 2028 and after, any) |
 | Year in school now, work authorization | `#standing` (ug = any undergraduate year, fr = freshman, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
 | Search, sort, eligible only | `#q`, `#sort`, `#elig` |
 | All, top, startup or well known companies | `#who button` |
@@ -152,6 +153,7 @@ Files:
 * `scout_lib.py`: rules the data scripts share
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
 * `class_year.py`: finds the class years a posting names
+* `job_kind.py`: finds what kind of job a posting is (internship, co-op, fellowship, full time, part time, apprenticeship) and its term
 * `refresh.sh`: runs them all; `--push` also commits and pushes the result
 * `.github/workflows/refresh.yml`: the GitHub refresh and test, every 6 hours
 * `tests/test_data.py`: quick checks of the data scripts, no internet needed
