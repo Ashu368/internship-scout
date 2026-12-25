@@ -739,7 +739,7 @@ function respell(w, options, finish){
   const max = w.length >= 8 ? 2 : 1; let best = w, bd = max + 1, bn = 0;
   for (const [k, n] of options) {
     if (k.length < 4 || k[0] !== w[0] && k[1] !== w[1]) continue;
-    const d = slips(w, k, max); if (d > max) continue; if (d < bd || (d === bd && n > bn)) { best = k; bd = d; bn = n; }
+    let d = slips(w, k, max); if (d > max) continue; if (k[0] !== w[0]) d += 0.5; /* Hoston is Houston, not Boston */ if (d < bd || (d === bd && n > bn)) { best = k; bd = d; bn = n; }
   }
   return best;
 }

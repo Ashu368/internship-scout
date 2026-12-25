@@ -113,7 +113,7 @@
   // ---------- run ----------
   const errors = []; const onErr = e => errors.push(String(e.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const setv = (q, v) => { const e = $(q); if (!e) throw new Error('missing ' + q); if (e.type === 'checkbox') e.checked = v; else e.value = v; };
-  const T = {cat, students: 0, empty: 0, emptyBad: 0, breaks: 0, abroad: 0, wrongPlace: 0, placeMisread: 0, missedStudents: 0, missedRoles: 0, relSum: 0, relN: 0, off: 0, typoN: 0, typoEmpty: 0, boxN: 0, boxWrong: 0, firmN: 0, firmWrong: 0, slow: 0, worst: 0, badScore: 0};
+  const T = {cat, students: 0, empty: 0, emptyBad: 0, breaks: 0, abroad: 0, wrongPlace: 0, placeMisread: 0, slipN: 0, slipMisread: 0, missedStudents: 0, missedRoles: 0, relSum: 0, relN: 0, off: 0, typoN: 0, typoEmpty: 0, boxN: 0, boxWrong: 0, firmN: 0, firmWrong: 0, slow: 0, worst: 0, badScore: 0};
   const notes = {}; const note = (k, t) => { const o = notes[k] ||= {}; o[t] = (o[t] || 0) + 1; };
   const byJob = {};
   for (let i = 0; i < each; i++) {
@@ -141,7 +141,8 @@
       if (x && !c.far && p.place.st && !(p.remote && x.remote) && !x.at.some(a => p.place.st.includes(a.st))) { T.wrongPlace++; note('wrongPlace', `${p.place.t}: ${x.r[2].join('; ')}`); }
       if (p.resume && x && !/\d/.test(c.score)) { T.badScore++; note('badScore', c.score); }
     }
-    const P = resolvePlace(p.place.t); if (p.place.st ? !(P.states || []).some(q => p.place.st.includes(q)) : P.kind !== 'any') { T.placeMisread++; note('placeMisread', `${p.place.t} read as ${P.label || P.kind} ${P.states || ''}`); }
+    if (p.place.slip) T.slipN++;
+    const P = resolvePlace(p.place.t); if (p.place.st ? !(P.states || []).some(q => p.place.st.includes(q)) : P.kind !== 'any') { T[p.place.slip ? 'slipMisread' : 'placeMisread']++; note('placeMisread', `${p.place.t} read as ${P.label || P.kind} ${P.states || ''}`); }
     // roles that fit and must be there
     const near = x => !p.place.st ? true : (p.remote && x.remote) || (p.place.town === '+' || p.radius === 'state' ? x.at.some(a => a.st === p.place.st[0]) : x.at.some(a => p.place.st.includes(a.st) && a.city === p.place.town.toLowerCase()));
     const fits = x => (!p.usonly || x.us) && modeFits(x, p.mode) && !(p.elig && blocked(x, p)) && (p.who === 'all' || x[p.who]) && (p.how !== 'types' && p.how !== 'both' || x.r[3] === cat);

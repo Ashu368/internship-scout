@@ -30,6 +30,7 @@ const checks = [
   ['nobody sees a role they cannot take or filtered out', sum('breaks') === 0, `${sum('breaks')} cards`],
   ['nearby roles are in the right state', sum('wrongPlace') + sum('abroad') < n * .01, `${sum('wrongPlace')} cards in another state, ${sum('abroad')} abroad`],
   ['every place is understood', sum('placeMisread') === 0, `${sum('placeMisread')} students`],
+  ['a misspelled place is understood (95%)', sum('slipMisread') <= Math.max(1, sum('slipN') * .05), `${sum('slipMisread')} of ${sum('slipN')} students`],
   ['no role that fits is left out (under 1% of students)', sum('missedStudents') < n * .01, `${sum('missedStudents')} students, ${sum('missedRoles')} roles`, 'soft'],
   ['nobody gets an empty page when roles exist (under 0.5%)', sum('emptyBad') < n * .005, `${sum('emptyBad')} students`],
   ['no job typed scores under 7 of 10', !weak.length, weak.join(', '), 'soft'],
