@@ -35,7 +35,8 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from scout_lib import NOT_US, Companies, age_text, board_of, company_key, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
+from job_kind import MAIN, SEASONS, kind_in_list, kinds, slot, terms_in, wanted  # noqa: E402
+from scout_lib import NOT_US, Companies, age_text, board_of, company_key, title_words, us_loc, us_locs, url_key  # noqa: E402
 
 path, simplify_path, vansh_path = sys.argv[1], sys.argv[2], sys.argv[3]
 report_path = sys.argv[4] if len(sys.argv) > 4 else None
@@ -113,8 +114,8 @@ def resolve(url):
 
 
 # ---------- shared helpers ----------
-def title_key(company, title):
-    return company_key(company), title_words(title)
+def title_key(company, title, extra=None):
+    return company_key(company), title_words(title), slot(extra)
 
 
 HW = re.compile(r"asic|fpga|chip|silicon|semiconductor|embedded|firmware|pcb|hardware|\brf\b|analog|verification|electrical", re.I)
@@ -146,7 +147,7 @@ def grad_flag(title):
 
 
 seen_url = {url_key(r[5]) for r in rows}
-seen_title = {title_key(r[0], r[1]) for r in rows}
+seen_title = {title_key(r[0], r[1], r[8] if len(r) > 8 else None) for r in rows}
 added = Counter()
 mine = {}
 
@@ -157,7 +158,7 @@ def add(company, title, locs, cat, flags, url, posted=None, extra=None, source="
         return
     if all(l == "Remote in USA" for l in locs) and NOT_US.search(title):  # "Talent Intern - Remote Europe"
         return
-    tk = title_key(company, title)
+    tk = title_key(company, title, extra)
     if tk in mine:  # same internship posted in another city: add the city
         mine[tk][2] += [l for l in locs if l not in mine[tk][2]]
         return
@@ -216,32 +217,50 @@ for x in load(simplify_path):
     if not x.get("active") or not x.get("is_visible", True):
         continue
     # Many employers (Meta, most startups) do not state a season. Those come tagged N/A: keep the recent ones.
-    terms, posted = x.get("terms") or ["N/A"], from_ts(x.get("date_posted"))
-    unstated = "Summer 2027" not in terms and "N/A" in terms and wants(x.get("title", "")) and posted and TODAY - posted <= timedelta(days=150)
-    if "Summer 2027" not in terms and not unstated:
+    title, posted = x.get("title", ""), from_ts(x.get("date_posted"))
+    keep = wanted(title, TODAY, [t for t in x.get("terms") or [] if t != "N/A"], kind_in_list(title))
+    if keep is None or ("ns" in keep and not (posted and TODAY - posted <= timedelta(days=150))):
         continue
     locs = [l for l in (us_loc(l) for l in x.get("locations") or []) if l]
     if not locs:
         continue
     add(x.get("company_name", ""), x.get("title", ""), locs, SIMPLIFY_CAT.get(x.get("category")) or cat_of(x.get("title", "")),
-        list_flags(x), x.get("url", ""), posted, {"ns": 1} if unstated else {}, source="SimplifyJobs data file")
+        list_flags(x), x.get("url", ""), posted, keep, source="SimplifyJobs data file")
+
+# ---------- 1b. SimplifyJobs' new graduate list: full time jobs ----------
+for x in load(newgrad_path):
+    posted = from_ts(x.get("date_posted"))
+    if not x.get("active") or not x.get("is_visible", True) or not posted or TODAY - posted > timedelta(days=120):
+        continue
+    title, locs = x.get("title", ""), [l for l in (us_loc(l) for l in x.get("locations") or []) if l]
+    if locs and wanted(title, TODAY, None, "n"):
+        add(x.get("company_name", ""), title, locs, SIMPLIFY_CAT.get(x.get("category")) or cat_of(title), list_flags(x), x.get("url", ""), posted,
+            {"k": "n"}, source="SimplifyJobs new graduate list")
 
 # ---------- 2. vanshb03 list, links followed to the company page ----------
 todo = []
 for x in load(vansh_path):
-    if not x.get("active") or not x.get("is_visible", True) or x.get("season") != "Summer":
+    if not x.get("active") or not x.get("is_visible", True) or x.get("season") not in SEASONS:
+        continue
+    # this list gives the season without the year, so an old posting for a season other than summer is for one already gone
+    posted, title = from_ts(x.get("date_posted")), x.get("title", "")
+    if x["season"] != "Summer" and not (posted and TODAY - posted <= timedelta(days=120)):
+        continue
+    keep = wanted(title, TODAY, [MAIN] if x["season"] == "Summer" else terms_in(title, TODAY) or terms_in(x["season"], TODAY), kind_in_list(title))
+    if keep is None:
         continue
     locs = [us_loc(l) for l in x.get("locations") or []]
     locs = [l for l in locs if l]
-    if not locs or title_key(x.get("company_name", ""), x.get("title", "")) in seen_title:
+    if not locs or title_key(x.get("company_name", ""), title, keep) in seen_title:
         continue
-    todo.append((x, locs))
+    todo.append((x, locs, keep))
+todo.sort(key=lambda t: t[0]["season"] != "Summer")  # following links has a time limit
 with ThreadPoolExecutor(12) as ex:
     real = list(ex.map(lambda t: resolve(t[0].get("url", "")), todo))
-for (x, locs), url in zip(todo, real):
+for (x, locs, keep), url in zip(todo, real):
     if url and url.startswith("https://") and "vansh" not in urlparse(url).netloc:
         add(x.get("company_name", ""), x.get("title", ""), locs, cat_of(x.get("title", "")), list_flags(x), url,
-            from_ts(x.get("date_posted")), source="vanshb03 list")
+            from_ts(x.get("date_posted")), keep, source="vanshb03 list")
 
 # ---------- 3. employers' own job boards ----------
 boards = defaultdict(Counter)  # (kind, key) -> company name counts
@@ -275,7 +294,7 @@ def greenhouse(key, co):
         return None
     out = []
     for j in d.get("jobs", []):
-        if wants(j.get("title", "")):
+        if wanted(j.get("title", ""), TODAY) is not None:
             out.append((co, j["title"], us_locs((j.get("location") or {}).get("name", "")), re.sub("^http:", "https:", j.get("absolute_url", "")), iso(j.get("first_published") or j.get("updated_at")), {}))
     return out
 
@@ -286,7 +305,7 @@ def lever(key, co):
         return None
     out = []
     for j in d if isinstance(d, list) else []:
-        if wants(j.get("text", "")):
+        if wanted(j.get("text", ""), TODAY) is not None:
             c = j.get("categories") or {}
             locs = [u for l in (c.get("allLocations") or [c.get("location", "")]) for u in us_locs(l)]
             mode = {"remote": "r", "hybrid": "h", "onsite": "o"}.get(j.get("workplaceType", ""))
@@ -300,7 +319,7 @@ def ashby(key, co):
         return None
     out = []
     for j in d.get("jobs", []):
-        if wants(j.get("title", "")):
+        if wanted(j.get("title", ""), TODAY) is not None:
             names = [j.get("location", "")] + [s.get("location", "") for s in j.get("secondaryLocations") or []]
             locs = [u for l in names for u in us_locs(l)]
             if j.get("isRemote") and not any(locs) and re.search(r"united states|usa|\bus\b", json.dumps(j.get("address") or {}), re.I):
@@ -318,7 +337,7 @@ def smart(key, co):
             return out or None
         for j in d.get("content", []):
             loc = j.get("location") or {}
-            if wants(j.get("name", "")) and (loc.get("country") or "").lower() == "us":
+            if wanted(j.get("name", ""), TODAY) is not None and (loc.get("country") or "").lower() == "us":
                 l = "Remote in USA" if loc.get("remote") else us_loc(f"{loc.get('city', '')}, {(loc.get('region') or '').strip()}")
                 out.append((co, j["name"], [l] if l else ["United States"], f"https://jobs.smartrecruiters.com/{key}/{j['id']}", iso(j.get("releasedDate")), {}))
         if len(d.get("content", [])) < 100:
@@ -342,7 +361,7 @@ def workday(key, co):
         if d is None:
             return out or None
         posts = d.get("jobPostings") or []
-        keep = [p for p in posts if wants(p.get("title", ""))]
+        keep = [p for p in posts if wanted(p.get("title", ""), TODAY) is not None]
         for p in keep:
             if time.time() - START > BUDGET:
                 return out
@@ -403,8 +422,11 @@ for b in sorted(read, key=turn):
         # Palantir or Neuralink keep the same undated posting up for years; from an unknown company it is usually forgotten
         if "2027" not in title and posted and TODAY - posted > timedelta(days=365) and companies.rank(co) < 2:
             continue
+        job = wanted(title, TODAY) or {}
+        if posted and TODAY - posted > timedelta(days=180) and (job.get("k") == "n" or "ns" in job and terms_in(title, TODAY)):
+            continue
         add(co, title, locs, cat_of(title), grad_flag(title), url, posted,
-            {**extra, **({} if "2027" in title else {"ns": 1}), "bd": TODAY.isoformat()}, source="employer job boards")
+            {**extra, **job, "bd": TODAY.isoformat()}, source="employer job boards")
 
 # roles found on an earlier run, on boards this run did not get to
 try:
@@ -415,8 +437,8 @@ except Exception:
 for r in old["rows"]:
     seen, b = (r[8] or {}).get("bd"), board_of(r[5])
     if seen and b not in read and TODAY - date.fromisoformat(seen) <= timedelta(days=KEEP_DAYS):
-        m = re.fullmatch(r"(\d+)d", r[7] or "")
-        add(r[0], r[1], r[2], r[3], r[4], r[5], TODAY - timedelta(days=int(m[1]) + since) if m else r[7], r[8], source="kept from an earlier run")
+        m, k = re.fullmatch(r"(\d+)d", r[7] or ""), kinds(r[1]) or "i"
+        add(r[0], r[1], r[2], r[3], r[4], r[5], TODAY - timedelta(days=int(m[1]) + since) if m else r[7], r[8] if "k" in r[8] or k == "i" else {**r[8], "k": k}, source="kept from an earlier run")
 
 data["source"] = "SimplifyJobs, vanshb03, coawp.com (CC BY 4.0) and employers' own job boards"
 json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

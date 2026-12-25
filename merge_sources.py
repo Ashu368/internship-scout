@@ -6,7 +6,8 @@ internships.json comes from build_data.py (SimplifyJobs, mostly tech).
 coawp_listings.json is https://raw.githubusercontent.com/coawp-com/US-Internships-2027/main/listings.json
 (CC BY 4.0, coawp.com), which covers business, finance, marketing, engineering, science and more.
 Rows: [company, role, locations, category, flags, url, host, age, extra]
-extra holds m (work mode: o on site, h hybrid, r remote), maj (majors), t (terms), gy (graduation years).
+extra holds m (work mode: o on site, h hybrid, r remote), maj (majors), gy (graduation years), and k, t and ns (kind of job
+and term, see job_kind.py).
 """
 import json
 import os
@@ -16,6 +17,7 @@ from datetime import date
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from job_kind import kind_in_list, slot, wanted  # noqa: E402
 from scout_lib import age_text, company_key, title_words, url_key  # noqa: E402
 
 path, coawp = sys.argv[1], sys.argv[2]
@@ -33,18 +35,22 @@ CAT = {
     "science_research": "sci", "healthcare": "sci", "legal": "law", "education": "other", "other": "other",
 }
 HW = re.compile(r"asic|fpga|chip|silicon|semiconductor|embedded|firmware|pcb|hardware|rf |analog|verification", re.I)
+TYPE = {"co_op": "c", "student_job": "p"}
 MODE = {"hybrid": "h", "remote": "r", "onsite": "o"}
 
 
-def title_key(company, title):
-    return company_key(company), title_words(title)
+def title_key(company, title, extra=None):
+    return company_key(company), title_words(title), slot(extra)
 
 
 seen_url = {url_key(r[5]) for r in rows}
-seen_title = {title_key(r[0], r[1]) for r in rows}
-for r in rows:
+seen_title = set()
+for r in rows:  # SimplifyJobs' Summer 2027 page
     while len(r) < 9:
         r.append(None)
+    k = kind_in_list(r[1]) or "i"
+    r[8] = {**(r[8] or {}), "k": k} if k != "i" else r[8]
+    seen_title.add(title_key(r[0], r[1], r[8]))
     if any(re.search(r"remote", l, re.I) for l in r[2]):
         r[8] = {**(r[8] or {}), "m": "r"}
 
@@ -55,11 +61,15 @@ for x in json.load(open(coawp, encoding="utf-8")):
     url = x.get("apply_url") or ""
     if not url.startswith("https://") or not x.get("title") or not x.get("company"):
         continue
-    if x.get("terms") and "Summer 2027" not in x["terms"]:  # Spring 2027, Summer 2028 and so on
+    x["title"] = x["title"].strip(" ,-") or "Intern"
+    k = kind_in_list(x["title"])
+    if k and x.get("type") in TYPE and TYPE[x["type"]] not in k:
+        k = TYPE[x["type"]] + (k if k != "i" else "")
+    keep = wanted(x["title"], today, x.get("terms"), k)
+    if keep is None:  # Fall 2026 and other terms already gone
         other_term += 1
         continue
-    x["title"] = x["title"].strip(" ,-") or "Intern"
-    tk = title_key(x["company"], x["title"])
+    tk = title_key(x["company"], x["title"], keep)
     if tk in mine:  # same internship posted in another city: add the city
         r = mine[tk]
         r[2] += [l for l in (x.get("locations") or []) if l not in r[2]]
@@ -74,14 +84,12 @@ for x in json.load(open(coawp, encoding="utf-8")):
     except ValueError:
         age = ""
     flags = "g" if re.search(r"\b(phd|master'?s|mba)\b", x["title"], re.I) else ""
-    extra = {}
+    extra = dict(keep)
     if MODE.get(x.get("work_mode")):
         extra["m"] = MODE[x["work_mode"]]
     majors = [m for m in x.get("majors", []) if m != "any"]
     if majors:
         extra["maj"] = majors
-    if x.get("terms"):
-        extra["t"] = x["terms"]
     rows.append([x["company"], x["title"], x.get("locations") or ["United States"], cat, flags, url,
                  urlparse(url).netloc.lower(), age, extra or None])
     mine[tk] = rows[-1]
@@ -91,4 +99,4 @@ for x in json.load(open(coawp, encoding="utf-8")):
 
 data["source"] = "SimplifyJobs/Summer2027-Internships and coawp.com (CC BY 4.0)"
 json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(f"added {added} roles from coawp.com; {len(rows)} in all; left out {other_term} for other seasons")
+print(f"added {added} roles from coawp.com; {len(rows)} in all; left out {other_term} for terms already gone")

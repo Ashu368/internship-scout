@@ -25,23 +25,6 @@ def title_words(title):
     return frozenset("engineer" if w == "engineering" else w for w in norm(title).split() if w not in TITLE_STOP)
 
 
-INTERN = re.compile(r"\b(interns?|internships?|co-?ops?|summer (analyst|associate|scholar|fellow)s?|summer program)\b", re.I)
-NOT_INTERN = re.compile(r"\bintern(ship)?s? (program )?(manager|coordinator|recruiter|supervisor|lead)\b|\b(manager|recruiter|coordinator),? .*\bintern(ship)?s?\b program", re.I)
-WRONG_TERM = re.compile(r"\b(spring|fall|autumn|winter)\b|\b20(2[0-6]|2[89])\b|\bnew grad|full[- ]time|\bpart[- ]time\b|year[- ]round", re.I)
-RIGHT_TERM = re.compile(r"summer[^a-z0-9]{0,3}(of )?(20|')?27\b|\b2027[^a-z0-9]{0,3}summer|\b(spring|fall|winter)\s*(/|&|and|or|,|-)\s*summer\b(?!.*\b202[0-6]\b)|\bsummer\s*(/|&|and|or|,|-)\s*fall\b(?!.*\b202[0-6]\b)", re.I)
-
-# Not an opening a student can apply to: talent pools, and SkillBridge, which is only for people leaving the military.
-NO_OPENING = re.compile(r"\bskill ?bridge\b|\bgeneral (interest|application|(internship|intern) application)\b|\bexpressions? of interest\b|\b(internship|intern) inquir(y|ies)\b|\btalent (pool|community|network|pipeline)\b", re.I)
-OTHER_START = re.compile(r"\b(jan(uary)?|sept?(ember)?|oct(ober)?|nov(ember)?)\.? ?(20|')2\d,? start\b", re.I)
-
-
-def wants(title):
-    """Is this a Summer 2027 internship, going by its title?"""
-    if not INTERN.search(title) or NOT_INTERN.search(title) or NO_OPENING.search(title) or OTHER_START.search(title):
-        return False
-    return bool(RIGHT_TERM.search(title)) or not WRONG_TERM.search(title)
-
-
 # ---------- role types ----------
 # The lists sort many roles by hand or by guess ("Business Administration" under data, "Safety" under finance).
 # When the title plainly names a type, the title wins. First match first.

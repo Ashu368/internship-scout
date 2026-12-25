@@ -16,7 +16,7 @@
     tags: [...c.querySelectorAll('.tag')].map(t => t.textContent)}));
   const count = () => { const t = $('#count').textContent; return {local: +((t.match(/^(\d+)/) || [])[1] || 0), far: +((t.match(/plus (\d+)/) || [])[1] || 0), text: t}; };
   const reset = () => { setv('#field', ''); setv('#loc', ''); setv('#radius', 'metro'); setv('#remote', true); setv('#usonly', true); setv('#mode', 'any');
-    setv('#standing', 'so'); setv('#auth', 'cit'); setv('#resume', ''); setv('#q', ''); setv('#sort', 'match'); setv('#elig', true);
+    setv('#kind', 'ic'); setv('#term', 'Summer 2027'); setv('#standing', 'so'); setv('#auth', 'cit'); setv('#resume', ''); setv('#q', ''); setv('#sort', 'match'); setv('#elig', true); setv('#myyear', false);
     $$('#cats input').forEach(c => c.checked = true); fire('#auth'); fire('#q', 'input'); };
   const ABROAD = {test: l => !/, [A-Z]{2}$/.test(l.trim()) && /\b(canada|uk|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|(?<!new )mexico|israel|poland|spain|switzerland|toronto|montreal|quebec|alberta|british columbia|london)\b/i.test(l)};
   location.hash = '#find'; await wait(50);
@@ -189,7 +189,7 @@
   ok('other site links open in a new tab and are https', $$('#also a').every(a => a.target === '_blank' && a.href.startsWith('https://')), '');
 
   // 17. every class year with every work authorization
-  const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
+  const GY = {ug: null, fr: [2030], so: [2029], jr: [2028], sr: [2027], ms: [2027, 2028], phd: null};
   const bad = [];
   for (const st of $$('#standing option').map(o => o.value)) for (const au of ['cit', 'pr', 'visa']) {
     setv('#field', 'engineering'); setv('#standing', st); setv('#auth', au); fire('#auth'); await wait(15);
@@ -200,6 +200,48 @@
       if (gy && GY[st] && !gy.some(y => GY[st].includes(y))) bad.push(`${st}/${au}: wrong graduation year (${c.co} ${gy})`);
       if (f.includes('g') && !['ms', 'phd'].includes(st)) bad.push(`${st}/${au}: grad only role shown (${c.co})`);
     }
+  }
+  // 17b. type of job and term
+  reset(); setv('#standing', 'ug'); fire('#auth'); await wait(20);
+  const E = c => (c.r && c.r[8]) || {}, K = c => E(c).k || 'i', T = c => E(c).t || (E(c).ns ? [] : ['Summer 2027']);
+  const choose = async (kind, term) => { setv('#kind', kind); setv('#term', term); fire('#kind'); await wait(20); return cards(); };
+  const termChoices = $$('#term option').map(o => o.value), inData = t => D.rows.some(r => r[8] && (r[8].t || []).includes(t));
+  ok('there are choices for type and term', $$('#kind option').length === 8 && ['Summer 2027', 'any', ...['Spring 2027', 'Fall 2027'].filter(inData)].every(t => termChoices.includes(t)), termChoices.join());
+  let got = await choose('ic', 'Summer 2027');
+  ok('it starts with summer internships and co-ops, no full time jobs', got.length === 40 && got.every(c => /[ic]/.test(K(c)) && (E(c).ns || T(c).includes('Summer 2027'))), got.filter(c => !/[ic]/.test(K(c))).map(c => c.role).join());
+  for (const [k, word, tag] of [['c', 'co-ops', 'Co-op'], ['f', 'fellowships', 'Fellowship'], ['n', 'full time jobs', 'Full time'], ['p', 'part time', 'Part time']]) {
+    got = await choose(k, 'any');
+    ok(`${word}: shows only those, tagged, and the headline says so`, got.length > 0 && got.every(c => K(c).includes(k) && c.tags.some(t => t.startsWith(tag))) && $('#headline').textContent.toLowerCase().includes(word), `${got.length} ${$('#headline').textContent}`);
+  }
+  for (const t of termChoices.filter(t => / 2027$/.test(t) && !t.startsWith('Summer'))) {
+    got = await choose('any', t);
+    ok(`${t}: shows only roles for that term`, got.length > 0 && got.every(c => T(c).includes(t) && K(c) !== 'n') && $('#headline').textContent.includes(t), `${got.length} ${$('#headline').textContent}`);
+  }
+  await choose('n', 'any'); const off = $('#term').disabled; await choose('ic', 'any');
+  ok('the term menu is off for full time jobs only', off && !$('#term').disabled, '');
+  await choose('any', 'any'); const every = count().local; await choose('ic', 'Summer 2027');
+  ok('every type and any term shows more than the usual list', every > count().local, `${every} against ${count().local}`);
+  const SAID = [['marketing co-op', c => K(c).includes('c'), /^Marketing co-ops/], ['new grad software engineer', c => K(c) === 'n', /^Software engineer full time jobs/], ['fellowship', c => K(c).includes('f'), /fellowships$/]];
+  if (termChoices.includes('Spring 2027')) SAID.push(['spring engineering internship', c => T(c).includes('Spring 2027'), /Spring 2027$/]);
+  for (const [text, test, head] of SAID) {
+    setv('#field', text); fire('#auth'); await wait(20); got = cards();
+    ok(`typing "${text}" picks the type or term`, got.length > 0 && got.every(test) && head.test($('#headline').textContent) && /from what you typed/.test($('#fnote').textContent), `${got.length} ${$('#headline').textContent} | ${got.filter(c => !test(c)).slice(0, 2).map(c => c.role)}`);
+  }
+
+  // 18. class year buttons, the filter for postings that name my year, and the tags
+  reset(); setv('#standing', 'ug'); fire('#auth'); await wait(20);
+  ok('there is a button for every class year', $$('#years button').map(b => b.textContent).join() === "Any year,Freshman,Sophomore,Junior,Senior,Master's,PhD", $$('#years button').map(b => b.textContent).join());
+  ok('any year does not offer the year filter', $('#myyearBox').classList.contains('hide'), '');
+  for (const [k, d, y, word] of [['fr', '1', 2030, 'freshmen'], ['so', '2', 2029, 'sophomores'], ['jr', '3', 2028, 'juniors'], ['sr', '4', 2027, 'seniors']]) {
+    $(`#years [data-year="${k}"]`).click(); await wait(20);
+    const other = cards().filter(c => { const e = c.r[8] || {}; return e.gy ? !e.gy.includes(y) : e.cy && !(e.cy + (e.co || '')).includes(d); });
+    ok(`${word}: the button sets the profile and hides roles for other years`, $('#standing').value === k && $(`#years [data-year="${k}"]`).getAttribute('aria-pressed') === 'true' && !other.length, other.slice(0, 3).map(c => c.co).join(', '));
+    $('#myyear').click(); await wait(20);
+    const only = cards(), said = +($('#myyearText').textContent.match(/\((\d+)\)/) || [])[1];
+    const wrong = only.filter(c => { const e = c.r[8] || {}; return !(e.gy ? e.gy.includes(y) : (e.cy || '').includes(d)); });
+    ok(`${word}: the filter shows only postings that name them, with a tag`, only.length > 0 && !wrong.length && only.length === Math.min(40, said) && $$('#list .card').every(c => c.textContent.includes(`Open to ${word}`)), `${only.length} cards, says ${said}, ${wrong.length} wrong`);
+    ok(`${word}: the company buttons count the same roles`, +$('#who [data-who="all"] small').textContent === said, $('#who').textContent);
+    $('#myyear').click(); await wait(10);
   }
   ok('every class year and work authorization only sees roles they can apply to', bad.length === 0, bad.slice(0, 6).join('; '));
 

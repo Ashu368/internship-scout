@@ -8,12 +8,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from check_open import analyze, other_season, remember  # noqa: E402
+from class_year import class_years  # noqa: E402
+from job_kind import kind_in_list, kinds, slot, terms_said, wanted  # noqa: E402
 from label_companies import fold, yc_match  # noqa: E402
-from scout_lib import Companies, board_of, city_list, company_key, settle_cat, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
+from scout_lib import Companies, board_of, city_list, company_key, settle_cat, title_words, us_loc, us_locs, url_key  # noqa: E402
 
 
 class Places(unittest.TestCase):
@@ -41,17 +44,44 @@ class Places(unittest.TestCase):
 
 
 class Titles(unittest.TestCase):
-    def test_season(self):
-        for t in ["Software Engineer Intern", "Spring/Summer 2027 Co-op", "Summer 2027 Intern (Class of 2028)", "2027 Summer Analyst", "Summer/Fall 2027 Internship"]:
-            self.assertTrue(wants(t), t)
-        for t in ["Intern, Summer 2026", "Fall 2027 Intern", "Internship Program Manager", "Internal Auditor", "Part-time Intern", "Software Engineer, New Grad"]:
-            self.assertFalse(wants(t), t)
+    def test_term(self):
+        day = date(2026, 12, 25)
+        for title, want in [("Software Engineer Intern", {"ns": 1}), ("Summer 2027 Intern (Class of 2028)", {}), ("2027 Summer Analyst", {}), ("2027 Marketing Intern", {}),
+                            ("Fall 2027 Intern", {"t": ["Fall 2027"]}), ("Spring/Summer 2027 Co-op", {"k": "c", "t": ["Spring 2027", "Summer 2027"]}),
+                            ("Summer/Fall 2027 Internship", {"t": ["Summer 2027", "Fall 2027"]}), ("Arconic 2027 Spring CoOp and Summer 2027 Internship", {"k": "ic", "t": ["Spring 2027", "Summer 2027"]}),
+                            ("Fall Marketing Intern", {"t": ["Fall 2027"]}), ("Spring Intern", {"t": ["Spring 2027"]}), ("2028 Summer Analyst", {"t": ["Summer 2028"]}),
+                            ("Engineering Co-op (Jan '27 Start)", {"k": "c", "t": ["Winter 2027"]}), ("Communications Intern: June-August 2027", {}), ("Hardware Intern (May - Aug 2027)", {}),
+                            ("Spring Training Operations Intern", {"ns": 1})]:
+            self.assertEqual(wanted(title, day), want, title)
+        for title in ["Intern, Summer 2026", "Fall 2026 Co-op", "2026 Intern", "Winter 2026 Intern"]:
+            self.assertIsNone(wanted(title, day), title)
+        self.assertIsNone(wanted("Spring 2027 Intern", date(2027, 6, 1)))
+
+    def test_kind(self):
+        for title, want in [("Data Intern", "i"), ("Quality Co-op", "c"), ("Intern/Co-op, Civil", "ic"), ("Nurse Extern", "i"), ("Policy Fellowship 2027", "f"), ("AI/ML Resident - Audio", "f"),
+                            ("Venture Fellow", "f"), ("Research Fellow, Surgery", ""), ("Senior Fellow", ""), ("Clinical Fellowship, Cardiology", ""), ("Software Engineer, New Grad", "n"), ("Entry Level Accountant", "n"),
+                            ("University Graduate Recruiter", ""), ("Early Career Talent Manager", ""), ("Senior Software Engineer", ""), ("Part-time Intern", "ip"), ("Accounting Part-Time, Student", "p"),
+                            ("Part-time Barista", ""), ("Welding Apprentice", "a"), ("Internship Program Manager", ""), ("Internal Auditor", "")]:
+            self.assertEqual(kinds(title), want, title)
+        self.assertEqual(kind_in_list("AI for Biology Fellow"), "f")
+        self.assertEqual(kind_in_list("Research Assistant"), "i")
+
+    def test_term_in_the_text(self):
+        day = date(2026, 12, 25)
+        for text, want in [("This is a Spring 2027 internship.", ["Spring 2027"]), ("Join our Summer 2027 cohort", ["Summer 2027"]), ("for a Fall 2027 co-op. Must graduate by Spring 2028", ["Fall 2027"]),
+                           ("students graduating in Spring 2028 may join the program", []), ("a full-time role starting Fall 2027", []), ("Our Summer 2026 interns loved the program", [])]:
+            self.assertEqual(terms_said(text, day), want, text)
+
+    def test_same_title_another_term(self):
+        self.assertNotEqual(slot({"k": "n"}), slot(None))
+        self.assertNotEqual(slot({"t": ["Fall 2027"]}), slot({"ns": 1}))
+        self.assertEqual(slot({"t": ["Spring 2027", "Summer 2027"]}), slot({"ns": 1}))
 
     def test_not_an_opening(self):
-        for t in ["SkillBridge Intern - Growth", "General Internship Application", "Aviation Design Intern - Expression of Interest", "Internship Inquiries", "Engineering Co-op (Jan '27 Start)"]:
-            self.assertFalse(wants(t), t)
+        for t in ["SkillBridge Intern - Growth", "General Internship Application", "Aviation Design Intern - Expression of Interest", "Internship Inquiries"]:
+            self.assertEqual(kinds(t), "", t)
         for t in ["General Counsel Intern", "Talent Acquisition Intern", "General Accounting Intern"]:
-            self.assertTrue(wants(t), t)
+            self.assertEqual(kinds(t), "i", t)
 
     def test_role_type(self):
         for title, was, want in [("Business Administration Intern", "data", "biz"), ("Information Technology, Intern", "swe", "it"), ("Safety, Intern", "fin", "eng"),
@@ -119,6 +149,34 @@ class Postings(unittest.TestCase):
         self.assertEqual(analyze("We are unable to sponsor visas."), ("n", []))
         self.assertEqual(analyze("Expected graduation between December 2027 and June 2029"), ("", [2027, 2028, 2029]))
 
+    def test_graduating_then_or_later(self):
+        for text, years in [("graduating December 2027 or later", [2027, 2028, 2029, 2030]), ("graduation date in Spring 2028 or later", [2028, 2029, 2030]),
+                            ("graduation date after Summer 2027", [2027, 2028, 2029, 2030]), ("graduating no earlier than May 2027", [2027, 2028, 2029, 2030]),
+                            ("graduating in May 2028. Later rounds are on site", [2028]), ("Graduating in 2028 or 2029", [2028, 2029])]:
+            self.assertEqual(analyze(text)[1], years, text)
+
+    def test_class_years(self):
+        for text, years in [
+                ("Must be a Rising Junior or Rising Senior attending an accredited college", ("23", "")),
+                ("places rising college sophomores, juniors, and seniors in paid internships", ("123", "")),
+                ("Currently enrolled as a junior or senior in an undergraduate program", ("34", "2")),
+                ("Currently enrolled as at least a sophomore in college", ("234", "1")),
+                ("rising Junior or Senior preferred, enrolled in a Bachelor's program", ("23", "14")),
+                ("We are looking for undergraduates (Freshmen to Seniors) with interest", ("1234", "")),
+                ("(penultimate or final year ideal, though all years are welcome to apply)", ("1234", "")),
+                ("you will partner with Junior and Senior Traders to learn", ("", "")),
+                ("work with junior and senior team members at the university", ("", "")),
+                ("grows revenue 16% in their first year with Ramp", ("", "")),
+                ("You're a first-year law student", ("", "")),
+                ("currently pursuing a final-year PhD in Chemistry", ("", "")),
+                ("pay depends on current standing in school (i.e. sophomore, senior).", ("", "")),
+                ("unable to accept applications from first-year undergraduate students", ("", ""))]:
+            self.assertEqual(class_years("Finance Intern", text), years, text)
+        self.assertEqual(class_years("2027 CUNY Sophomore Internship Program"), ("2", ""))
+        self.assertEqual(class_years("Structural Engineer Internship - Current Juniors"), ("3", ""))
+        self.assertEqual(class_years("Junior Analyst Intern"), ("", ""))
+        self.assertEqual(class_years("Senior Living Marketing Intern"), ("", ""))
+
     def test_past_season(self):
         r = ["Co", "Software Intern", [], "swe", "", "u", "h", "", {"ns": 1}]
         self.assertTrue(other_season(r, "Join us for Summer 2026."))
@@ -127,10 +185,11 @@ class Postings(unittest.TestCase):
 
     def test_rules_learned_earlier_are_kept(self):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-            json.dump({"rows": [["Co", "Intern", [], "swe", "cf", "https://jobs.lever.co/a/b", "h", "", {"gy": [2028], "v": "2026-12-20"}]]}, f)
-        rows = [["Co", "Intern", [], "swe", "", "https://jobs.lever.co/a/b/apply", "h", "", None]]
+            json.dump({"rows": [["Co", "Intern", [], "swe", "cf", "https://jobs.lever.co/a/b", "h", "", {"gy": [2028], "v": "2026-12-20", "tx": 1, "t": ["Fall 2027"]}]]}, f)
+        rows = [["Co", "Intern", [], "swe", "", "https://jobs.lever.co/a/b/apply", "h", "", {"ns": 1}]]
         self.assertEqual(remember(rows, f.name), {"https://jobs.lever.co/a/b/apply": "2026-12-20"})
         self.assertEqual((rows[0][4], rows[0][8]["gy"]), ("c", [2028]))
+        self.assertEqual((rows[0][8]["t"], "ns" in rows[0][8]), (["Fall 2027"], False))
         os.unlink(f.name)
 
 
@@ -144,18 +203,22 @@ class Scripts(unittest.TestCase):
                     job(company_name="Stripe", title="Data Intern", url="https://stripe.com/jobs/search?gh_jid=2", locations=["SF"]),
                     job(company_name="Old", title="Software Intern", url="https://old.com/1", locations=["SF"], terms=["Summer 2026"]),
                     job(company_name="Abroad", title="Software Intern", url="https://abroad.com/1", locations=["London, UK"])]
+        grads = [job(company_name="Stripe", title="Software Engineer", url="https://stripe.com/jobs/search?gh_jid=3", locations=["SF"])]
+        simplify.append(job(company_name="Stripe", title="Data Intern", url="https://stripe.com/jobs/search?gh_jid=4", locations=["SF"], terms=[f"Fall {date.today().year + 1}"]))
         with tempfile.TemporaryDirectory() as d:
             write = lambda name, x: json.dump(x, open(os.path.join(d, name), "w")) or os.path.join(d, name)
             main = write("i.json", {"updated": "2026-12-24", "rows": []})
             past = write("old.json", {"updated": __import__("datetime").date.today().isoformat(), "rows": [
                 ["Anthropic", "Research Intern", ["San Francisco, CA"], "data", "", "https://boards.greenhouse.io/anthropic/jobs/9", "h", "3d", {"bd": __import__("datetime").date.today().isoformat()}]]})
             env = {**os.environ, "SCOUT_BUDGET": "0"}
-            subprocess.run([sys.executable, "-I", os.path.join(ROOT, "add_sources.py"), main, write("s.json", simplify), write("v.json", []), os.path.join(d, "r.json"), write("n.json", []), past],
+            subprocess.run([sys.executable, "-I", os.path.join(ROOT, "add_sources.py"), main, write("s.json", simplify), write("v.json", []), os.path.join(d, "r.json"), write("n.json", grads), past],
                            check=True, env=env, stdout=subprocess.DEVNULL)
             subprocess.run([sys.executable, "-I", os.path.join(ROOT, "label_companies.py"), main], check=True, stdout=subprocess.DEVNULL)
             got = json.load(open(main))
         self.assertEqual(sorted((r[0], r[1]) for r in got["rows"]),
-                         [("Anthropic", "Research Intern"), ("Meta", "Software Engineer Intern"), ("Stripe", "Data Intern"), ("Stripe", "Software Engineer Intern")])
+                         [("Anthropic", "Research Intern"), ("Meta", "Software Engineer Intern"), ("Stripe", "Data Intern"), ("Stripe", "Data Intern"),
+                          ("Stripe", "Software Engineer"), ("Stripe", "Software Engineer Intern")])
+        self.assertEqual([(r[8] or {}).get("k") for r in got["rows"] if r[1] == "Software Engineer"], ["n"])
         self.assertEqual(got["companies"]["Stripe"]["t"], 3)
 
 

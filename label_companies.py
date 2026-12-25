@@ -16,6 +16,7 @@ import sys
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from job_kind import slot  # noqa: E402
 from scout_lib import Companies, board_of, city_list, company_key, settle_cat, tidy_loc, title_words  # noqa: E402
 
 YC_SECTOR = {"B2B": "Business software", "Consumer": "Consumer", "Fintech": "Fintech", "Healthcare": "Health and bio", "Industrials": "Industry and hardware",
@@ -82,7 +83,7 @@ def fold(rows):
     """One row per company, title and city."""
     out, by = [], {}
     for r in rows:
-        key = company_key(r[0]), title_words(r[1]), "g" in r[4]
+        key = company_key(r[0]), title_words(r[1]), "g" in r[4], slot(r[8])
         twin = next((t for t in by.get(key, []) if set(t[2]) & set(r[2])), None)
         if twin is None:
             by.setdefault(key, []).append(r)
@@ -90,6 +91,8 @@ def fold(rows):
             continue
         twin[2] += [l for l in r[2] if l not in twin[2]]
         extra = {**(r[8] or {}), **(twin[8] or {})}
+        if twin[8] and r[8] and "ns" not in twin[8] and "t" not in twin[8]:
+            extra.pop("t", None)  # the first listing is for the main term
         if not ((r[8] or {}).get("ns") and (twin[8] or {}).get("ns")):
             extra.pop("ns", None)  # one of the two listings does state the season
         twin[8] = extra or None

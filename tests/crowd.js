@@ -65,10 +65,15 @@
     const remote = r[2].some(l => /remote/i.test(l)) || (r[8] && r[8].m) === 'r';
     const c = (D.companies || {})[r[0]] || {};
     return {r, at, remote, us: at.some(a => a.st) || r[2].some(l => /remote|united states|\busa?\b|multiple/i.test(l) && !/canada|europe|india|\buk\b/i.test(l)), mode: (r[8] && r[8].m) || (r[2].some(l => /remote/i.test(l)) ? 'r' : ''),
-      grad: r[4].includes('g') || /\b(phd|master'?s|mba|graduate intern)\b/i.test(r[1]), gy: (r[8] && r[8].gy) || [], top: c.t === 3 || !!c.hot, startup: !!c.s, known: (c.t || 0) >= 2};
+      grad: r[4].includes('g') || /\b(phd|master'?s|mba|graduate intern)\b/i.test(r[1]), gy: (r[8] && r[8].gy) || [], top: c.t === 3 || !!c.hot, startup: !!c.s, known: (c.t || 0) >= 2,
+      kind: (r[8] && r[8].k) || 'i', terms: (r[8] && r[8].t) || (r[8] && r[8].ns ? null : ['Summer 2027'])};
   });
+  // is it the type of job and the term they picked?
+  const jobFits = (x, p) => (p.type === 'any' || [...p.type].some(k => x.kind.includes(k)))
+    && (p.term === 'any' || (x.kind === 'n' ? p.type === 'n' : x.terms ? x.terms.includes(p.term) : p.term === 'Summer 2027'));
+  const TERMS = new Set(info.flatMap(x => x.terms || []));
   const byUrl = new Map(info.map(x => [x.r[5], x]));
-  const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
+  const GY = {ug: null, fr: [2030], so: [2029], jr: [2028], sr: [2027], ms: [2027, 2028], phd: null};
   // why this person should not see this role, or '' when they should
   const blocked = (x, p) => {
     const f = x.r[4];
@@ -78,6 +83,9 @@
     if (x.grad && !['ms', 'phd'].includes(p.standing)) return 'graduate students only';
     if (/\bphd\b/i.test(x.r[1]) && p.standing === 'ms') return 'PhD students only';
     if (x.gy.length && GY[p.standing] && !GY[p.standing].some(y => x.gy.includes(y))) return 'other graduation year';
+    const e = x.r[8] || {}, d = {fr: 1, so: 2, jr: 3, sr: 4}[p.standing];
+    if (d && e.cy && !x.gy.length && !(e.cy + (e.co || '')).includes(d)) return 'another class year';
+    if (/\bhigh school (co-?op|intern|student|tech|summer)|\bhigh school,/i.test(x.r[1])) return 'high school students only';
     return '';
   };
   const modeFits = (x, m) => m === 'any' || (m === 'hr' ? 'hr'.includes(x.mode || 'x') : x.mode === m) || (!x.mode && m !== 'r');
@@ -103,31 +111,34 @@
     const skills = SKILL[cat].split(', ').filter(() => rnd() < .6);
     const free = how === 'types' || firm; let place = pick(PLACES); if (rnd() < .06 && place.st && !/\d|,/.test(place.t)) { const t = slip(place.t, rnd); if (t !== place.t) place = {...place, t, slip: true}; }
     return {how, firm, base, typed, want: free ? null : new RegExp(want, 'i'), must: free ? null : must && new RegExp(must, 'i'), place, radius: odds({metro: .8, state: .2}), remote: rnd() < .75, usonly: rnd() < .92,
-      standing: odds({fr: .15, so: .25, jr: .32, sr: .13, ms: .1, phd: .05}), auth: odds({cit: .6, pr: .15, visa: .25}), mode: odds({any: .7, hr: .1, h: .05, r: .07, o: .08}), who: LABELS ? odds({all: .7, top: .12, startup: .1, known: .08}) : 'all',
+      standing: odds({ug: .12, fr: .15, so: .23, jr: .24, sr: .12, ms: .09, phd: .05}), auth: odds({cit: .6, pr: .15, visa: .25}), mode: odds({any: .7, hr: .1, h: .05, r: .07, o: .08}), who: LABELS ? odds({all: .7, top: .12, startup: .1, known: .08}) : 'all',
+      type: odds({ic: .72, n: .08, c: .05, any: .05, i: .04, f: .03, p: .02, a: .01}),
+      term: (t => t === 'any' || TERMS.has(t) ? t : 'Summer 2027')(odds({'Summer 2027': .74, any: .09, 'Spring 2027': .07, 'Fall 2027': .06, 'Winter 2027': .04})),
       sort: odds({match: .8, new: .08, co: .05, value: .07}), elig: rnd() < .95, resume: rnd() < .5 ? `Student at ${pick(SCHOOL)}. GPA ${(2.5 + rnd() * 1.5).toFixed(1)}. Skills: ${skills.join(', ')}. ${pick(['Club treasurer', 'Barista for two years', 'Research assistant', 'Built a personal project', 'Volunteer tutor', 'No work experience yet'])}.` : ''};
   };
 
   // ---------- run ----------
   const errors = []; const onErr = e => errors.push(String(e.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const setv = (q, v) => { const e = $(q); if (!e) throw new Error('missing ' + q); if (e.type === 'checkbox') e.checked = v; else e.value = v; };
-  const T = {cat, students: 0, empty: 0, emptyBad: 0, breaks: 0, abroad: 0, wrongPlace: 0, placeMisread: 0, missedStudents: 0, missedRoles: 0, relSum: 0, relN: 0, off: 0, typoN: 0, typoEmpty: 0, boxN: 0, boxWrong: 0, firmN: 0, firmWrong: 0, slow: 0, worst: 0, badScore: 0};
+  const T = {cat, students: 0, empty: 0, emptyBad: 0, breaks: 0, abroad: 0, wrongPlace: 0, placeMisread: 0, slipN: 0, slipMisread: 0, missedStudents: 0, missedRoles: 0, relSum: 0, relN: 0, off: 0, typoN: 0, typoEmpty: 0, boxN: 0, boxWrong: 0, firmN: 0, firmWrong: 0, slow: 0, worst: 0, badScore: 0};
   const notes = {}; const note = (k, t) => { const o = notes[k] ||= {}; o[t] = (o[t] || 0) + 1; };
   const byJob = {};
   for (let i = 0; i < each; i++) {
     const p = student(i); T.students++;
     setv('#field', p.typed); setv('#loc', p.place.t); setv('#radius', p.radius); setv('#remote', p.remote); setv('#usonly', p.usonly); setv('#mode', p.mode); setv('#standing', p.standing); setv('#auth', p.auth); setv('#resume', p.resume);
-    setv('#sort', p.sort); setv('#elig', p.elig); setv('#q', '');
+    setv('#kind', p.type); setv('#term', p.term); setv('#sort', p.sort); setv('#elig', p.elig); setv('#q', '');
     for (const c of document.querySelectorAll('#cats input')) c.checked = p.how === 'types' || p.how === 'both' ? c.value === cat : true;
     const t0 = performance.now(); $('#auth').dispatchEvent(new Event('change', {bubbles: true})); const ms = performance.now() - t0;
     const whoB = $(`#who [data-who="${p.who}"]`); if (whoB && whoB.getAttribute('aria-pressed') !== 'true') whoB.click();
     T.worst = Math.max(T.worst, ms); if (ms > 400) T.slow++;
-    const id = `${p.typed.trim() || '(role type box)'} @ ${p.place.t || 'anywhere'}, ${p.standing} ${p.auth} ${p.mode} ${p.who}`;
+    const id = `${p.typed.trim() || '(role type box)'} @ ${p.place.t || 'anywhere'}, ${p.standing} ${p.auth} ${p.mode} ${p.who} ${p.type} ${p.term}`;
     const cards = [...document.querySelectorAll('#list .card')].map(c => ({x: byUrl.get(c.querySelector('.acts a').getAttribute('href')), far: c.dataset.far === '1', score: c.querySelector('.score').textContent}));
     // roles they should not see
     for (const c of cards) {
       const x = c.x; let why = '';
       if (!x) why = 'not in the list'; else {
         if (p.elig) why = blocked(x, p);
+        if (!why && !jobFits(x, p)) why = 'another type or term';
         if (!why && p.usonly && !x.us) why = 'abroad';
         if (!why && !c.far && !modeFits(x, p.mode)) why = 'other work style';
         if (!why && p.who !== 'all' && !x[p.who]) why = 'not a ' + p.who + ' company';
@@ -138,10 +149,11 @@
       if (x && !c.far && p.place.st && !(p.remote && x.remote) && !x.at.some(a => p.place.st.includes(a.st))) { T.wrongPlace++; note('wrongPlace', `${p.place.t}: ${x.r[2].join('; ')}`); }
       if (p.resume && x && !/\d/.test(c.score)) { T.badScore++; note('badScore', c.score); }
     }
-    const P = resolvePlace(p.place.t); if (p.place.st ? !(P.states || []).some(q => p.place.st.includes(q)) : P.kind !== 'any') { T.placeMisread++; note('placeMisread', `${p.place.t} read as ${P.label || P.kind} ${P.states || ''}`); }
+    if (p.place.slip) T.slipN++;
+    const P = resolvePlace(p.place.t); if (p.place.st ? !(P.states || []).some(q => p.place.st.includes(q)) : P.kind !== 'any') { T[p.place.slip ? 'slipMisread' : 'placeMisread']++; note('placeMisread', `${p.place.t} read as ${P.label || P.kind} ${P.states || ''}`); }
     // roles that fit and must be there
     const near = x => !p.place.st ? true : (p.remote && x.remote) || (p.place.town === '+' || p.radius === 'state' ? x.at.some(a => a.st === p.place.st[0]) : x.at.some(a => p.place.st.includes(a.st) && a.city === p.place.town.toLowerCase()));
-    const fits = x => (!p.usonly || x.us) && modeFits(x, p.mode) && !(p.elig && blocked(x, p)) && (p.who === 'all' || x[p.who]) && (p.how !== 'types' && p.how !== 'both' || x.r[3] === cat);
+    const fits = x => jobFits(x, p) && (!p.usonly || x.us) && modeFits(x, p.mode) && !(p.elig && blocked(x, p)) && (p.who === 'all' || x[p.who]) && (p.how !== 'types' && p.how !== 'both' || x.r[3] === cat);
     const last = filtered(); // the full list behind the cards
     const must = info.filter(x => (p.firm ? x.r[0] === p.firm : p.must ? p.must.test(x.r[1]) : p.how === 'types') && fits(x) && near(x));
     const got = new Set(last.map(x => x.r[5]));
@@ -149,11 +161,12 @@
     if (missed.length) { T.missedStudents++; T.missedRoles += missed.length; note('missed', `${p.how === 'typo' ? 'typo ' : ''}${p.typed.trim() || 'box'} @ ${p.place.t}: ${missed.length} of ${must.length}, such as ${missed[0].r[0]} | ${missed[0].r[1]} | ${missed[0].r[2][0]}`); }
     // on target
     const top = cards.slice(0, 10).filter(c => c.x);
-    if (p.how === 'typo' && p.typed !== p.base) { T.typoN++; if (!cards.length) { T.typoEmpty++; note('typoEmpty', p.typed); } }
-    if (!cards.length) { T.empty++; if (must.length || (p.who === 'all' && p.mode === 'any' && p.how !== 'types' && !p.firm)) { T.emptyBad++; note('empty', id); } }
+    if (p.how === 'typo' && p.typed !== p.base && p.type === 'ic' && p.term === 'Summer 2027') { T.typoN++; if (!cards.length) { T.typoEmpty++; note('typoEmpty', p.typed); } }
+    const usual = p.type === 'ic' && p.term === 'Summer 2027'; // fewer roles elsewhere, so only the usual choice is graded on having plenty
+    if (!cards.length) { T.empty++; if (must.length || (usual && p.who === 'all' && p.mode === 'any' && p.how !== 'types' && !p.firm)) { T.emptyBad++; note('empty', id); } }
     else if (p.how === 'types') { T.boxN += cards.length; for (const c of cards) if (c.x && plainOther(c.x.r[1])) { T.boxWrong++; note('boxWrong', `${c.x.r[0]} | ${c.x.r[1]}`); } }
     else if (p.firm) { const bad = cards.filter(c => c.x && c.x.r[0] !== p.firm).length; T.firmN++; if (bad > cards.length / 2) { T.firmWrong++; note('firmWrong', p.typed); } }
-    else if (p.want && p.sort !== 'co' && p.sort !== 'new') {
+    else if (p.want && usual && p.sort !== 'co' && p.sort !== 'new') {
       const there = Math.min(top.length, last.filter(x => p.want.test(x.r[1])).length) || 1; // a small town may have only three
       const hit = Math.min(1, top.filter(c => p.want.test(c.x.r[1])).length / there); T.relSum += hit; T.relN++; if (hit < .6) { T.off++; note('offTarget', `${p.base}`); }
       const j = byJob[p.base] ||= [0, 0]; j[0] += hit; j[1]++;
