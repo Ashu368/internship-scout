@@ -16,7 +16,7 @@ Ask all of them in one message, then wait for the answers.
 
 1. What kind of job do you want? Any major works (for example marketing, finance, accounting, sales, consulting, human resources, mechanical or civil engineering, biology, healthcare, software engineering, cybersecurity, data analyst)
 2. What city or area do you want to work in, and would you also take remote roles?
-3. What year will you be in next summer? (rising sophomore, rising junior, rising senior, graduating senior, master's, PhD)
+3. What year are you in now? (freshman, sophomore, junior, senior, master's, PhD). The app counts the year they are in now, so a "rising junior" is a sophomore. Tap it above the list; **Only postings that name** their year narrows the list to roles that say so
 4. Are you a US citizen, a green card holder, or will you need visa sponsorship?
 5. Please share your resume (a PDF or the text).
 6. Do you want me to only find and rate roles, or also write cover letters and help fill in applications?
@@ -30,7 +30,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
 1. In **Your profile**, type the job in **What kind of job do you want?** or tap one of the job types under the box. The closest matches sort to the top. Spelling slips are understood (a line above the list says how the page read them), and an employer's name shows only that employer.
 2. Upload the resume PDF or paste its text.
 3. Enter the city (for example "Atlanta, GA"), choose **City and suburbs** or **Anywhere in the state**, keep **Include remote roles** on if they want remote, and keep **US only** on to hide roles abroad.
-4. Set **Class standing** and **Work authorization**.
+4. Set **Your year in school now** (or tap the year above the list) and **Work authorization**.
 5. The list now shows open roles they qualify for, best match first. **Best match** weighs how well the job fits first, then how strong the employer is, the resume score, how new the posting is and how near it is.
    * The buttons above the list narrow it to **Top companies**, **Startups** or **Well known** employers.
    * The strip under them names top companies and startups hiring for this search; tap one to see only its roles, tap again to go back.
@@ -42,7 +42,7 @@ Open https://ashu368.github.io/internship-scout/ yourself if you can use a brows
    * a tag saying whether the posting is on the company's own careers site or job board, or on an unfamiliar site that should be double checked
    * a red tag if they are not eligible (graduate students only, US citizens only, no visa sponsorship, or a different graduation year than theirs)
    * "On your resume": an estimate (Standout, Strong, Solid or Some) of how much the internship would strengthen a resume, with the reasons: how well known the company is, whether the work is in their field, whether it is hands on, and co-op length. Sort by **Best for my resume** to see the strongest first. In the apply kit, Claude also gives its own read on this.
-   * the line above the list says how many roles are hidden and why (for example "hiding 109 for US citizens only"), so changing work authorization or class standing visibly changes the results
+   * the line above the list says how many roles are hidden and why (for example "hiding 109 for US citizens only"), so changing work authorization or class year visibly changes the results
 
    Citizenship, sponsorship and graduation year come from reading each posting four times a day. "Citizens and green card holders" (export control) roles stay visible to green card holders; "US citizens only" (security clearance) roles do not. Postings that could not be read are shown, so a role with no tag can still have limits; check the posting.
 6. Click **Save** on roles worth applying to. They appear under **My applications**, where the status (Saved, Applied, Interview, Offer and so on), the date applied and notes can be updated. Everything is saved in their own browser only.
@@ -76,7 +76,7 @@ Useful elements on the page (CSS selectors):
 | City, distance, remote, US only | `#loc`, `#radius`, `#remote`, `#usonly` |
 | Work style | `#mode` (any, hr = hybrid or remote, h = hybrid, r = remote, o = on site) |
 | Role types | `#cats` checkboxes (all on by default) |
-| Class standing, work authorization | `#standing` (fr, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
+| Year in school now, work authorization | `#standing` (ug = any undergraduate year, fr = freshman, so, jr, sr, ms, phd), `#auth` (cit, pr, visa) |
 | Search, sort, eligible only | `#q`, `#sort`, `#elig` |
 | All, top, startup or well known companies | `#who button` |
 | Companies hiring for this search | `#spot button` |
@@ -151,6 +151,7 @@ Files:
 * `companies.json`: the hand kept company lists and extra job boards; edit it to change who counts as what
 * `scout_lib.py`: rules the data scripts share
 * `check_open.py`: asks each job site whether a posting is still open and drops the closed ones
+* `class_year.py`: finds the class years a posting names
 * `refresh.sh`: runs them all; `--push` also commits and pushes the result
 * `.github/workflows/refresh.yml`: the GitHub refresh and test, every 6 hours
 * `tests/test_data.py`: quick checks of the data scripts, no internet needed

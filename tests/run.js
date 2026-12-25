@@ -6,7 +6,7 @@
   const P = await (await fetch('tests/personas.json', {cache: 'no-cache'})).json();
   const D = await (await fetch('internships.json', {cache: 'no-cache'})).json();
   const byUrl = new Map(D.rows.map(r => [r[5], r]));
-  const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
+  const GY = {ug: null, fr: [2030], so: [2029], jr: [2028], sr: [2027], ms: [2027, 2028], phd: null};
   const ABROAD = {test: l => !/, [A-Z]{2}$/.test(l.trim()) && /\b(canada|uk|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|(?<!new )mexico|israel|poland|spain|switzerland|toronto|montreal|quebec|alberta|british columbia|london)\b/i.test(l)};
   const errors = []; const onErr = e => errors.push(String(e.message || e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const $ = s => document.querySelector(s);

@@ -12,6 +12,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from check_open import analyze, other_season, remember  # noqa: E402
+from class_year import class_years  # noqa: E402
 from label_companies import fold, yc_match  # noqa: E402
 from scout_lib import Companies, board_of, city_list, company_key, settle_cat, title_words, us_loc, us_locs, url_key, wants  # noqa: E402
 
@@ -118,6 +119,34 @@ class Postings(unittest.TestCase):
         self.assertEqual(analyze("Applicants must be a U.S. citizen."), ("c", []))
         self.assertEqual(analyze("We are unable to sponsor visas."), ("n", []))
         self.assertEqual(analyze("Expected graduation between December 2027 and June 2029"), ("", [2027, 2028, 2029]))
+
+    def test_graduating_then_or_later(self):
+        for text, years in [("graduating December 2027 or later", [2027, 2028, 2029, 2030]), ("graduation date in Spring 2028 or later", [2028, 2029, 2030]),
+                            ("graduation date after Summer 2027", [2027, 2028, 2029, 2030]), ("graduating no earlier than May 2027", [2027, 2028, 2029, 2030]),
+                            ("graduating in May 2028. Later rounds are on site", [2028]), ("Graduating in 2028 or 2029", [2028, 2029])]:
+            self.assertEqual(analyze(text)[1], years, text)
+
+    def test_class_years(self):
+        for text, years in [
+                ("Must be a Rising Junior or Rising Senior attending an accredited college", ("23", "")),
+                ("places rising college sophomores, juniors, and seniors in paid internships", ("123", "")),
+                ("Currently enrolled as a junior or senior in an undergraduate program", ("34", "2")),
+                ("Currently enrolled as at least a sophomore in college", ("234", "1")),
+                ("rising Junior or Senior preferred, enrolled in a Bachelor's program", ("23", "14")),
+                ("We are looking for undergraduates (Freshmen to Seniors) with interest", ("1234", "")),
+                ("(penultimate or final year ideal, though all years are welcome to apply)", ("1234", "")),
+                ("you will partner with Junior and Senior Traders to learn", ("", "")),
+                ("work with junior and senior team members at the university", ("", "")),
+                ("grows revenue 16% in their first year with Ramp", ("", "")),
+                ("You're a first-year law student", ("", "")),
+                ("currently pursuing a final-year PhD in Chemistry", ("", "")),
+                ("pay depends on current standing in school (i.e. sophomore, senior).", ("", "")),
+                ("unable to accept applications from first-year undergraduate students", ("", ""))]:
+            self.assertEqual(class_years("Finance Intern", text), years, text)
+        self.assertEqual(class_years("2027 CUNY Sophomore Internship Program"), ("2", ""))
+        self.assertEqual(class_years("Structural Engineer Internship - Current Juniors"), ("3", ""))
+        self.assertEqual(class_years("Junior Analyst Intern"), ("", ""))
+        self.assertEqual(class_years("Senior Living Marketing Intern"), ("", ""))
 
     def test_past_season(self):
         r = ["Co", "Software Intern", [], "swe", "", "u", "h", "", {"ns": 1}]

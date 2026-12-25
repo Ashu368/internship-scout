@@ -29,6 +29,7 @@ from datetime import date
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from class_year import class_years  # noqa: E402
 from scout_lib import url_key  # noqa: E402
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -212,6 +213,9 @@ HYBRID = re.compile(r"\bhybrid (role|position|work|schedule|model|arrangement|op
 REMOTE = re.compile(r"\b(this|the) (role|position|internship) is (fully |100% )?remote|\bfully remote\b|\b100% remote\b|\bremote (internship|position|role)\b", re.I)
 GRAD = re.compile(r"graduat\w*[^.]{0,80}?((?:19|20)\d\d)(?:[^.]{0,40}?((?:19|20)\d\d))?", re.I)
 
+OR_LATER = re.compile(r"^[^.;]{0,14}?\b(or|and) (later|after|beyond|thereafter|onwards?)\b|^\W*onwards?\b|^\s?\+", re.I)
+NOT_BEFORE = re.compile(r"\b(no earlier than|not before|(on|in|during) or after|(date|graduat\w*) (is )?after)\b[^.]{0,25}$", re.I)
+
 
 PERSONS = re.compile(r"permanent resident|green card|asylum|asylee|refugee|u\.s\. person|protected individual|national", re.I)
 
@@ -233,7 +237,9 @@ def analyze(text):
     for g in GRAD.finditer(text):
         ys = [int(y) for y in g.groups() if y]
         if all(2026 <= y <= 2032 for y in ys):
-            years.update(range(min(ys), max(ys) + 1))
+            # "December 2027 or later" and "after Summer 2027" are open to everyone who graduates after that too
+            later = OR_LATER.search(text[g.end():g.end() + 30]) or NOT_BEFORE.search(g.group(0))
+            years.update(range(min(ys), max(max(ys), 2030 if later else 0) + 1))
     return flags, sorted(years)
 
 
@@ -245,6 +251,15 @@ OTHER_SEASON = re.compile(r"\b(summer|fall|autumn|winter|spring)( of)?,? (2025|2
 def other_season(r, text):
     """For a posting whose title gives no season: does its text say it is for a season already gone?"""
     return bool((r[8] or {}).get("ns")) and not THIS_YEAR.search(text) and bool(OTHER_SEASON.search(text))
+
+
+def note_class_years(r, text=""):
+    """Add the class years a posting names: cy = years it names, co = other years that may still apply (see class_year.py)."""
+    if (r[8] or {}).get("cy") and not text:
+        return  # learned on an earlier run
+    named, also = class_years(r[1], text)
+    if named:
+        r[8] = {**(r[8] or {}), "cy": named, **({"co": also} if also else {})}
 
 
 def remember(rows, path):
@@ -260,7 +275,7 @@ def remember(rows, path):
             continue
         extra = was[8] or {}
         r[4] = "".join(dict.fromkeys(r[4] + "".join(f for f in was[4] if f in "cnp")))
-        kept = {k: extra[k] for k in ("gy", "v") if k in extra}
+        kept = {k: extra[k] for k in ("gy", "v", "cy", "co") if k in extra}
         r[8] = {**({"m": extra["m"]} if "m" in extra else {}), **(r[8] or {}), **kept} or None
         if "v" in extra:
             when[r[5]] = extra["v"]
@@ -299,12 +314,14 @@ def main():
             flags, years = analyze(text)
             r[4] = "".join(sorted(set(re.sub("[cnp]", "", r[4]) + flags)))
             extra = {**(r[8] or {}), "v": today}
-            extra.pop("gy", None)
+            for k in ("gy", "cy", "co"):
+                extra.pop(k, None)
             if THIS_SEASON.search(text):
                 extra.pop("ns", None)  # the posting itself says Summer 2027
             if years:
                 extra["gy"] = years
             r[8] = extra or None
+        note_class_years(r, text if st == "open" else "")
     for r, (st, text) in zip(rows, answers):
         if r[5] not in MODES and st == "open" and text and not (r[8] or {}).get("m"):
             if HYBRID.search(text):
@@ -317,7 +334,9 @@ def main():
     print(f"read {read} postings for citizenship, sponsorship and graduation year")
     closed = [r for r, s in zip(rows, results) if s == "closed"]
     counts = {k: results.count(k) for k in ("open", "closed", "season", "unknown")}
-    print(f"open {counts['open']}  closed {counts['closed']}  for a past season {counts['season']}  not reached {counts['unknown']}")
+    # not reached this time, and not on an earlier run either
+    counts["never_read"] = sum(s == "unknown" and not (r[8] or {}).get("v") for r, s in zip(rows, results))
+    print(f"open {counts['open']}  closed {counts['closed']}  for a past season {counts['season']}  not reached {counts['unknown']} (never read {counts['never_read']})")
     if len(closed) > len(rows) / 4:
         print("Too many look closed; the check is probably being blocked. Keeping every role.", file=sys.stderr)
         sys.stdout.flush(); os._exit(2)

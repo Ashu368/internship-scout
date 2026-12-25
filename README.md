@@ -8,8 +8,9 @@ Find open Summer 2027 internships near you in any major, check that each posting
 
 ## What it does
 
-* **Find roles.** Add your resume (PDF or text), city, class standing and the role types you want. It filters roughly 10,000 open internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
+* **Find roles.** Add your resume (PDF or text), city, class year and the role types you want. It filters roughly 10,000 open internships across 15 role types (software, data, finance and accounting, marketing, sales, business and consulting, HR, engineering, science and health, legal and more) to your area, with suburbs included for 20 US metros. Type the kind of job you want, pick on site, hybrid or remote, and roles you can't apply to (US citizens only, no visa sponsorship, other graduation years) are hidden based on your work authorization and class standing.
 * **Top companies and startups.** Buttons above the list narrow it to top companies, startups or well known employers, and a strip shows which of them are hiring for the job you typed (tap one to see only its roles). Best match puts strong employers first among roles that fit you equally well, and no single company can fill the page. The company lists are in `companies.json`, so you can add or move one.
+* **Class year.** Tap Freshman, Sophomore, Junior, Senior, Master's or PhD. Roles for other years are hidden, roles that name your year get an "Open to sophomores" tag, and one filter shows only those. Years come from the posting ("rising juniors", "graduating December 2027 or later") and mean the year you are in now.
 * **Forgiving search.** Spelling slips in the job or the city are understood, and the page says how it read them. You can also type an employer ("goldman", "jp morgan") to see only its roles.
 * **Match score.** Each role gets a score from the skills in your resume and the role title, plus tags for roles you can't apply to yet (for example graduate degree only).
 * **Hiring site check.** Each posting is checked against known company hiring systems (Workday, Greenhouse, Lever, Ashby and others) so you know the link goes to the company itself.
@@ -67,6 +68,7 @@ Then open http://localhost:8000.
 * `companies.json`: the hand kept list of top companies, well known companies and startups, and extra job boards to read. Edit this to change who counts as what
 * `scout_lib.py`: rules the data scripts share (which titles and places count, how repeats are found)
 * `check_open.py`: drops postings whose job site says they have closed
+* `class_year.py`: finds the class years a posting names
 * `last_check.json`: what the latest check found and removed
 * `refresh.sh`: downloads, rebuilds and checks the list in one step
 * `.github/workflows/refresh.yml`: refreshes the list and runs the 100 student test every 6 hours on GitHub

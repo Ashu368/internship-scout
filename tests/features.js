@@ -16,7 +16,7 @@
     tags: [...c.querySelectorAll('.tag')].map(t => t.textContent)}));
   const count = () => { const t = $('#count').textContent; return {local: +((t.match(/^(\d+)/) || [])[1] || 0), far: +((t.match(/plus (\d+)/) || [])[1] || 0), text: t}; };
   const reset = () => { setv('#field', ''); setv('#loc', ''); setv('#radius', 'metro'); setv('#remote', true); setv('#usonly', true); setv('#mode', 'any');
-    setv('#standing', 'so'); setv('#auth', 'cit'); setv('#resume', ''); setv('#q', ''); setv('#sort', 'match'); setv('#elig', true);
+    setv('#standing', 'so'); setv('#auth', 'cit'); setv('#resume', ''); setv('#q', ''); setv('#sort', 'match'); setv('#elig', true); setv('#myyear', false);
     $$('#cats input').forEach(c => c.checked = true); fire('#auth'); fire('#q', 'input'); };
   const ABROAD = {test: l => !/, [A-Z]{2}$/.test(l.trim()) && /\b(canada|uk|united kingdom|england|ireland|india|germany|france|netherlands|japan|singapore|australia|china|(?<!new )mexico|israel|poland|spain|switzerland|toronto|montreal|quebec|alberta|british columbia|london)\b/i.test(l)};
   location.hash = '#find'; await wait(50);
@@ -189,7 +189,7 @@
   ok('other site links open in a new tab and are https', $$('#also a').every(a => a.target === '_blank' && a.href.startsWith('https://')), '');
 
   // 17. every class year with every work authorization
-  const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
+  const GY = {ug: null, fr: [2030], so: [2029], jr: [2028], sr: [2027], ms: [2027, 2028], phd: null};
   const bad = [];
   for (const st of $$('#standing option').map(o => o.value)) for (const au of ['cit', 'pr', 'visa']) {
     setv('#field', 'engineering'); setv('#standing', st); setv('#auth', au); fire('#auth'); await wait(15);
@@ -200,6 +200,21 @@
       if (gy && GY[st] && !gy.some(y => GY[st].includes(y))) bad.push(`${st}/${au}: wrong graduation year (${c.co} ${gy})`);
       if (f.includes('g') && !['ms', 'phd'].includes(st)) bad.push(`${st}/${au}: grad only role shown (${c.co})`);
     }
+  }
+  // 18. class year buttons, the filter for postings that name my year, and the tags
+  reset(); setv('#standing', 'ug'); fire('#auth'); await wait(20);
+  ok('there is a button for every class year', $$('#years button').map(b => b.textContent).join() === "Any year,Freshman,Sophomore,Junior,Senior,Master's,PhD", $$('#years button').map(b => b.textContent).join());
+  ok('any year does not offer the year filter', $('#myyearBox').classList.contains('hide'), '');
+  for (const [k, d, y, word] of [['fr', '1', 2030, 'freshmen'], ['so', '2', 2029, 'sophomores'], ['jr', '3', 2028, 'juniors'], ['sr', '4', 2027, 'seniors']]) {
+    $(`#years [data-year="${k}"]`).click(); await wait(20);
+    const other = cards().filter(c => { const e = c.r[8] || {}; return e.gy ? !e.gy.includes(y) : e.cy && !(e.cy + (e.co || '')).includes(d); });
+    ok(`${word}: the button sets the profile and hides roles for other years`, $('#standing').value === k && $(`#years [data-year="${k}"]`).getAttribute('aria-pressed') === 'true' && !other.length, other.slice(0, 3).map(c => c.co).join(', '));
+    $('#myyear').click(); await wait(20);
+    const only = cards(), said = +($('#myyearText').textContent.match(/\((\d+)\)/) || [])[1];
+    const wrong = only.filter(c => { const e = c.r[8] || {}; return !(e.gy ? e.gy.includes(y) : (e.cy || '').includes(d)); });
+    ok(`${word}: the filter shows only postings that name them, with a tag`, only.length > 0 && !wrong.length && only.length === Math.min(40, said) && $$('#list .card').every(c => c.textContent.includes(`Open to ${word}`)), `${only.length} cards, says ${said}, ${wrong.length} wrong`);
+    ok(`${word}: the company buttons count the same roles`, +$('#who [data-who="all"] small').textContent === said, $('#who').textContent);
+    $('#myyear').click(); await wait(10);
   }
   ok('every class year and work authorization only sees roles they can apply to', bad.length === 0, bad.slice(0, 6).join('; '));
 

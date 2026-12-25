@@ -68,7 +68,7 @@
       grad: r[4].includes('g') || /\b(phd|master'?s|mba|graduate intern)\b/i.test(r[1]), gy: (r[8] && r[8].gy) || [], top: c.t === 3 || !!c.hot, startup: !!c.s, known: (c.t || 0) >= 2};
   });
   const byUrl = new Map(info.map(x => [x.r[5], x]));
-  const GY = {fr: [2030], so: [2029], jr: [2028], sr: [2027, 2028], ms: [2027, 2028], phd: null};
+  const GY = {ug: null, fr: [2030], so: [2029], jr: [2028], sr: [2027], ms: [2027, 2028], phd: null};
   // why this person should not see this role, or '' when they should
   const blocked = (x, p) => {
     const f = x.r[4];
@@ -78,6 +78,9 @@
     if (x.grad && !['ms', 'phd'].includes(p.standing)) return 'graduate students only';
     if (/\bphd\b/i.test(x.r[1]) && p.standing === 'ms') return 'PhD students only';
     if (x.gy.length && GY[p.standing] && !GY[p.standing].some(y => x.gy.includes(y))) return 'other graduation year';
+    const e = x.r[8] || {}, d = {fr: 1, so: 2, jr: 3, sr: 4}[p.standing];
+    if (d && e.cy && !x.gy.length && !(e.cy + (e.co || '')).includes(d)) return 'another class year';
+    if (/\bhigh school (co-?op|intern|student|tech|summer)|\bhigh school,/i.test(x.r[1])) return 'high school students only';
     return '';
   };
   const modeFits = (x, m) => m === 'any' || (m === 'hr' ? 'hr'.includes(x.mode || 'x') : x.mode === m) || (!x.mode && m !== 'r');
@@ -103,7 +106,7 @@
     const skills = SKILL[cat].split(', ').filter(() => rnd() < .6);
     const free = how === 'types' || firm; let place = pick(PLACES); if (rnd() < .06 && place.st && !/\d|,/.test(place.t)) { const t = slip(place.t, rnd); if (t !== place.t) place = {...place, t, slip: true}; }
     return {how, firm, base, typed, want: free ? null : new RegExp(want, 'i'), must: free ? null : must && new RegExp(must, 'i'), place, radius: odds({metro: .8, state: .2}), remote: rnd() < .75, usonly: rnd() < .92,
-      standing: odds({fr: .15, so: .25, jr: .32, sr: .13, ms: .1, phd: .05}), auth: odds({cit: .6, pr: .15, visa: .25}), mode: odds({any: .7, hr: .1, h: .05, r: .07, o: .08}), who: LABELS ? odds({all: .7, top: .12, startup: .1, known: .08}) : 'all',
+      standing: odds({ug: .12, fr: .15, so: .23, jr: .24, sr: .12, ms: .09, phd: .05}), auth: odds({cit: .6, pr: .15, visa: .25}), mode: odds({any: .7, hr: .1, h: .05, r: .07, o: .08}), who: LABELS ? odds({all: .7, top: .12, startup: .1, known: .08}) : 'all',
       sort: odds({match: .8, new: .08, co: .05, value: .07}), elig: rnd() < .95, resume: rnd() < .5 ? `Student at ${pick(SCHOOL)}. GPA ${(2.5 + rnd() * 1.5).toFixed(1)}. Skills: ${skills.join(', ')}. ${pick(['Club treasurer', 'Barista for two years', 'Research assistant', 'Built a personal project', 'Volunteer tutor', 'No work experience yet'])}.` : ''};
   };
 

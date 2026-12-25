@@ -95,6 +95,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .tag.top{color:var(--bg);background:var(--blue);border-color:transparent}.tag.start{color:var(--plum)}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
 .who button{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:15px;min-height:40px}
+.years button{padding:4px 12px;font-size:14px;min-height:36px}
 .who button small{color:var(--mute);font-size:13px}
 .who button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}.who button[aria-pressed=true] small{color:inherit}
 .spot{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin:14px 0;background:var(--soft)}
@@ -148,11 +149,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <select id="mode"><option value="any">Any: on site, hybrid or remote</option><option value="hr">Hybrid or remote</option><option value="h">Hybrid only</option><option value="r">Remote only</option><option value="o">On site only</option></select>
     <p class="note">Many postings don't say. Picking anything but Any shows only roles whose posting says so.</p>
 
-    <h3>You, next summer</h3>
-    <label for="standing">Class standing</label>
+    <h3>About you</h3>
+    <label for="standing">Your year in school now</label>
     <select id="standing">
-      <option value="fr">Rising sophomore</option><option value="so" selected>Rising junior</option><option value="jr">Rising senior</option>
-      <option value="sr">Graduating senior</option><option value="ms">Master's student</option><option value="phd">PhD student</option></select>
+      <option value="ug" selected>Any undergraduate year</option><option value="fr">Freshman (graduating 2030)</option><option value="so">Sophomore (graduating 2029)</option>
+      <option value="jr">Junior (graduating 2028)</option><option value="sr">Senior (graduating 2027)</option><option value="ms">Master's student</option><option value="phd">PhD student</option></select>
     <label for="auth">Work authorization</label>
     <select id="auth"><option value="cit">US citizen</option><option value="pr">Green card holder</option><option value="visa">Student visa or will need sponsorship</option></select>
     <p class="note">Four times a day we read the postings for citizenship, clearance and sponsorship rules and hide the ones you can't apply to. Some postings can't be read, so still check the posting before applying.</p>
@@ -167,11 +168,13 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div>
     <h2 id="headline">Open Summer 2027 internships</h2>
     <p class="note" id="sub">Every role links to the company's own posting. Tell us the kind of job you want, add your resume for a match score, then open the apply kit on any role for your odds, resume fixes and a cover letter written for that company. Using an AI assistant? <a href="https://github.com/Ashu368/internship-scout/blob/main/AI_GUIDE.md" target="_blank" rel="noopener">Give it this guide</a> and it can do the rest with you. Roles come from <a href="https://github.com/SimplifyJobs/Summer2027-Internships" target="_blank" rel="noopener">SimplifyJobs</a>, <a href="https://github.com/vanshb03/Summer2027-Internships" target="_blank" rel="noopener">vanshb03</a>, <a href="https://coawp.com" target="_blank" rel="noopener">coawp.com</a> and the employers' own job boards.</p>
+    <div class="who years" id="years" role="group" aria-label="Your year in school"></div>
     <div class="who" id="who" role="group" aria-label="Which companies to show"></div>
     <div class="bar">
       <input type="search" id="q" placeholder="Search company or role, for example data or Python" aria-label="Search roles">
       <select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="new">Newest</option><option value="value">Best for my resume</option><option value="chance">Best chance (Claude)</option><option value="co">Company A to Z</option></select>
       <label class="chip"><input type="checkbox" id="elig" checked> Only roles I qualify for</label>
+      <label class="chip hide" id="myyearBox"><input type="checkbox" id="myyear"> <span id="myyearText"></span></label>
     </div>
     <div class="bar" style="margin:0 0 6px"><span class="count" id="count"></span><button class="btn small ghost hide" id="rankBtn">Rate my top 15 with Claude</button></div>
     <div class="spot hide" id="spot"></div>
@@ -305,7 +308,7 @@ const SKILLS = {
  other:['excel','communication','leadership','writing','customer service','teamwork','presentation']};
 const TITLE_WORDS = ['marketing','finance','financial','accounting','audit','tax','sales','operations','supply chain','mechanical','civil','electrical','chemical','consulting','brand','investment','human resources','recruiting','legal','clinical','lab','ai','ml','machine learning','data','backend','frontend','full stack','mobile','cloud','security','infrastructure','platform','embedded','quant','analytics','research','product','web','devops','firmware','robotics','fintech','voice','llm','automation'];
 
-const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'so',auth:'cit',who:'all'}, companies:{}, only:'', db:null, uid:null, sample:null, asks:{}, rank:{}};
+const S = {rows:[], updated:'', shown:40, saved:{}, profile:{mode:'any',usonly:true,field:'',resume:'',loc:'',radius:'metro',remote:true,standing:'ug',auth:'cit',who:'all'}, companies:{}, only:'', db:null, uid:null, sample:null, asks:{}, rank:{}};
 
 /* ---------- storage: private db when signed in, this browser otherwise ---------- */
 const ls = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -333,7 +336,7 @@ function upgradeProfile(p){ if (!p.off) p.off = Array.isArray(p.cats) ? OLD_CATS
 function paintProfile(){
   const p = S.profile;
   $('#field').value = p.field || ''; $('#resume').value = p.resume || ''; $('#loc').value = p.loc || ''; $('#radius').value = p.radius || 'metro';
-  $('#remote').checked = p.remote !== false; $('#usonly').checked = p.usonly !== false; $('#standing').value = p.standing || 'so'; $('#auth').value = p.auth || 'cit';
+  $('#remote').checked = p.remote !== false; $('#usonly').checked = p.usonly !== false; $('#standing').value = p.standing || 'ug'; $('#auth').value = p.auth || 'cit';
   upgradeProfile(p); $('#mode').value = p.mode || 'any'; paintCats(); paintQuick();
   paintSkills(); paintSum();
 }
@@ -383,8 +386,17 @@ const isUS = memo(loc => {
   if (/, /.test(l) && STATE_NAMES.has(low.split(/,\s*/).pop())) return true; // Albuquerque, New Mexico
   return false;
 });
-// summer 2027 class standing to expected graduation year(s)
-const GRAD_YEAR = {fr:[2030], so:[2029], jr:[2028], sr:[2027, 2028], ms:[2027, 2028], phd:null};
+// year in school now (2026-27) to expected graduation year(s)
+const GRAD_YEAR = {ug:null, fr:[2030], so:[2029], jr:[2028], sr:[2027], ms:[2027, 2028], phd:null};
+// class years a posting names (class_year.py): r[8].cy = the years it names, r[8].co = others that may still apply
+const YEARS = {ug:['Any year'], fr:['Freshman', 'freshmen', '1'], so:['Sophomore', 'sophomores', '2'], jr:['Junior', 'juniors', '3'], sr:['Senior', 'seniors', '4'], ms:["Master's"], phd:['PhD']};
+const yearNames = d => { const a = Object.values(YEARS).filter(y => y[2] && d.includes(y[2])).map(y => y[1]); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
+// does the posting say that this person's year can apply?
+function namesMyYear(r){
+  const [, , d] = YEARS[S.profile.standing] || []; const e = r[8]; if (!d || !e) return false;
+  return !!(e.gy && e.gy.length ? e.gy.includes(GRAD_YEAR[S.profile.standing][0]) : (e.cy || '').includes(d));
+}
+const aboutMe = () => { const k = S.profile.standing; const y = YEARS[k] || YEARS.ug; return y[2] ? `College ${y[0].toLowerCase()} now, graduating ${GRAD_YEAR[k][0]}` : k === 'ms' ? "Master's student" : k === 'phd' ? 'PhD student' : 'Undergraduate (class year not given)'; };
 
 /* ---------- matching ---------- */
 const NAME_TO_CODE = Object.fromEntries(Object.entries(STATES).map(([k, v]) => [v, k]));
@@ -445,7 +457,7 @@ function townBook(st){
   for (const r of S.rows) for (const l of r[2]) { const p = locParts(l); if (STATES[p.st] && (!st || p.st === st)) add(p.city, 1); }
   for (const [, sts, towns, keys] of METROS) if (!st || sts.includes(st)) for (const t of [...towns, ...keys]) add(norm(t), 1);
   for (const [t, code] of Object.entries(TOWNS)) if (!st || code === st) add(t, 1);
-  if (!st) for (const n of Object.keys(NAME_TO_CODE)) add(n, 5);
+  if (!st) for (const n of Object.keys(NAME_TO_CODE)) add(n, 60);
   return S._towns[st] = out;
 }
 // a town typed with no state: use the US state most roles in that town list
@@ -491,6 +503,9 @@ function eligibility(r){
   else if (flags.includes('p') && p.auth === 'visa') why.push('US citizens and green card holders only');
   if (flags.includes('n') && p.auth === 'visa') why.push('No visa sponsorship');
   const gy = r[8] && r[8].gy; const mine = GRAD_YEAR[p.standing];
+  const cy = r[8] && r[8].cy, me = (YEARS[p.standing] || [])[2];
+  if (cy && me && !(gy && gy.length) && !(cy + (r[8].co || '')).includes(me)) why.push(`For students who are ${yearNames(cy)} now`);
+  if (/\bhigh school (co-?op|intern|student|tech|summer)|\bhigh school,/i.test(role)) why.push('High school students only');
   if (gy && gy.length && mine && !mine.some(y => gy.includes(y))) why.push(`For students graduating ${gy.length > 1 ? 'in ' + gy[0] + ' to ' + gy[gy.length - 1] : 'in ' + gy[0]}`);
   return why;
 }
@@ -533,7 +548,7 @@ function employerPoints(r){
 const FIT = [0, 0, 4, 6.5]; // no match, only the same role type, close to the job typed, the job typed
 function matchPoints(x){
   const {r} = x; const old = ageDays(r[7]);
-  return FIT[x.fit] + employerPoints(r) + (x.s == null ? 0 : x.s / 40) + Math.max(0, 0.6 - old / 100) + x.near * 0.4 + x.mk * 3
+  return FIT[x.fit] + employerPoints(r) + (x.s == null ? 0 : x.s / 40) + Math.max(0, 0.6 - old / 100) + x.near * 0.4 + x.mk * 3 + (namesMyYear(r) ? 0.5 : 0)
     - (r[8] && r[8].ns ? 0.3 : 0) - (LIGHT.test(r[1]) ? 0.8 : 0) - (x.why.length ? 5 : 0);
 }
 // a company with 100 openings should not fill the page: each further role from the same company counts a little less
@@ -819,6 +834,13 @@ function spotlight(list){
   const pick = test => Object.entries(best).filter(([co]) => test(S.companies[co] || NOBODY)).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).map(([co, b]) => [co, b[1]]);
   return {top: pick(c => c.t === 3), startup: pick(c => c.s && c.t !== 3)};
 }
+function paintYears(){
+  const k = YEARS[S.profile.standing] ? S.profile.standing : 'ug'; const y = YEARS[k];
+  $('#years').innerHTML = Object.entries(YEARS).map(([v, [name]]) => `<button type="button" data-year="${v}" aria-pressed="${v === k}">${name}</button>`).join('');
+  $('#myyearBox').classList.toggle('hide', !y[2]);
+  if (y[2]) $('#myyearText').textContent = `Only postings that name ${y[1]} (${S.yearCount || 0})`;
+}
+$('#years').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#standing').value = b.dataset.year; S.shown = 40; $('#standing').dispatchEvent(new Event('change', {bubbles: true})); $(`#years [data-year="${b.dataset.year}"]`)?.focus(); });
 function paintWho(){
   const on = WHO[S.profile.who] ? S.profile.who : 'all'; const any = Object.keys(S.companies).length > 0;
   $('#who').innerHTML = any ? Object.entries(WHO).map(([k, [name]]) => `<button type="button" data-who="${k}" aria-pressed="${!S.only && k === on}">${name} <small>${S.whoCount[k]}</small></button>`).join('') : '';
@@ -852,18 +874,21 @@ function filtered(){
   const wrap = (r, far) => { const x = {r, far, why: eligibility(r), s: score(r), near: placeOk(r, true) ? 1 : 0, fit: fit.get(r) || 0, mk: mode !== 'any' && modeHit(r) ? 1 : 0, pr: far ? placeRank(r) : 0}; x.m = matchPoints(x); return x; };
   let local = base.filter(r => placeOk(r)).map(r => wrap(r, false));
   // count each kind of company, and list the best ones hiring, before narrowing to the kind the person picked
-  const open = onlyElig ? local.filter(x => !x.why.length) : local;
+  const mineOnly = $('#myyear').checked && !!(YEARS[S.profile.standing] || [])[2]; // only roles whose posting names this person's year
+  const open = local.filter(x => (!onlyElig || !x.why.length) && (!mineOnly || namesMyYear(x.r)));
   S.whoCount = Object.fromEntries(Object.entries(WHO).map(([k, [, test]]) => [k, open.filter(x => test(companyOf(x.r))).length]));
   S.spot = spotlight(open);
   const who = (WHO[S.profile.who] || WHO.all)[1];
   const whoOk = r => S.only ? r[0] === S.only : who(companyOf(r));
   local = local.filter(x => whoOk(x.r)); base = base.filter(whoOk); otherStyle = otherStyle.filter(whoOk);
-  const hid = {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
+  const hid = {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, hs: 0, abroad};
   for (const x of local) for (const w of x.why) {
-    if (/green card/i.test(w)) hid.pers++; else if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating/i.test(w)) hid.year++; else hid.grad++;
+    if (/green card/i.test(w)) hid.pers++; else if (/citizen/i.test(w)) hid.cit++; else if (/sponsor/i.test(w)) hid.visa++; else if (/graduating|students who are/i.test(w)) hid.year++; else if (/high school/i.test(w)) hid.hs++; else hid.grad++;
   }
-  S.hidden = onlyElig ? hid : {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, abroad};
+  S.hidden = onlyElig ? hid : {cit: 0, pers: 0, visa: 0, year: 0, grad: 0, hs: 0, abroad};
   if (onlyElig) local = local.filter(x => !x.why.length);
+  S.yearCount = local.filter(x => namesMyYear(x.r)).length;
+  if (mineOnly) { local = local.filter(x => namesMyYear(x.r)); base = base.filter(namesMyYear); otherStyle = otherStyle.filter(namesMyYear); }
   const sort = $('#sort').value;
   const cmp = (a, b) => sort === 'co' ? a.r[0].localeCompare(b.r[0]) : sort === 'new' ? ageDays(a.r[7]) - ageDays(b.r[7]) :
     sort === 'value' ? (b.rv.pts - a.rv.pts) || (b.fit - a.fit) || ((b.s ?? 0) - (a.s ?? 0)) || ageDays(a.r[7]) - ageDays(b.r[7]) :
@@ -954,6 +979,8 @@ function card(x, i){
   if (c.yc) tags.push(`<span class="tag start" title="Backed by Y Combinator, batch ${esc(c.yc)}">Y Combinator ${esc(c.yc)}</span>`);
   if (c.t === 2) tags.push('<span class="tag info">Well known company</span>');
   tags.push(`<span class="tag ${lk}">${esc(lt)}</span>`, `<span class="tag info">${CATS[cat] || 'Other'}</span>`);
+  if (!why.length && namesMyYear(r)) tags.push(`<span class="tag ok" title="The posting names your class year or graduation year">Open to ${YEARS[S.profile.standing][1]}</span>`);
+  else if (!why.length && r[8] && r[8].cy && S.profile.standing === 'ug') tags.push(`<span class="tag info" title="The years the posting names, counted by the year students are in now">For ${r[8].cy === '1234' ? 'every class year' : yearNames(r[8].cy) + ' now'}</span>`);
   const wm = r[8] && r[8].m; if (wm) tags.push(`<span class="tag info">${{h:'Hybrid', r:'Remote', o:'On site'}[wm]}</span>`);
   if (r[8] && r[8].ns) tags.push('<span class="tag warn" title="The posting does not name a season. Check the dates before you apply.">Season not stated</span>');
   if (flags.includes('f') && c.t !== 3) tags.push('<span class="tag info">Big tech</span>');
@@ -1013,7 +1040,7 @@ function askPanel(id, a, r){
 }
 function context(x){
   const [co, role, locs, cat, flags, url] = x.r; const a = S.asks[appId(url)] || {};
-  return `Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
+  return `Candidate: ${aboutMe()}. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
 Role: ${role} at ${co}. Locations: ${locs.join('; ')}. Category: ${CATS[cat]}. ${flags.includes('g') ? 'Listed as needing a graduate degree. ' : ''}${flags.includes('c') ? 'US citizens only. ' : flags.includes('p') ? 'US citizens and green card holders only (export control). ' : ''}${flags.includes('n') ? 'No visa sponsorship. ' : ''}Posting: ${url}
@@ -1027,7 +1054,7 @@ function render(){
   $('#headline').textContent = m ? `${what} near ${m}` : fl ? `${what}, Summer 2027` : 'Open Summer 2027 internships';
   const H = S.hidden || {}; const parts = [];
   if (H.cit) parts.push(`${H.cit} for US citizens only`); if (H.pers) parts.push(`${H.pers} for citizens and green card holders only`); if (H.visa) parts.push(`${H.visa} that don't sponsor visas`);
-  if (H.year) parts.push(`${H.year} for other graduation years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
+  if (H.year) parts.push(`${H.year} for other class years`); if (H.grad) parts.push(`${H.grad} for grad students`); if (H.hs) parts.push(`${H.hs} for high school students`); if (H.abroad) parts.push(`${H.abroad} outside the US`);
   const P = place(); const n = S.localCount || 0; const plural = k => k === 1 ? '' : 's';
   const at = S.only ? ` at ${S.only}` : {top: ' at top companies', startup: ' at startups', known: ' at well known companies'}[p.who] || '';
   let head = `${n} role${plural(n)}${at}` + (P.kind === 'any' ? '' : ` near ${P.label}`);
@@ -1035,16 +1062,16 @@ function render(){
   if ((p.mode || 'any') !== 'any' && n) head += ` (${S.modeCount} say ${MODE_NAME[p.mode]}${S.modeCount < n && p.mode !== 'r' ? ', the rest don\'t say' : ''})`;
   $('#count').textContent = head + (parts.length ? ` · hiding ${parts.join(', ')}` : '');
   $('#fnote').textContent = S.fieldNote || ''; $('#fnote').classList.toggle('hide', !S.fieldNote);
-  paintAlso(); paintWho();
+  paintAlso(); paintWho(); paintYears();
   $('#rankBtn').classList.toggle('hide', !AI.ready() || !CUR.length || !p.resume.trim());
   const kind = esc(fl ? what.toLowerCase() : 'internships'), styled = S.relaxed ? ` that are ${MODE_NAME[p.mode]}` : '';
   const where = P.kind === 'any' ? '' : ` near ${esc(P.label)}`;
   const farHead = `<h3 class="farhead">${n ? `More ${kind} in other places${S.relaxed ? ' or with another work style' : ''}` : `No ${kind}${styled}${where} right now. These are the closest matches`}, nearest first</h3>`;
   $('#list').innerHTML = CUR.length ? CUR.slice(0, S.shown).map((x, i) => (x.far && (i === 0 || !CUR[i - 1].far) ? farHead : '') + card(x, i)).join('') :
-    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, ${p.who && p.who !== 'all' ? 'All companies, ' : ''}or turn off "Only roles I qualify for".</p>`;
+    `<p class="empty">No open roles match${fl ? ` "${esc(fl)}"` : ''}. ${fl ? 'Try a broader word, for example finance, marketing or engineering, or tap one of the job types under the box, ' : 'Try '}the whole state, more role types, ${p.who && p.who !== 'all' ? 'All companies, ' : ''}${$('#myyear').checked ? 'turning off "Only postings that name" your year, ' : ''}or turn off "Only roles I qualify for".</p>`;
   $('#more').classList.toggle('hide', CUR.length <= S.shown);
 }
-for (const el of ['#q','#sort','#elig']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
+for (const el of ['#q','#sort','#elig','#myyear']) $(el).addEventListener(el === '#q' ? 'input' : 'change', () => { S.shown = 40; render(); });
 $('#more').addEventListener('click', () => { S.shown += 40; render(); });
 $('#list').addEventListener('input', e => {
   const c = e.target.closest('.card'); if (!c) return; const a = S.asks[c.dataset.id]; if (!a) return;
@@ -1131,7 +1158,7 @@ $('#rankBtn').addEventListener('click', async () => {
   const rows = top.map((x, i) => `${i + 1}. ${x.r[1]} at ${x.r[0]} (${x.r[2].slice(0, 2).join('; ')}; ${CATS[x.r[3]]})`).join('\n');
   try {
     const out = await AI.json(`Rate this student's chance of getting an interview for each internship below. Be calibrated: large well known programs often interview under 3 percent of student applicants; smaller and local employers are often 5 to 25 percent for a strong match.
-Candidate: ${$('#standing').selectedOptions[0].text} next summer. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
+Candidate: ${aboutMe()}. Work authorization: ${$('#auth').selectedOptions[0].text}.${S.profile.field ? ' Field they are aiming for: ' + S.profile.field + '.' : ''}
 Resume:
 """${S.profile.resume.slice(0, 9000)}"""
 Roles:
